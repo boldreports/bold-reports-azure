@@ -44,7 +44,7 @@
     var manageSitesUrl = idPUrl + "/" + ServerAppConfig.TenantManagementHostName + "/sites";
     var isMasterTenant = Json.Serialize(globalAppSettings.SystemSettings.IsMaster);
     var userPermissionItem = ViewBag.ItemAddOptions;
-    var hasOwnedReport = ViewBag.HasOwnedReport;
+    var hasPublishPermissionOnAnyReport = ViewBag.HasPublishPermissionOnAnyReport;
     var allItemsCount = ViewBag.ItemsCount as Dictionary<ItemType, int>;
     var etlEndpointPrefix = ServerAppConfig.IsSelfHosted ? ServerAppConfig.InternalAppIdpUrl : ServerAppConfig.AppSettings.EndPoints.ETLSiteURL;
     var etlUrlWithService = ServerAppConfig.GetClientServiceUrl(etlEndpointPrefix?.TrimEnd('/'), Context);
@@ -80,6 +80,7 @@
     var isReportPage = requestUrl.ToString().IndexOf("/reports", StringComparison.CurrentCultureIgnoreCase) > 0;
     var customMenuOptionList = (ServerAppConfig.CustomMenuOptions != null && ServerAppConfig.CustomMenuOptions.Count != 0) ? ServerAppConfig.CustomMenuOptions : null;
     var downloadOption = (customMenuOptionList != null && customMenuOptionList.Any(item => item.Key == "Downloads")) ? customMenuOptionList.FirstOrDefault(opt => opt.Key == "Downloads" && !string.IsNullOrEmpty(opt.Value)) : null;
+    var leadingItems = ViewData["TopMenuLeadingItems"] as Func<dynamic, object>;
     var customMenusWithoutDownloadsOption = (customMenuOptionList != null && customMenuOptionList.Count != 0) ? customMenuOptionList.Where(x => x.Key != "Downloads").ToList() : null;
 }
 @await Html.PartialAsync("_ApplicationThemeStyleSheet.cshtml")
@@ -99,10 +100,14 @@
     <div class="top-right-sub-nav-container float-end" id="top-nav-container">
         <nav id="top-nav" class="sf-nav-group mobile-hidden">
             <ul class="icon-list" id="top-menu-options">
+                @if (leadingItems != null)
+                {
+                    @leadingItems(null)
+                }
                 @if (showHelp)
                 {
                     <li class="icon-list-item sub-menu-action dropup">
-                    <a class="dropdown-bs-toggle" data-bs-toggle="dropdown">
+                    <a class="dropdown-bs-toggle" data-bs-toggle="dropdown" title="@T["Help"]" aria-label="@T["Help"]">
                         <span class="menu-icon-container">
                             <i class="su su-help"></i>
                         </span>
@@ -113,16 +118,16 @@
                             if (isItemPageRequested && itemPermissions != null && itemPermissions.ContainsKey(ItemType.Report) && itemPermissions[ItemType.Report] && showImport)
                             {
                                 <li class="sub-menu-item-title">
-                                    <div>[[[Explore]]]</div>
+                                    <div>@T["Explore"]</div>
                                 </li>
                                 <li class="sub-menu-item">
                                     <a class="add-sample-button prevent-default-action" href="#">
-                                        [[[Sample Reports]]]
+                                        @T["Sample Reports"]
                                     </a>
                                 </li>
                                 <li class="sub-menu-item">
                                     <a class="add-sample-report-part-button prevent-default-action" href="#">
-                                        [[[Sample Report Parts]]]
+                                        @T["Sample Report Parts"]
                                     </a>
                                 </li>
                                 <li class="sf-sub-menu-separator"></li>
@@ -132,11 +137,11 @@
                         @if (!ServerAppConfig.IsHideHelpLink)
                         {
                             <li class="sub-menu-item-title">
-                                <div>[[[Help]]]</div>
+                                <div>@T["Help"]</div>
                             </li>
                             <li class="sub-menu-item">
                                 <a class="online-help-link" href="@(helpSiteBaseUrl + ViewBag.helpSiteUrl)" target="_blank">
-                                    [[[Online Help]]]
+                                    @T["Online Help"]
                                 </a>
                             </li>
                         }
@@ -144,21 +149,21 @@
                         {
                             <li class="sub-menu-item">
                                 <a href="https://www.@(GlobalAppSettings.BrandingDomain)/contact" target="_blank">
-                                    [[[Contact Us]]]
+                                    @T["Contact Us"]
                                 </a>
                             </li>
                             <li class="sf-sub-menu-separator"></li>
                             <li class="sub-menu-item-title">
-                                <div>[[[Legal]]]</div>
+                                <div>@T["Legal"]</div>
                             </li>
                             <li class="sub-menu-item">
                                 <a href="https://www.@(GlobalAppSettings.BrandingDomain)/privacy" target="_blank">
-                                    [[[Privacy Policy]]]
+                                    @T["Privacy Policy"]
                                 </a>
                             </li>
                             <li class="sub-menu-item">
                                 <a href="https://www.@(GlobalAppSettings.BrandingDomain)/terms-of-use" target="_blank">
-                                    [[[Terms of Use]]]
+                                    @T["Terms of Use"]
                                 </a>
                             </li>
                         }
@@ -168,7 +173,7 @@
                             {
                                 <li class="sub-menu-item">
                                     <a class="health-check-link" href="@(healthCheckUrl)" target="_blank">
-                                        [[[Health Check]]]
+                                        @T["Health Check"]
                                     </a>
                                 </li>
                             }
@@ -179,10 +184,10 @@
                             }
 
                             <li class="sub-menu-item-title">
-                                <div>[[[Version]]]</div>
+                                <div>@T["Version"]</div>
                             </li>
                             <li class="sub-menu-item">
-                                <span style="background: none;cursor: default;font-size: 12px;">[[[@globalAppSettings.SystemSettings.ProductVersion]]]</span>
+                                <span style="background: none;cursor: default;font-size: 12px;">@globalAppSettings.SystemSettings.ProductVersion</span>
                             </li>
                         }
                     </ul>
@@ -191,7 +196,7 @@
                 @if (showNotifications)
                  {
                 <li class="icon-list-item sub-menu-action">
-                    <span id="user-system-notification" class="menu-icon-container">
+                    <span id="user-system-notification" class="menu-icon-container" title="@T["Notifications"]">
                         <i class="su su-notification-alert"></i>
                     </span>
                 </li>
@@ -220,7 +225,7 @@
                             @if (showYourSites)
                             {
                                 <li class="sub-menu-item sub-menu-profile top-menu-user-sites" id="user-sites">
-                                    <div class="sub-menu-profile-text-padding">[[[Your Sites]]]</div>
+                                    <div class="sub-menu-profile-text-padding">@T["Your Sites"]</div>
                                     <img class='loader-sites-gif' src="@dashboardServerResourceUrl/images/waitingpopup.gif" style="display:block; margin: auto; height:30px; width:30px;"/>
                                 </li>
                                 <li id="more-sites-id">
@@ -231,7 +236,7 @@
                             <li class="sf-sub-menu-separator admin-privilege" style="display: none;"></li>
                                 <li class="sub-menu-item sub-menu-profile admin-privilege" style="display: none;">
                                     <a href="@manageSitesUrl" target="_blank">
-                                        <div class="manage-site">[[[Manage sites (Admin access)]]]</div>
+                                        <div class="manage-site">@T["Manage sites (Admin access)"]</div>
                                     </a>
                                 </li>
                             }
@@ -240,7 +245,7 @@
                         {
                         <li class="sf-sub-menu-separator"></li>
                         <li class="sub-menu-item sub-menu-profile">
-                            <div class="sub-menu-profile-text-padding">[[[Profile]]]</div>
+                            <div class="sub-menu-profile-text-padding">@T["Profile"]</div>
                             <a href="@Url.Action("ProfilePage", "User")">
                                 <div class="sub-menu-profile-hover">
                                     <div class="sub-menu-user-name">
@@ -255,12 +260,12 @@
                             <li class="sf-sub-menu-separator"></li>
                             <li class="sub-menu-item">
                                 <a class="request-concierge-support" href="@ServerAppConfig.AppSettings.Syncfusion.Support.CreateTicket" target="_blank">
-                                    [[[Create Ticket]]]
+                                    @T["Create Ticket"]
                                 </a>
                             </li>
                             <li class="sub-menu-item">
                                 <a href="@ServerAppConfig.AppSettings.Syncfusion.Support.ListTicket" target="_blank">
-                                    [[[My Tickets]]]
+                                    @T["My Tickets"]
                                 </a>
                             </li>
                             if (isAdmin)
@@ -268,7 +273,7 @@
                                 <li class="sf-sub-menu-separator"></li>
                                 <li class="sub-menu-item">
                                     <a href="@(ServerAppConfig.AppSettings.EndPoints.TenantAppUrl.TrimEnd('/') + "/sites/" + globalAppSettings.SystemSettings.TenantId + "/subscription")" target="_blank">
-                                        [[[Subscription and Billing]]]
+                                        @T["Subscription and Billing"]
                                     </a>
                                 </li>
                             }
@@ -283,7 +288,7 @@
                                 {
                                     <li class="sub-menu-item">
                                         <a href="@(option.Value)" target="_blank">
-                                            [[[@(option.Key)]]]
+                                            @T[(option.Key)].Value
                                         </a>
                                     </li>
                                 }
@@ -311,43 +316,43 @@
                 @if (isReportPage)
                 {
                     <div class="icon-list-item report-server-quick-tour">
-                        <button class="e-control e-btn e-lib e-primary e-flat " id="report-server-tour-button">[[[Quick Tour]]]</button>
+                        <button class="e-control e-btn e-lib e-primary e-flat " id="report-server-tour-button">@T["Quick Tour"]</button>
                     </div>
                 }
                 <div class="icon-list-item free-tier" id="free-tier-container">
-                    <button class="e-control e-btn e-lib e-primary e-flat free-tier-button">[[[Free Tier]]]</button>
+                    <button class="e-control e-btn e-lib e-primary e-flat free-tier-button">@T["Free Tier"]</button>
                 </div>
                 <div id="freeTierDialogTemplate" style="display: none;">
-                    <div class="free-tier-header">[[[Upgrade to a Paid Plan and unlock:]]]</div>
+                    <div class="free-tier-header">@T["Upgrade to a Paid Plan and unlock:"]</div>
                     <ul class="free-tier-list">
                         <li>
                             <div class="list-item">
                                 <i class="su su-success no-padding"><span class="su-success path1"></span><span class="su-success path2"></span></i>
-                                <span><b>[[[Backup & Disaster Recovery - ]]]</b>[[[Keep your data safe and recover quickly from unexpected issues.]]]</span>
+                                <span><b>@T["Backup & Disaster Recovery - "]</b>@T["Keep your data safe and recover quickly from unexpected issues."]</span>
                             </div>
                         </li>
                         <li>
                             <div class="list-item">
                                 <i class="su su-success no-padding"><span class="su-success path1"></span><span class="su-success path2"></span></i>
-                                <span><b>[[[Live Chat Support - ]]]</b>[[[Get help in real-time from our expert team, even in WhatsApp.]]]</span>
+                                <span><b>@T["Live Chat Support - "]</b>@T["Get help in real-time from our expert team, even in WhatsApp."]</span>
                             </div>
                         </li>
                         <li>
                             <div class="list-item">
                                 <i class="su su-success no-padding"><span class="su-success path1"></span><span class="su-success path2"></span></i>
-                                <span><b>[[[24/5 Assistance - ]]]</b>[[[Access our support team almost anytime during the week.]]]</span>
+                                <span><b>@T["24/5 Assistance - "]</b>@T["Access our support team almost anytime during the week."]</span>
                             </div>
                         </li>
                         <li>
                             <div class="list-item">
                                 <i class="su su-success no-padding"><span class="su-success path1"></span><span class="su-success path2"></span></i>
-                                <span><b>[[[Robust Infrastructure - ]]]</b>[[[Choose between high-performance shared cloud or fully managed dedicated deployments, tailored for scale, security, and performance.]]]</span>
+                                <span><b>@T["Robust Infrastructure - "]</b>@T["Choose between high-performance shared cloud or fully managed dedicated deployments, tailored for scale, security, and performance."]</span>
                             </div>
                         </li>
                         <li>
                             <div class="list-item">
                                 <i class="su su-success no-padding"><span class="su-success path1"></span><span class="su-success path2"></span></i>
-                                <span><b>[[[On-Premise Edition - ]]]</b>[[[Your Environment, Your Rules - Install Bold Reports on your own servers or private cloud for maximum data control, and customization.]]]</span>
+                                <span><b>@T["On-Premise Edition - "]</b>@T["Your Environment, Your Rules - Install Bold Reports on your own servers or private cloud for maximum data control, and customization."]</span>
                             </div>
                         </li>
                     </ul>
@@ -386,7 +391,7 @@
         var isUserBasedMenu = @Json.Serialize(ServerAppConfig.IsUserBasedMenu);
         var isSelfHosted = @Json.Serialize(ServerAppConfig.IsSelfHosted);
         var allItemsCount = @Json.Serialize(allItemsCount);
-        var hasOwnedReport = @Json.Serialize(hasOwnedReport);
+        var hasPublishPermissionOnAnyReport = @Json.Serialize(hasPublishPermissionOnAnyReport);
         var isHideIconBasedOnDnsName = @Json.Serialize(isHideIconBasedOnDnsName);
         var isHideETLOption = @Json.Serialize(ServerAppConfig.IsHideETLOption);
 </script>

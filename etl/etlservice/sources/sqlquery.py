@@ -5,30 +5,26 @@ from dlt.sources.credentials import ConnectionStringCredentials
 from dlt.common import pendulum
 from sqlalchemy import create_engine
 from sql_database import sql_database, sql_table
-from sql_database.helpers import engine_from_credentials
 from urllib.parse import quote_plus
 def load_standalone_table_resource() -> None:
  
     pipeline = dlt.pipeline(
         pipeline_name="{0}base", destination='{3}', dataset_name="{0}"
     )
-    password = quote_plus({12})
-    credentials = f"{1}"
-    if "oracle+oracledb://" in credentials and "(DESCRIPTION=" in credentials:
-        engine = engine_from_credentials(credentials)
-    else:
-        engine = create_engine(f"{1}"{10}, echo=True)
+    engine = create_engine(f"{1}"{10}, echo=True)
     isincremental = {11}
     query = ""
+    lastPrimaryKeyValue= {14}
     if isincremental:
-       start_date = pendulum.parse('{5}')
+       if not lastPrimaryKeyValue:
+           start_date = pendulum.parse('{5}')
     
-       # Add days to the start date (e.g., add 1 day)
-       end_date = {6}
+           # Add days to the start date (e.g., add 1 day)
+           end_date = {6}
     
-       # Format the dates for SQL
-       start_date_str = start_date.to_datetime_string()  # '2023-01-01 00:00:00'
-       end_date_str = end_date.to_datetime_string()      # '2023-01-02 00:00:00'
+           # Format the dates for SQL
+           start_date_str = start_date.to_datetime_string()  # '2023-01-01 00:00:00'
+           end_date_str = end_date.to_datetime_string()      # '2023-01-02 00:00:00'
        query = f""" {9} """
     else:
         query = f""" {9} """
@@ -46,5 +42,3 @@ if __name__ == "__main__":
 
     # Load tables with the standalone table resource
      load_standalone_table_resource()
-
-  

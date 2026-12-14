@@ -83,8 +83,8 @@ $(document).ready(function () {
         content: document.getElementById("language-delete-dialog-content"),
         showCloseIcon: true,
         buttons: [
-            { click: deleteLanguages, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true, cssClass: 'critical-action-button' } },
-            { click: languageDeleteDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton, cssClass: 'cancel-button' } }
+            { click: languageDeleteDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton, cssClass: 'cancel-button' } },
+            { click: deleteLanguages, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true, cssClass: 'critical-action-button' } }
         ],
         width: "424px",
         height: "176px",

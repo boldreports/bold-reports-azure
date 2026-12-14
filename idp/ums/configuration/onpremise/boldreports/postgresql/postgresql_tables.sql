@@ -1,4 +1,4 @@
-﻿CREATE TABLE BOLDRS_User(
+CREATE TABLE BOLDRS_User(
 	Id SERIAL primary key NOT NULL,
 	FirstName varchar(255) NOT NULL,
 	LastName varchar(255) NULL,
@@ -228,7 +228,7 @@ CREATE TABLE BOLDRS_ScheduleDetail(
 	ItemId uuid NOT NULL,
 	Name varchar(150) NOT NULL,
 	RecurrenceTypeId int NULL,
-	RecurrenceInfo varchar(4000) NULL,
+	RecurrenceInfo TEXT NULL,
 	EmailContent varchar(4000) NULL,
 	Subject varchar(4000) NULL,
 	IsTimeInterval smallint NOT NULL DEFAULT 0,
@@ -262,7 +262,8 @@ CREATE TABLE BOLDRS_ScheduleDetail(
 	ScheduleRunStatus varchar(1000) NULL,
 	ExportTypes varchar(500) NULL,
 	DataDrivenScheduleDetails varchar(4000) NULL,
-	IsDataDrivenSchedule smallint NOT NULL DEFAULT 0)
+	IsDataDrivenSchedule smallint NOT NULL DEFAULT 0,
+	ExportSetup text NULL)
 ;
 
 CREATE TABLE BOLDRS_SubscribedUser(
@@ -347,7 +348,8 @@ CREATE TABLE BOLDRS_ScheduleLog(
     ExportFileName varchar(255) NULL,
     IsFileActive smallint NOT NULL,
 	RowDetails text NULL,
-	IsDataDriven smallint NOT NULL DEFAULT 0)
+	IsDataDriven smallint NOT NULL DEFAULT 0,
+	ExportExecutionInfo text NULL)
 ;
 
 CREATE TABLE BOLDRS_SystemSettings(
@@ -667,6 +669,13 @@ CREATE TABLE BOLDRS_ScheduleParameter(
     IsActive smallint NOT NULL)
 ;
 
+CREATE TABLE BOLDRS_ScheduleAttributes(
+    Id SERIAL PRIMARY KEY NOT NULL,
+    ScheduleId uuid NOT NULL,
+    CustomAttributes text NOT NULL,
+    IsActive smallint NOT NULL)
+;
+
 CREATE TABLE BOLDRS_DeploymentReports(
 	Id SERIAL primary key NOT NULL,
 	ItemId uuid NOT NULL,
@@ -898,7 +907,8 @@ CREATE TABLE BOLDRS_ReportCopyLog(
     CopiedByUserId int NOT NULL,
     CopiedAt timestamp NOT NULL,
     Status varchar(50) NOT NULL,
-    FailureReason text NULL)
+    FailureReason text NULL,
+    MappingDetails text NULL)
 ;
 
 CREATE TABLE BOLDRS_AICredentials(
@@ -925,6 +935,76 @@ CREATE TABLE BOLDRS_AIChatConversations(
     ModifiedDate timestamp NOT NULL,
     CONSTRAINT FK_AIChatConversations_UserId FOREIGN KEY (UserId) REFERENCES BOLDRS_User (Id) ON DELETE CASCADE)
 ;
+
+CREATE TABLE BOLDRS_UserDefaultCategory(
+    Id uuid PRIMARY KEY NOT NULL,
+    UserId int NOT NULL,
+    Name varchar(255) NOT NULL,
+    Description varchar(1026) NULL,
+    IsDefaultCategory smallint NOT NULL DEFAULT 1,
+    IsActive smallint NOT NULL,
+    CreatedById int NOT NULL,
+    CreatedDate timestamp NOT NULL,
+    ModifiedById int NOT NULL,
+    ModifiedDate timestamp NOT NULL,
+    CONSTRAINT FK_UserDefaultCategory_UserId FOREIGN KEY (UserId) REFERENCES BOLDRS_User (Id) ON DELETE CASCADE)
+;
+
+CREATE TABLE BOLDRS_ItemProcessingStatus(
+	Id SERIAL primary key NOT NULL,
+	ItemLogTypeId int NOT NULL,
+	ItemId uuid NOT NULL,
+	ViewerId uuid NOT NULL,
+	ModifiedDate timestamp NOT NULL,
+	IsActive smallint NOT NULL,
+	ScriptLoadingTime bigint NULL,
+	ScriptProcessingTime bigint NULL,
+	ReportDownloadTime bigint NULL,
+	ParseTime bigint NULL,
+	EvaluateTime bigint NULL,
+	LayoutTime bigint NULL,
+	JsonPrepareTime bigint NULL,
+	InternalProcessingTime bigint NULL,
+	HTTPRequestTime bigint NULL,
+	RenderTime bigint NULL,
+	ReportLoadTime bigint NULL,
+	TotalReportProcessingTime bigint NULL,
+	TotalDataRetrievalTime bigint NULL,
+	ReportPreviewStartTime timestamp NULL,
+	ReportPreviewEndTime timestamp NULL,
+	UserId int NOT NULL,
+	TenantIdentifier varchar(255) NOT NULL)
+;
+
+CREATE TABLE BOLDRS_ReportExportMetrics(
+	Id SERIAL primary key NOT NULL,
+	ItemId uuid NOT NULL,
+	UserId int NOT NULL,
+	TenantIdentifier varchar(255) NOT NULL,
+	ExportId uuid NOT NULL,
+	ExportType varchar(255) NOT NULL,
+	ExportQueuedTime timestamp NULL,
+	ExportWaitingTimeInQueue decimal(18,6) NULL,
+	ExportStartTime timestamp NULL,
+	ExportEndTime timestamp NULL,
+	ExportProcessingTime decimal(18,6) NULL,
+	ExportStatus varchar(255) NULL,
+	TotalExportTime decimal(18,6) NULL,
+	ExportFormat varchar(255) NULL,
+	ModifiedDate timestamp NOT NULL,
+	IsActive smallint NOT NULL)
+;
+
+CREATE TABLE BOLDRS_ActiveViewerSessions(
+	Id SERIAL primary key NOT NULL,
+	UserID int NOT NULL,
+	ReportID uuid NOT NULL,
+	ViewerToken varchar(255) NULL,
+	ModifiedDateTimeUtc timestamp NOT NULL,
+	ExpireDateTimeUtc timestamp NOT NULL)
+;
+CREATE INDEX IX_BOLDRS_ActiveViewerSessions_ViewerToken ON BOLDRS_ActiveViewerSessions (ViewerToken);
+CREATE INDEX IX_BOLDRS_ActiveViewerSessions_ExpireDateTimeUtc ON BOLDRS_ActiveViewerSessions (ExpireDateTimeUtc);
 	
 ---- PASTE INSERT Queries below this section --------
 
@@ -1024,6 +1104,8 @@ INSERT into BOLDRS_ExportType (Name,IsActive) VALUES (N'PPT', 1)
 INSERT into BOLDRS_ExportType (Name,IsActive) VALUES (N'CSV', 1)
 ;
 INSERT into BOLDRS_ExportType (Name,IsActive) VALUES (N'XML', 1)
+;
+INSERT into BOLDRS_ExportType (Name,IsActive) VALUES (N'Text', 1)
 ;
 
 INSERT into BOLDRS_RecurrenceType (Name,IsActive) VALUES (N'Daily', 1)
@@ -1147,6 +1229,8 @@ INSERT INTO BOLDRS_PermissionAccess (Name, AccessId, IsActive) VALUES (N'Read, W
 ;
 INSERT INTO BOLDRS_PermissionAccess (Name, AccessId, IsActive) VALUES (N'Download',16,1)
 ;
+INSERT INTO BOLDRS_PermissionAccess (Name, AccessId, IsActive) VALUES (N'Publish',32,1)
+;
 --INSERT INTO BOLDRS_PermissionAccess (Name, AccessId, IsActive) VALUES (N'Read, Download',18,1)
 --;
 --INSERT INTO BOLDRS_PermissionAccess (Name, AccessId, IsActive) VALUES (N'Read, Write, Download',22,1)
@@ -1265,6 +1349,12 @@ INSERT INTO BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, 
 INSERT INTO BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES (2,5,1)
 ;
 INSERT INTO BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES (3,5,1)
+;
+INSERT INTO BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES (1,6,1)
+;
+INSERT INTO BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES (2,6,1)
+;
+INSERT INTO BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES (3,6,1)
 ;
 INSERT INTO BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES (17,5,1)
 ;
@@ -1872,8 +1962,6 @@ ALTER TABLE BOLDRS_UserPreference ADD FOREIGN KEY(UserId) REFERENCES BOLDRS_User
 
 ALTER TABLE BOLDRS_Item  ADD FOREIGN KEY(ItemTypeId) REFERENCES BOLDRS_ItemType (Id)
 ;
-ALTER TABLE BOLDRS_Item  ADD FOREIGN KEY(ParentId) REFERENCES BOLDRS_Item (Id)
-;
 ALTER TABLE BOLDRS_Item  ADD FOREIGN KEY(CreatedById) REFERENCES BOLDRS_User (Id)
 ;
 ALTER TABLE BOLDRS_Item  ADD FOREIGN KEY(ModifiedById) REFERENCES BOLDRS_User (Id)
@@ -2136,6 +2224,9 @@ ALTER TABLE BOLDRS_DatasetLinkage  ADD FOREIGN KEY(ItemId) REFERENCES BOLDRS_Ite
 ALTER TABLE BOLDRS_ScheduleParameter ADD FOREIGN KEY(ScheduleId) REFERENCES BOLDRS_Item (Id)
 ;
 
+ALTER TABLE BOLDRS_ScheduleAttributes ADD FOREIGN KEY(ScheduleId) REFERENCES BOLDRS_Item (Id)
+;
+
 ALTER TABLE BOLDRS_DeploymentReports  ADD FOREIGN KEY(ItemId) REFERENCES BOLDRS_Item (Id)
 ;
 ALTER TABLE BOLDRS_DeploymentReports  ADD FOREIGN KEY(CreatedById) REFERENCES BOLDRS_User (Id)
@@ -2208,4 +2299,7 @@ CREATE INDEX IX_BOLDRS_Item ON BOLDRS_Item (IsActive, ItemTypeId, ParentId, IsDr
 CREATE INDEX IX_BOLDRS_UserPermission ON BOLDRS_UserPermission (IsActive, UserId, ItemId, PermissionEntityId);
 
 CREATE INDEX IX_BOLDRS_AIChatConversations_UserId ON BOLDRS_AIChatConversations (UserId, ModifiedDate)
+;
+
+CREATE UNIQUE INDEX IX_BOLDRS_UserDefaultCategory_UserId ON BOLDRS_UserDefaultCategory (UserId, IsDefaultCategory)
 ;

@@ -1,8 +1,8 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
-    ViewBag.Title = globalAppSettings.SystemSettings.OrganizationName + " - [[[Categories]]]";
+    ViewBag.Title = T["Categories"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     Layout = "~/Views/Shared/_Layout.cshtml";
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
 }
@@ -24,7 +24,7 @@
     </environment>
 }
 <div id="itemGridHeading">
-    [[[Categories]]]
+    @T["Categories"]
     <div class="float-end">
         <span class="su su-add items-add" onclick="openAddOptions()"></span>
     </div>

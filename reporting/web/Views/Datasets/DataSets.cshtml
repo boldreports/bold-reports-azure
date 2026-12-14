@@ -1,9 +1,9 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
     var isMobile = new DeviceDetection(Context).IsMobile;
-    ViewBag.Title = "[[[Datasets]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Datasets"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.HelpSiteUrl = GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.ManageDatasets);
     var itemPermissions = ViewBag.ItemAddOptions as Dictionary<ItemType, bool>;
     var itemsCount = ViewBag.ItemsCount as Dictionary<ItemType, int>;
@@ -65,22 +65,22 @@
 @section MainSection{
     @if (itemsCount != null && itemsCount.ContainsKey(ItemType.Dataset) && itemsCount[ItemType.Dataset] > 0)
     {
-        @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", "[[[DATASETS]]]" } })
+        @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", T["DATASETS"].Value } })
         <div id="item-grid-container" data-grid-name="datasets" class="admin-page-container" style="padding: 80px 20px 20px 30px;">
-            <input type="hidden" class="page-name" data-content="[[[DATASETS]]]">
+            <input type="hidden" class="page-name" data-content="@T["DATASETS"]">
             @if (!isMobile)
             {
                 <div class="import-area d-flex justify-content-end admin-page-header">
                     @if (itemPermissions[ItemType.Dataset])
                     {
-                        <button type="button" class="cds-btn pull-right primary-button app-btn-primary">[[[Create Dataset]]]</button>
+                        <button type="button" class="cds-btn pull-right primary-button app-btn-primary">@T["Create Dataset"]</button>
                     }
                 </div>
                 <div class="admin-page-body">
                     <div id="search-area" class="float-end">
-                        <input type="text" id="search-items" class="float-start no-margin" placeholder="[[[Search datasets]]]" />
-                        <span class="su close-icon su-inner-close float-end no-margin clear-search" id="clear-search" title="[[[Clear search]]]"></span>
-                        <span class="su su-search search-item float-end no-margin" title="[[[Search datasets]]]"></span>
+                        <input type="text" id="search-items" class="float-start no-margin" placeholder="@T["Search datasets"]" />
+                        <span class="su close-icon su-inner-close float-end no-margin clear-search" id="clear-search" title="@T["Clear search"]"></span>
+                        <span class="su su-search search-item float-end no-margin" title="@T["Search datasets"]"></span>
                     </div>
 
                     <div class="grid-container grid">

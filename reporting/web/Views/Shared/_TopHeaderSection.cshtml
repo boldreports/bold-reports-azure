@@ -64,7 +64,7 @@
                             <span class="tool-tip-description">
                                 <span class="dropdown-toggle" data-bs-toggle="dropdown"><span class="su su-info" title=""></span></span>
                                 <span class="dropdown-menu" role="menu">
-                                    [[[You can use groups to create and assign a set of permissions and custom attributes to multiple users without re-creating them for each user.]]]
+                                    @T["You can use groups to create and assign a set of permissions and custom attributes to multiple users without re-creating them for each user."]
                                     @if (!@ServerAppConfig.IsHideHelpLink)
                                     {
                                         <span>
@@ -97,7 +97,22 @@
                         }
                         else
                         {
-                            @ViewBag.PageHeader
+                            @if (ViewData["PageHeaderIconCss"] != null)
+                            {
+                                <span class="@ViewData["PageHeaderIconCss"]" aria-hidden="true"></span>
+                            }
+                            @if (ViewData["PageHeaderTextCss"] != null)
+                            {
+                                <span class="@ViewData["PageHeaderTextCss"]">@ViewBag.PageHeader</span>
+                            }
+                            else
+                            {
+                                @ViewBag.PageHeader
+                            }
+                            @if (ViewData["PageHeaderBadge"] != null)
+                            {
+                                <span class="page-header-badge">@ViewData["PageHeaderBadge"]</span>
+                            }
                         }
                         @if (itemsCount != null && itemsCount.ContainsKey(ItemType.Datasource) && itemsCount[ItemType.Datasource] > 0)
                         {

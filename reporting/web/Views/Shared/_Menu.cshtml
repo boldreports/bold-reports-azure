@@ -1,4 +1,4 @@
-﻿@using Newtonsoft.Json;
+@using Newtonsoft.Json;
 @using Syncfusion.Server.Base.Item;
 @using Syncfusion.Server.Base.Helpers
 @inject IItemManagement _itemManagement
@@ -45,7 +45,7 @@
     var manageSitesUrl = idPUrl + "/" + ServerAppConfig.TenantManagementHostName + "/sites";
     var isMasterTenant = Json.Serialize(globalAppSettings.SystemSettings.IsMaster);
     var userPermissionItem = ViewBag.ItemAddOptions;
-    var hasOwnedReport = ViewBag.HasOwnedReport;
+    var hasPublishPermissionOnAnyReport = ViewBag.HasPublishPermissionOnAnyReport;
     var allItemsCount = ViewBag.ItemsCount as Dictionary<ItemType, int>;
     var isSelfHosted = ServerAppConfig.IsSelfHosted;
     var etlEndpointPrefix = isSelfHosted ? ServerAppConfig.InternalAppIdpUrl : ServerAppConfig.AppSettings.EndPoints.ETLSiteURL;
@@ -94,7 +94,7 @@
     var isMasterTenant = @Json.Serialize(isMasterTenant);
 </script>
 @{
-    var defaultMenuKeys = new[] { "Reports", "Data Sources", "AI", "Data Hub", "Dataset", "Schedules", "Publish", "Settings", "Users" };
+    var defaultMenuKeys = new[] { "Reports", "Data Sources", "AI", "DataHub", "Dataset", "Schedules", "Publish", "Settings", "Users" };
     var menuTranslations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     foreach (var key in defaultMenuKeys)
     {
@@ -118,7 +118,7 @@
         <ul id="items-menu" class="sf-main-nav">
             <li class="app-logo-block mobile-hidden">
                 <a href="@navigationUrl" class="home-link" title="@globalAppSettings.SystemSettings.OrganizationName">
-                    <div data-alt="[[[Application-Logo]]]" data-id="application-logo" data-src="@appLogo" data-default="@defaultAppLogo" class="lazyload img-loader app-logo"></div>
+                    <div data-alt="@T["Application-Logo"]" data-id="application-logo" data-src="@appLogo" data-default="@defaultAppLogo" class="lazyload img-loader app-logo"></div>
                 </a>
             </li>
             <li class="sf-nav-separator logo-separator mobile-hidden">
@@ -131,7 +131,7 @@
                 <i class="su su-nav-datasource"></i>
             </span>
             <i class="su su-nav-home"></i>
-            <span class="menu-label">[[[Home]]]</span>
+            <span class="menu-label">@T["Home"]</span>
         </a>
         </li>*@
 
@@ -156,7 +156,7 @@
                 <span class="menu-icon-container">
                     <i class="su su-pin"></i>
                 </span>
-                <span class="menu-label">[[[Pinboards]]]</span>
+                <span class="menu-label">@T["Pinboards"]</span>
             </a>
         </li>
         }
@@ -165,7 +165,7 @@
                 <span class="menu-icon-container">
                     <i class="su su-tv"></i>
                 </span>
-                <span class="menu-label">[[[Slideshows]]]</span>
+                <span class="menu-label">@T["Slideshows"]</span>
             </a>
         </li>*@
 
@@ -181,7 +181,7 @@
                     <span class="menu-icon-container">
                         <i class="su su-concierge-support"></i>
                     </span>
-                    <span class="menu-label">[[[Support]]]</span>
+                    <span class="menu-label">@T["Support"]</span>
                 </span>
             </li>
         }*@
@@ -231,7 +231,7 @@
     var isUserBasedMenu = @Json.Serialize(ServerAppConfig.IsUserBasedMenu);
     var isSelfHosted = @Json.Serialize(ServerAppConfig.IsSelfHosted);
     var allItemsCount = @Json.Serialize(allItemsCount);
-    var hasOwnedReport = @Json.Serialize(hasOwnedReport);
+    var hasPublishPermissionOnAnyReport = @Json.Serialize(hasPublishPermissionOnAnyReport);
     var isHideIconBasedOnDnsName = @Json.Serialize(isHideIconBasedOnDnsName);
     var isHideETLOption = @Json.Serialize(ServerAppConfig.IsHideETLOption);
     var customUI = @customUiJson;

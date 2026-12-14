@@ -1,4 +1,4 @@
-﻿@using System.Configuration
+@using System.Configuration
 @using Newtonsoft.Json
 @{
     var globalAppSettings = (GlobalAppSettings)ViewBag.appsettings;
@@ -64,18 +64,18 @@
                 <div class="profile-buttons">
                     <a class="profile-menu-action col-12 separator top"></a>
                     <a href="@Url.Action("Dashboards", "Dashboards")?view=owned" class="profile-menu-action col-12">
-                        [[[My Dashboards]]]
+                        @T["My Dashboards"]
                     </a>
                     <a class="profile-menu-action col-12 separator middle"></a>
                     <a class="profile-menu-action request-concierge-support col-12 prevent-default-action" href="#">
-                        [[[New Support Request]]]
+                        @T["New Support Request"]
                     </a>
                     <a href="@Url.Action("TicketList", "Support")" class="profile-menu-action col-12">
-                        [[[Support Incidents]]]
+                        @T["Support Incidents"]
                     </a>
                     <a class="profile-menu-action col-12 separator middle"></a>
                     <a href="@Url.Action("ProfilePage", "User")" class="profile-menu-action col-12">
-                        [[[Edit Profile]]]
+                        @T["Edit Profile"]
                     </a>
                     <form action="@Url.Action("logout", "accounts")" method="post" style="display:inline;">
                         @Html.AntiForgeryToken()
@@ -98,8 +98,8 @@
                 </span>
                 <div id="notification-content-area" class="dropdown-menu notification-content-area" role="menu">
                     <div id="notification-header">
-                        <span> [[[Notifications]]]</span>
-                        <a id="view-all-notification" href="@Url.Action("getusernotifications", "notification")">[[[View all]]]</a>
+                        <span> @T["Notifications"]</span>
+                        <a id="view-all-notification" href="@Url.Action("getusernotifications", "notification")">@T["View all"]</a>
                     </div>
                     @await Html.PartialAsync("../Notification/_UserNotification")
                 </div>
@@ -132,7 +132,7 @@
     }
     @if (!isMobile)
     {
-        <div class="float-end" id="feedback-section" data-bs-toggle="tooltip" data-bs-placement="bottom" title="[[[Give us feedback]]]">
+        <div class="float-end" id="feedback-section" data-bs-toggle="tooltip" data-bs-placement="bottom" title="@T["Give us feedback"]">
             <div id="feedback-link" class="dropdown no-padding">
                 <span id="feedback-icon">
                     <span id="bullhorn_img" class="su su-feedback" />
@@ -141,7 +141,7 @@
         </div>
        
         <div class="float-end" id="concierge-support-request" data-bs-toggle="tooltip" data-bs-placement="bottom">
-            <button class="primary-button app-btn-primary float-end request-concierge-support" data-bs-toggle="tooltip" title="[[[We answer all your questions.]]]" data-bs-placement="bottom">[[[New Support Request]]]</button>
+            <button class="primary-button app-btn-primary float-end request-concierge-support" data-bs-toggle="tooltip" title="@T["We answer all your questions."]" data-bs-placement="bottom">@T["New Support Request"]</button>
         </div>
     }
 

@@ -1,4 +1,4 @@
-﻿@using System.Globalization;
+@using System.Globalization;
 @using Syncfusion.Server.Base.Helpers
 @using System.Web;
 
@@ -56,6 +56,7 @@
     var GoogleTagManagerBodyScript = ServerAppConfig.GoogleTagManagerBodyScript;
     var decryptedExtendedAttributes = ViewBag.DecryptedExtendedAttributes;
     var decryptedParameters = ViewBag.DecryptedParameters;
+    var hiddenParameters = ViewBag.HiddenParameters;
 }
 <!DOCTYPE html>
 <html style="height: 100%">
@@ -139,6 +140,7 @@
         var reportId = "@ViewBag.ItemId.Split('/')[0]";
         var reportPath = "@ViewBag.ItemId";
         var _toolbarRenderMode = "@ServerAppConfig.ToolBarRenderMode";
+        var _enableFilterSearch = "@ServerAppConfig.EnableFilterSearch";
         var sameOrigin = true;
         var isSubmit = true;
         var canHideSaveViewBtn = false;
@@ -172,6 +174,7 @@
 
         var decryptedExtendedAttributes = @Json.Serialize(decryptedExtendedAttributes);
         var decryptedParameters = @Json.Serialize(decryptedParameters != null ? System.Text.Json.JsonSerializer.Deserialize<object>(decryptedParameters) : null);
+        var hiddenParameters = @Json.Serialize(hiddenParameters != null ? System.Text.Json.JsonSerializer.Deserialize<object>(hiddenParameters) : null);
 
         if (isCommonCacheEnabled){
             dateFormat = "@globalAppSettings.SystemSettings.DateFormat";
@@ -197,7 +200,7 @@
         });
     </script>
 
-    <title>@ViewBag.ItemName - [[[View Report]]] - @globalAppSettings.SystemSettings.OrganizationName</title>
+    <title>@ViewBag.ItemName - @T["View Report"] - @globalAppSettings.SystemSettings.OrganizationName</title>
     <link rel="icon" href="@Url.Content(globalAppSettings.SystemSettings.FavIcon)" id="favicon-link" />
     @await Html.PartialAsync("~/Views/Shared/_LoaderIcon.cshtml")
     @await Html.PartialAsync("../Shared/_ApplicationThemeStyleSheet.cshtml")
@@ -220,7 +223,7 @@
             @if (ViewBag.ShowMyReports && !ViewBag.IsUrlHasView)
             {
                 <div id="report_viewer_v2_backarrow_div">
-                    <span class="su-arrow-back" id="report_viewer_v2_backarrow" title="[[[Back to All Reports]]]"></span>
+                    <span class="su-arrow-back" id="report_viewer_v2_backarrow" title="@T["Back to All Reports"]"></span>
                 </div>
             }
             <div class="report_viewer_v2_report_name_div" id="report_viewer_v2_report_name_div">
@@ -324,7 +327,7 @@
             <span id="message-content"></span>
         </div>
         <div class="close-div">
-            <span id="close-content">[[[Close]]]</span>
+            <span id="close-content">@T["Close"]</span>
         </div>
     </div>
     <div id="warning-alert" class="custom-bootstrap-styles">
@@ -336,7 +339,7 @@
             <span id="message-content"></span>
         </div>
         <div class="close-div">
-            <span id="close-content">[[[Close]]]</span>
+            <span id="close-content">@T["Close"]</span>
         </div>
     </div>
 
@@ -345,16 +348,16 @@
             <div class="col-md-12 header-menu header-pad-top header-menu-margin">
                 <div class="col-6 no-padding">
                     <span class="su su-delete Head-icon"></span>
-                    <span class="PopupTitle">[[[Delete View]]]</span>
-                    <a href="#" id="delete-item-dialog-close-link" title="[[[Close]]]" class="PopupClose"><span class="su su-close"></span></a>
+                    <span class="PopupTitle">@T["Delete View"]</span>
+                    <a href="#" id="delete-item-dialog-close-link" title="@T["Close"]" class="PopupClose"><span class="su su-close"></span></a>
                 </div>
             </div>
             <div class="dialogBody col-12 no-padding delete-dialog-body">
                 <div>
                     <div class="deleteItem">
-                        <span id="delete-content"><span>[[[Are you sure you want to delete the view ]]] — </span><span id="delete_item_name" class="delete-item-body highlight-name delete_item_name"></span> ?</span>
-                        <span style="width: 354px; float: left" class="message-content text-center" id="delete-confirmation">[[[View has been deleted successfully]]]</span>
-                        <span style="width: 320px; float: left" class="message-content text-center" id="delete-error">[[[Try again later]]]</span>
+                        <span id="delete-content"><span>@T["Are you sure you want to delete the view "] — </span><span id="delete_item_name" class="delete-item-body highlight-name delete_item_name"></span> ?</span>
+                        <span style="width: 354px; float: left" class="message-content text-center" id="delete-confirmation">@T["View has been deleted successfully"]</span>
+                        <span style="width: 320px; float: left" class="message-content text-center" id="delete-error">@T["Try again later"]</span>
                     </div>
                 </div>
             </div>
@@ -362,11 +365,11 @@
             <div class="col-12 dialogFooter no-right-padding no-left-padding">
                 <div class="col-4"></div>
                 <div class="col-8 no-padding rightAlign validationArea">
-                    <input type="button" class="critical-action-button app-btn-danger rightAlign" value="[[[Yes]]]" id="delete_item" tabindex="1" />
-                    <input type="button" id="CancelDelete" class="secondary-button app-btn-secondary rightAlign" value="[[[No]]]" tabindex="2" />
+                    <input type="button" class="critical-action-button app-btn-danger rightAlign" value="@T["Yes"]" id="delete_item" tabindex="1" />
+                    <input type="button" id="CancelDelete" class="secondary-button app-btn-secondary rightAlign" value="@T["No"]" tabindex="2" />
                 </div>
                 <div class="col-8 no-padding centerAlign successArea" style="display: none">
-                    <input title="" type="button" id="ok-button" class="secondary-button app-btn-secondary PopupClose pull-center" value="[[[OK]]]" tabindex="3" />
+                    <input title="" type="button" id="ok-button" class="secondary-button app-btn-secondary PopupClose pull-center" value="@T["OK"]" tabindex="3" />
                 </div>
             </div>
         </div>
@@ -394,31 +397,206 @@
     }
 
     <script nonce="@Context.Items["ScriptNonce"]">
-        function loadCustomFonts() 
-        {
-            @if (ServerAppConfig.CustomFont != null && ServerAppConfig.CustomFont.Count > 0)
+                    @using SkiaSharp
+    @functions {
+            private static ushort ReadUInt16BE(System.IO.BinaryReader reader)
             {
-                foreach (var font in ServerAppConfig.CustomFont)
+                var b1 = reader.ReadByte();
+                var b2 = reader.ReadByte();
+                    return (ushort)((b1 << 8) | b2);
+            }
+
+            private static uint ReadUInt32BE(System.IO.BinaryReader reader)
+            {
+                var b1 = reader.ReadByte();
+                var b2 = reader.ReadByte();
+                var b3 = reader.ReadByte();
+                var b4 = reader.ReadByte();
+                    return (uint)((b1 << 24) | (b2 << 16) | (b3 << 8) | b4);
+            }
+
+            private static string TryGetOtfPostScriptNameFromFile(string path)
+            {
+                if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) return null;
+                    using (var fs = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite))
+                    using (var br = new System.IO.BinaryReader(fs))
                 {
-                    @:customFontsName.push("@font.Key");
-                    @:addCustomFonts("@font.Key", "@font.Value");
+                    var tag = br.ReadBytes(4);
+                    if (tag.Length < 4 || tag[0] != (byte)'O' || tag[1] != (byte)'T' || tag[2] != (byte)'T' || tag[3] != (byte)'O')
+                    {
+                        return null;
+                    }
+
+                    var numTables = ReadUInt16BE(br);
+                            br.BaseStream.Seek(6, System.IO.SeekOrigin.Current);
+
+                            uint nameOffset = 0;
+                            uint nameLength = 0;
+
+                    for (int i = 0; i < numTables; i++)
+                    {
+                        var tblTagBytes = br.ReadBytes(4);
+                        var tblTag = System.Text.Encoding.ASCII.GetString(tblTagBytes);
+                        var checkSum = ReadUInt32BE(br);
+                        var offset = ReadUInt32BE(br);
+                        var length = ReadUInt32BE(br);
+                        if (tblTag == "name")
+                        {
+                                            nameOffset = offset;
+                                            nameLength = length;
+                        }
+                    }
+
+                    if (nameOffset == 0 || nameLength == 0) return null;
+
+                    br.BaseStream.Seek(nameOffset, System.IO.SeekOrigin.Begin);
+                    var format = ReadUInt16BE(br);
+                    var count = ReadUInt16BE(br);
+                    var stringStorageOffset = ReadUInt16BE(br);
+
+                            long recordStart = br.BaseStream.Position;
+                    for (int i = 0; i < count; i++)
+                    {
+                                    br.BaseStream.Seek(recordStart + i * 12, System.IO.SeekOrigin.Begin);
+                                    ushort platformID = ReadUInt16BE(br);
+                                    ushort encodingID = ReadUInt16BE(br);
+                                    ushort languageID = ReadUInt16BE(br);
+                                    ushort nameID = ReadUInt16BE(br);
+                                    ushort length = ReadUInt16BE(br);
+                                    ushort offset = ReadUInt16BE(br);
+
+                        if (nameID != 6) continue;
+
+                                    long strPos = nameOffset + stringStorageOffset + offset;
+                        br.BaseStream.Seek(strPos, System.IO.SeekOrigin.Begin);
+                        var data = br.ReadBytes(length);
+
+                                    string candidate = null;
+                        if (platformID == 3 || platformID == 0)
+                        {
+                            try { candidate = System.Text.Encoding.BigEndianUnicode.GetString(data); } catch { }
+                        }
+                                    else if (platformID == 1)
+                        {
+                            try { candidate = System.Text.Encoding.GetEncoding(10000).GetString(data); } catch { candidate = System.Text.Encoding.Latin1.GetString(data); }
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(candidate))
+                        {
+                            return candidate.Trim();
+                        }
+                    }
+
+                    return null;
                 }
             }
-            else if (isUseFontsFromDirectory)
+
+            private static string GetFontFamilyFromFile(string path)
             {
-                var fonts = fontPaths;
-                foreach (var fontPath in fonts)
+                try
                 {
-                    if (System.IO.Path.GetExtension(fontPath) == ".ttf")
+                    // Prefer PostScript name for OTF fonts
+                            using (var fs = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite))
+                            using (var br = new System.IO.BinaryReader(fs))
                     {
-                        var fontKeyName = System.IO.Path.GetFileNameWithoutExtension(fontPath);
-                        var fontFileName = System.IO.Path.GetFileName(fontPath);
-                        @:customFontsName.push(decodeHtmlAsString("@fontKeyName"));
-                        @:addCustomFonts(decodeHtmlAsString("@fontKeyName"), decodeHtmlAsString("@fontFileName"));
+                        var head = br.ReadBytes(4);
+                        if (head.Length == 4 && head[0] == (byte)'O' && head[1] == (byte)'T' && head[2] == (byte)'T' && head[3] == (byte)'O')
+                        {
+                            var ps = TryGetOtfPostScriptNameFromFile(path);
+                            if (!string.IsNullOrWhiteSpace(ps)) return ps;
+                        }
                     }
+
+                            using (var typeface = SKTypeface.FromFile(path))
+                    {
+                        if (typeface == null) return System.IO.Path.GetFileNameWithoutExtension(path);
+
+                        var family = typeface.FamilyName;
+                        if (!string.IsNullOrWhiteSpace(family))
+                        {
+                            var style = typeface.FontStyle;
+
+                                            string weightName = null;
+                            int w = (int)style.Weight;
+                            if (w <= 250) weightName = "Thin";
+                                            else if (w <= 350) weightName = "Light";
+                                            else if (w <= 450) weightName = null; // Regular
+                                            else if (w <= 550) weightName = "Medium";
+                                            else if (w <= 650) weightName = "SemiBold";
+                                            else if (w <= 750) weightName = "Bold";
+                                            else if (w <= 850) weightName = "ExtraBold";
+                                            else weightName = "Black";
+
+                                            bool isItalic = style.Slant == SKFontStyleSlant.Italic || style.Slant == SKFontStyleSlant.Oblique;
+
+                            var name = family;
+                            if (!string.IsNullOrEmpty(weightName) && !name.Contains(weightName)) name += " " + weightName;
+                            if (isItalic && !name.Contains("Italic")) name += " Italic";
+                            return name;
+                        }
+                    }
+
+                    return System.IO.Path.GetFileNameWithoutExtension(path);
+                }
+                catch
+                {
+                    return System.IO.Path.GetFileNameWithoutExtension(path);
                 }
             }
         }
+
+        
+        function loadCustomFonts() {
+            @if (ServerAppConfig.CustomFont != null && ServerAppConfig.CustomFont.Count > 0)
+                {
+            foreach (var font in ServerAppConfig.CustomFont)
+                    {
+                        var key = font.Key;
+                        var pathOrUrl = font.Value;
+                        var finalName = key;
+                        var appdataConfigFolderPath = ServerAppConfig.IsAzureApplication ? System.IO.Path.GetDirectoryName(GlobalAppSettings.GetAppResourcePath() + "/configuration/") : System.IO.Path.GetDirectoryName(globalAppSettings.GetConfigFilePath(true, false).Result + ServerSetup.Configuration) + "/";
+                        var customFontPath = appdataConfigFolderPath + "/" + ServerSetup.CustomFontFolder;
+
+                        if (System.IO.File.Exists(System.IO.Path.GetFullPath(customFontPath + "/" + font.Value)))
+                        {
+                            var title = GetFontFamilyFromFile(System.IO.Path.GetFullPath(customFontPath + "/" + font.Value));
+                            if (!string.IsNullOrWhiteSpace(title)) finalName = title;
+                        }
+
+                        @:customFontsName.push("@finalName");
+                    @:addCustomFonts("@finalName", "@pathOrUrl");
+                }
+                }
+    else if (isUseFontsFromDirectory)
+                {
+                    var ttfFonts = System.IO.Directory.GetFiles(fontPaths, "*.ttf");
+            foreach (var fontPath in ttfFonts)
+                    {
+                        var title = GetFontFamilyFromFile(fontPath);
+                        var finalName = string.IsNullOrWhiteSpace(title)
+                        ? System.IO.Path.GetFileNameWithoutExtension(fontPath)
+                        : title;
+                        var fileName = System.IO.Path.GetFileName(fontPath);
+
+                        @:customFontsName.push(decodeHtmlAsString("@finalName"));
+                    @:addCustomFonts(decodeHtmlAsString("@finalName"), decodeHtmlAsString("@fileName"));
+                }
+
+                    var otfFonts = System.IO.Directory.GetFiles(fontPaths, "*.otf");
+            foreach (var fontPath in otfFonts)
+                    {
+                        var title = GetFontFamilyFromFile(fontPath);
+                        var finalName = string.IsNullOrWhiteSpace(title)
+                        ? System.IO.Path.GetFileNameWithoutExtension(fontPath)
+                        : title;
+                        var fileName = System.IO.Path.GetFileName(fontPath);
+
+                        @:customFontsName.push(decodeHtmlAsString("@finalName"));
+                    @:addCustomFonts(decodeHtmlAsString("@finalName"), decodeHtmlAsString("@fileName"));
+                }
+                }
+    }
+
 
         if (!isSelfHosted) {
             document.addEventListener("DOMContentLoaded", function (event) {

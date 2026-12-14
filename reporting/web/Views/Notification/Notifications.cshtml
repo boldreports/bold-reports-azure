@@ -1,4 +1,4 @@
-﻿@model LogResponse
+@model LogResponse
 
 @using System.Configuration
 @using Syncfusion.Server.Base.Helpers
@@ -6,7 +6,7 @@
 @{
     var globalAppSettings = _globalAppSettings;
 
-    ViewBag.Title = "[[[Notifications]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Notifications"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.MessageBox = false;
     var idPAvatarUrl = globalAppSettings.SystemSettings.IDPUrl + "/User/Avatar";
     ViewBag.HelpSiteUrl = GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.SystemNotifications);

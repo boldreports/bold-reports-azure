@@ -1,4 +1,4 @@
-﻿<div class="data-driven-datasource-popup" id="Datasource-selection">
+<div class="data-driven-datasource-popup" id="Datasource-selection">
     <div id="data-driven-dataset-info" class="schedule-type-card" aria-selected="false">
         <span class="su su-info" title=""></span>
         <div>
@@ -9,13 +9,13 @@
         <div class="datasource-dataset-selection">
             <!-- DATASOURCE -->
             <div class="datasource-field">
-                <label>[[[Select data source]]]<span class="mandatory">*</span></label>
+                <label>@T["Select data source"]<span class="mandatory">*</span></label>
                 @{
                     var datasourceItems = ViewBag.ConfiguredDatasources as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
                 }
                 <input type="hidden" id="configured-datasource-dropdown-value" value="" />
                 <select id="configured-datasource-dropdown" style="display:none;">
-                    <option value="">[[[Select datasource]]]</option>
+                    <option value="">@T["Select datasource"]</option>
                     @foreach (var item in datasourceItems)
                     {
                         <option value="@item.Value">@item.Text</option>
@@ -26,10 +26,10 @@
 
             <!-- DATASET -->
             <div class="datasource-field">
-                <label>[[[Select dataset]]]<span class="mandatory">*</span></label>
+                <label>@T["Select dataset"]<span class="mandatory">*</span></label>
                 <input type="hidden" id="configured-dataset-dropdown-value" value="" />
                 <select id="configured-dataset-dropdown" style="display:none;" disabled="disabled">
-                    <option value="">[[[Select dataset]]]</option>
+                    <option value="">@T["Select dataset"]</option>
                 </select>
                 <div class="validation-message data-driven-validation-message" id="configured-dataset-error"></div>
             </div>
@@ -39,7 +39,7 @@
         <div class="datasource-field load-data-action-row">
             <button id="load-datasource-data-btn" type="button" class="btn btn-primary load-data-btn" disabled="disabled">
                 <span class="su su-refresh load-data-btn-icon"></span>
-                [[[Preview Data]]]
+                @T["Preview Data"]
             </button>
             <span id="load-data-spinner" class="load-data-spinner" style="display:none;">
                 <div class="loader-blue loader-icon">
@@ -53,8 +53,8 @@
         <!-- DATA PREVIEW GRID -->
         <div id="load-data-preview-section" class="datasource-field load-data-preview-section" style="display:none;">
             <div class="load-data-preview-header">
-                <span class="load-data-preview-title">[[[Data Preview]]]</span>
-                <span class="load-data-preview-subtitle">[[[Showing last 5 rows]]]</span>
+                <span class="load-data-preview-title">@T["Data Preview"]</span>
+                <span class="load-data-preview-subtitle">@T["Showing last 5 rows"]</span>
             </div>
             <div class="load-data-grid-wrapper">
                 <div id="load-data-preview-grid"></div>

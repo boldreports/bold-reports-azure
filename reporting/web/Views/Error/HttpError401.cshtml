@@ -1,10 +1,10 @@
-﻿@using System.Configuration
+@using System.Configuration
 @using Syncfusion.Server.Base.Helpers
 
 @{
     Layout = null;
     var globalAppSettings = _globalAppSettings;
-    ViewBag.Title = "[[[Access Denied]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Access Denied"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     var cdnLink = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
     var ipAddress = Context.Items["ClientIpAddress"]?.ToString() ?? Context.Connection.RemoteIpAddress?.ToString();
     var embedConfig = ViewBag.EmbedConfig as EmbedConfig;
@@ -52,6 +52,13 @@
         var setPermissionUrl = "@Url.Action("SetCookieStoragePermission", "Accounts")";
 
         document.addEventListener("DOMContentLoaded", function () {
+            if (window.parent !== window) {
+                // Opened inside the dataset edit dialog iframe: close the parent's loading spinner.
+                try {
+                    window.parent.$("#addDataSetDom_wrapper").ejWaitingPopup("hide");
+                } catch (e) { }
+            }
+
             var faviconLinkElement = document.getElementById("favicon-link");
             var fallbackFaviconPath = '@faviconFallbackPath';
             var fallbackImagePath = '@loginLogoFallbackPath';
@@ -80,50 +87,50 @@
                 <div class="error-image-center-2">
                     <img src="@GlobalAppSettings.CdnDomain/static/error-pages/v1/access-denied.svg" class="error-image-2">
                 </div>
-                <div class="error-type">[[[Access Denied]]]</div>
+                <div class="error-type">@T["Access Denied"]</div>
                 @if (publishedItemIsLocked)
                 {
                     <div class="error-text">
-                        [[[Editing access is denied because the report was published from another site and editing has been disabled.]]] <br> [[[Please contact the site administrator for help.]]]
+                        @T["Editing access is denied because the report was published from another site and editing has been disabled."] <br> @T["Please contact the site administrator for help."]
                     </div>
                 }
                 else if (publishedDatasetIsLocked)
                 {
                     <div class="error-text">
-                        [[[Editing access is denied for the dataset because it was published from another site and editing has been disabled.]]] <br> [[[Please contact the site administrator for help.]]]
+                        @T["Editing access is denied for the dataset because it was published from another site and editing has been disabled."] <br> @T["Please contact the site administrator for help."]
                     </div>
                 }
                 else if (isEmbedEnabled)
                 {
                     <div class="error-text">
-                        [[[Embed authentication is disabled.]]] <br> [[[Please contact the site administrator for help.]]]
+                        @T["Embed authentication is disabled."] <br> @T["Please contact the site administrator for help."]
                     </div>
                 }
                 else if (isEmbedExpired || nonce)
                 {
                 <div class="error-text">
-                    [[[The embed report link is invalid or expired.]]] <br> [[[Please contact the site administrator for help.]]]
+                    @T["The embed report link is invalid or expired."] <br> @T["Please contact the site administrator for help."]
                 </div>
                 }
                 else if (embedConfig != null && (isEmbedSignature || isEmbedUserToken))
                 {
                     <div class="error-text">
-                        [[[You do not have permission to view this report.]]]<br>[[[Please contact your administrator.]]]
+                        @T["You do not have permission to view this report."]<br>@T["Please contact your administrator."]
                     </div>
                 }
                 else if (accessPermission)
                 {
                     <div class="error-text">
-                        [[[You do not have permission to view this report.]]] <br> [[[Please contact your administrator.]]]
+                        @T["You do not have permission to view this report."] <br> @T["Please contact your administrator."]
                     </div>
                 }
                 else
                 {
                     <div class="error-text">
-                        [[[Oops! The report you are trying to access is restricted from viewing from the current IP address:]]] <b>@ipAddress</b><br>
-                        [[[Please contact the site administrator for help.]]]
+                        @T["Oops! The report you are trying to access is restricted from viewing from the current IP address:"] <b>@ipAddress</b><br>
+                        @T["Please contact the site administrator for help."]
                     </div>
-                    <div class="take-me-back-to-home-page"><span class="error-page-cursor"><a class="error-to-beck-text-color" href="@Url.Action("Reports", "Reports")">[[[Go to home page]]]</a></span></div>
+                    <div class="take-me-back-to-home-page"><span class="error-page-cursor"><a class="error-to-beck-text-color" href="@Url.Action("Reports", "Reports")">@T["Go to home page"]</a></span></div>
                 }
             </div>
         </div>

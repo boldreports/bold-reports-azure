@@ -1,4 +1,4 @@
-﻿@using Newtonsoft.Json
+@using Newtonsoft.Json
 @using Microsoft.AspNetCore.Mvc.ViewFeatures;
 @using Microsoft.AspNetCore.Builder;
 @using Syncfusion.Server.Base.Helpers
@@ -253,6 +253,7 @@
         var appBranding = "@GlobalAppSettings.Branding";
         var rootUrl = "@rootUrl";
         var rootUrlAction = "@rootUrl";
+        var enableRenderSameTab = @Json.Serialize(ServerAppConfig.SameTabReportRender);
         var canCheckSession = @Json.Serialize(isSelfHosted);
         var etlHealthyStatusUrl = "@Url.Action("CheckETLHealthStatus", "Accounts")";
         var etlHelpLink = helpSiteBaseUrl + "@GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.ETL)";
@@ -305,20 +306,20 @@
 
                 if (typeof gridName != "undefined") {
                     if (gridName === "dashboards") {
-                        $(".header-org-name").text("[[[DASHBOARDS]]]");
+                        $(".header-org-name").text("@T["DASHBOARDS"]");
                     }
                     else if (gridName === "widgets") {
-                        $(".header-org-name").text("[[[WIDGETS]]]");
+                        // $(".header-org-name").text("@T["WIDGETS"]");
                     }
                     else if (gridName === "datasources") {
-                        $(".header-org-name").text("[[[DATA SOURCES]]]");
+                        $(".header-org-name").text("@T["DATA SOURCES"]");
                     }
                 }
                 else if (isScheduleGrid) {
-                    $(".header-org-name").text("[[[SCHEDULES]]]");
+                    $(".header-org-name").text("@T["SCHEDULES"]");
                 }
                 else if ($("#server-app-container #homepage-page-container").length > 0) {
-                    $(".header-org-name").text("[[[PINBOARDS]]]");
+                    // $(".header-org-name").text("@T["PINBOARDS"]");
                 }
                 else {
                     $(".header-org-name").text($(".page-name").attr("data-content"));

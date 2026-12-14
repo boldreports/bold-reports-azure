@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 @using Newtonsoft.Json
 @using Syncfusion.Server.Base.Environment
 @using Syncfusion.Server.Base.Helpers
@@ -84,11 +84,11 @@
     <meta name="viewport" content="width=device-width" />
     @if (ViewBag.reportName != null)
     {
-        <title>@ViewBag.reportName - [[[Design Report]]] - @globalAppSettings.SystemSettings.OrganizationName</title>
+        <title>@ViewBag.reportName - @T["Design Report"] - @globalAppSettings.SystemSettings.OrganizationName</title>
     }
     else
     {
-        <title>Untitled - [[[Design Report]]] - @globalAppSettings.SystemSettings.OrganizationName</title>
+        <title>Untitled - @T["Design Report"] - @globalAppSettings.SystemSettings.OrganizationName</title>
     }
     <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="~/js/localizationcontent.js?c=@System.Globalization.CultureInfo.CurrentCulture"></script>
     @if (ServerAppConfig.IsSelfHosted)
@@ -429,6 +429,7 @@
         var reportName = decodeHtmlAsString("@reportName");
         var datasetName = "@ViewBag.datasetId";
         var description = decodeHtmlAsString("@description");
+        var reportComments = "";
         var isSelfHosted = @Json.Serialize(ServerAppConfig.IsSelfHosted);
         var isPublic = "@ViewBag.isPublic";
         isPublic = isPublic.toLowerCase();
@@ -459,6 +460,7 @@
         var isHideHelpLink = isHideHelpLinks.toLowerCase() == "true" ? true : false;
         var customFontsName = [];
         var _toolbarRenderMode = "@ServerAppConfig.ToolBarRenderMode";
+        var _enableFilterSearch = "@ServerAppConfig.EnableFilterSearch";
         var _CryptoAES = window['CryptoJS'];
         var _keyCode = "@ViewBag.KeyCode";
         var _ivCode = "@ViewBag.IvCode";
@@ -482,6 +484,7 @@
         isPublic = (isPublic === "true") ? true : false;
         var isSubmit = true;
         var reportNameTooltip = null;
+		var enableVersionComment = true;
 
         $(document).ready(function () {
             var faviconLinkElement = document.getElementById("favicon-link");
@@ -498,7 +501,7 @@
             refreshReportDesignerFooter();
             
             if(!@isSelfHosted.ToString().ToLower()){
-                getAccessToken(function (token) {
+                authorizeDesigner(function (token) {
                     renderDesigner(token || null);
                 });
             } else {
@@ -579,6 +582,9 @@
                         & ~ej.ReportDesigner.ToolbarItems.Open & ~ej.ReportDesigner.ToolbarItems.Save
                         & ~ej.ReportDesigner.ToolbarItems.Preview & ~ej.ReportDesigner.ToolbarItems.EditDesign
                 },
+                aiAssistSettings: {
+                    enable: true
+                },
                 permissionSettings: {
                     dataSource: datasourcePermission,
                     dataSet: datasetPermission
@@ -603,6 +609,7 @@
                 },
                 previewOptions: {
                     toolbarRenderMode: _toolbarRenderMode,
+                    enableDropDownSearch: _enableFilterSearch,
                 },
                 enableImageBlobing: true,
                 enableReportPart: enableReportPart,
@@ -621,70 +628,244 @@
             args.reportViewer.model.reportPath = _reportPath;
         }
 
-        function loadCustomFonts() 
-        {
-            @if (ServerAppConfig.CustomFont != null && ServerAppConfig.CustomFont.Count > 0)
+                    @using SkiaSharp
+    @functions {
+            private static ushort ReadUInt16BE(System.IO.BinaryReader reader)
             {
-                foreach (var font in ServerAppConfig.CustomFont)
-                {
-                    @:customFontsName.push("@font.Key");
-                    @:addCustomFonts("@font.Key", "@font.Value");
-                }
+                var b1 = reader.ReadByte();
+                var b2 = reader.ReadByte();
+                    return (ushort)((b1 << 8) | b2);
             }
-            else if (isUseFontsFromDirectory)
+
+            private static uint ReadUInt32BE(System.IO.BinaryReader reader)
             {
-                var fonts = fontPaths;
-                foreach (var fontPath in fonts)
+                var b1 = reader.ReadByte();
+                var b2 = reader.ReadByte();
+                var b3 = reader.ReadByte();
+                var b4 = reader.ReadByte();
+                    return (uint)((b1 << 24) | (b2 << 16) | (b3 << 8) | b4);
+            }
+
+            private static string TryGetOtfPostScriptNameFromFile(string path)
+            {
+                if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) return null;
+                    using (var fs = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite))
+                    using (var br = new System.IO.BinaryReader(fs))
                 {
-                    if (System.IO.Path.GetExtension(fontPath) == ".ttf")
+                    var tag = br.ReadBytes(4);
+                    if (tag.Length < 4 || tag[0] != (byte)'O' || tag[1] != (byte)'T' || tag[2] != (byte)'T' || tag[3] != (byte)'O')
                     {
-                        var fontKeyName = System.IO.Path.GetFileNameWithoutExtension(fontPath);
-                        var fontFileName = System.IO.Path.GetFileName(fontPath);
-                        @:customFontsName.push("@fontKeyName");
-                        @:addCustomFonts("@fontKeyName", "@fontFileName");
+                        return null;
                     }
+
+                    var numTables = ReadUInt16BE(br);
+                            br.BaseStream.Seek(6, System.IO.SeekOrigin.Current);
+
+                            uint nameOffset = 0;
+                            uint nameLength = 0;
+
+                    for (int i = 0; i < numTables; i++)
+                    {
+                        var tblTagBytes = br.ReadBytes(4);
+                        var tblTag = System.Text.Encoding.ASCII.GetString(tblTagBytes);
+                        var checkSum = ReadUInt32BE(br);
+                        var offset = ReadUInt32BE(br);
+                        var length = ReadUInt32BE(br);
+                        if (tblTag == "name")
+                        {
+                                            nameOffset = offset;
+                                            nameLength = length;
+                        }
+                    }
+
+                    if (nameOffset == 0 || nameLength == 0) return null;
+
+                    br.BaseStream.Seek(nameOffset, System.IO.SeekOrigin.Begin);
+                    var format = ReadUInt16BE(br);
+                    var count = ReadUInt16BE(br);
+                    var stringStorageOffset = ReadUInt16BE(br);
+
+                            long recordStart = br.BaseStream.Position;
+                    for (int i = 0; i < count; i++)
+                    {
+                                    br.BaseStream.Seek(recordStart + i * 12, System.IO.SeekOrigin.Begin);
+                                    ushort platformID = ReadUInt16BE(br);
+                                    ushort encodingID = ReadUInt16BE(br);
+                                    ushort languageID = ReadUInt16BE(br);
+                                    ushort nameID = ReadUInt16BE(br);
+                                    ushort length = ReadUInt16BE(br);
+                                    ushort offset = ReadUInt16BE(br);
+
+                        if (nameID != 6) continue;
+
+                                    long strPos = nameOffset + stringStorageOffset + offset;
+                        br.BaseStream.Seek(strPos, System.IO.SeekOrigin.Begin);
+                        var data = br.ReadBytes(length);
+
+                                    string candidate = null;
+                        if (platformID == 3 || platformID == 0)
+                        {
+                            try { candidate = System.Text.Encoding.BigEndianUnicode.GetString(data); } catch { }
+                        }
+                                    else if (platformID == 1)
+                        {
+                            try { candidate = System.Text.Encoding.GetEncoding(10000).GetString(data); } catch { candidate = System.Text.Encoding.Latin1.GetString(data); }
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(candidate))
+                        {
+                            return candidate.Trim();
+                        }
+                    }
+
+                    return null;
+                }
+            }
+
+            private static string GetFontFamilyFromFile(string path)
+            {
+                try
+                {
+                    // Prefer PostScript name for OTF fonts
+                            using (var fs = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite))
+                            using (var br = new System.IO.BinaryReader(fs))
+                    {
+                        var head = br.ReadBytes(4);
+                        if (head.Length == 4 && head[0] == (byte)'O' && head[1] == (byte)'T' && head[2] == (byte)'T' && head[3] == (byte)'O')
+                        {
+                            var ps = TryGetOtfPostScriptNameFromFile(path);
+                            if (!string.IsNullOrWhiteSpace(ps)) return ps;
+                        }
+                    }
+
+                            using (var typeface = SKTypeface.FromFile(path))
+                    {
+                        if (typeface == null) return System.IO.Path.GetFileNameWithoutExtension(path);
+
+                        var family = typeface.FamilyName;
+                        if (!string.IsNullOrWhiteSpace(family))
+                        {
+                            var style = typeface.FontStyle;
+
+                                            string weightName = null;
+                            int w = (int)style.Weight;
+                            if (w <= 250) weightName = "Thin";
+                                            else if (w <= 350) weightName = "Light";
+                                            else if (w <= 450) weightName = null; // Regular
+                                            else if (w <= 550) weightName = "Medium";
+                                            else if (w <= 650) weightName = "SemiBold";
+                                            else if (w <= 750) weightName = "Bold";
+                                            else if (w <= 850) weightName = "ExtraBold";
+                                            else weightName = "Black";
+
+                                            bool isItalic = style.Slant == SKFontStyleSlant.Italic || style.Slant == SKFontStyleSlant.Oblique;
+
+                            var name = family;
+                            if (!string.IsNullOrEmpty(weightName) && !name.Contains(weightName)) name += " " + weightName;
+                            if (isItalic && !name.Contains("Italic")) name += " Italic";
+                            return name;
+                        }
+                    }
+
+                    return System.IO.Path.GetFileNameWithoutExtension(path);
+                }
+                catch
+                {
+                    return System.IO.Path.GetFileNameWithoutExtension(path);
                 }
             }
         }
 
-        function isFontFaceExist() {
+        
+        function loadCustomFonts() {
+            @if (ServerAppConfig.CustomFont != null && ServerAppConfig.CustomFont.Count > 0)
+                {
+            foreach (var font in ServerAppConfig.CustomFont)
+                    {
+                        var key = font.Key;
+                        var pathOrUrl = font.Value;
+                        var finalName = key;
+                        var appdataConfigFolderPath = ServerAppConfig.IsAzureApplication ? System.IO.Path.GetDirectoryName(GlobalAppSettings.GetAppResourcePath() + "/configuration/") : System.IO.Path.GetDirectoryName(globalAppSettings.GetConfigFilePath(true, false).Result + ServerSetup.Configuration) + "/";
+                        var customFontPath = appdataConfigFolderPath + "/" + ServerSetup.CustomFontFolder;
+
+                        if (System.IO.File.Exists(System.IO.Path.GetFullPath(customFontPath + "/" + font.Value)))
+                        {
+                            var title = GetFontFamilyFromFile(System.IO.Path.GetFullPath(customFontPath + "/" + font.Value));
+                            if (!string.IsNullOrWhiteSpace(title)) finalName = title;
+                        }
+
+                        @:customFontsName.push("@finalName");
+                    @:addCustomFonts("@finalName", "@pathOrUrl");
+                }
+                }
+    else if (isUseFontsFromDirectory)
+                {
+                    var ttfFonts = System.IO.Directory.GetFiles(customFontFolderPath, "*.ttf");
+            foreach (var fontPath in ttfFonts)
+                    {
+                        var title = GetFontFamilyFromFile(fontPath);
+                        var finalName = string.IsNullOrWhiteSpace(title)
+                        ? System.IO.Path.GetFileNameWithoutExtension(fontPath)
+                        : title;
+                        var fileName = System.IO.Path.GetFileName(fontPath);
+
+                        @:customFontsName.push(decodeHtmlAsString("@finalName"));
+                    @:addCustomFonts(decodeHtmlAsString("@finalName"), decodeHtmlAsString("@fileName"));
+                }
+
+                    var otfFonts = System.IO.Directory.GetFiles(customFontFolderPath, "*.otf");
+            foreach (var fontPath in otfFonts)
+                    {
+                        var title = GetFontFamilyFromFile(fontPath);
+                        var finalName = string.IsNullOrWhiteSpace(title)
+                        ? System.IO.Path.GetFileNameWithoutExtension(fontPath)
+                        : title;
+                        var fileName = System.IO.Path.GetFileName(fontPath);
+
+                        @:customFontsName.push(decodeHtmlAsString("@finalName"));
+                    @:addCustomFonts(decodeHtmlAsString("@finalName"), decodeHtmlAsString("@fileName"));
+                }
+                }
+    }
+
+    function isFontFaceExist() {
+        try {
+            return FontFace ? true : false;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function addCustomFonts(fontFamily, fontFile) {
+        var customFontUrl = encodeURI("@baseUrl/content/custom-fonts/" + fontFile);
+        if (isFontFaceExist()) {
             try {
-                return FontFace ? true : false;
-            } catch (error) {
-                return false;
-            }
-        }
-
-        function addCustomFonts(fontFamily, fontFile) {
-            var customFontUrl = encodeURI("@baseUrl/content/custom-fonts/" + fontFile);
-            if (isFontFaceExist()) {
-                try {
-                    const customFont = new FontFace(fontFamily, 'url(' + customFontUrl + ')');
-                    customFont.load().then(function (loadedFont) {
-                        document.fonts.add(loadedFont);
-                    }).catch(function (error) {
-                        console.log('Failed to load font: ' + fontFamily + '; Error: ' + error);
-                    });
-                } catch (error) {
+                const customFont = new FontFace(fontFamily, 'url(' + customFontUrl + ')');
+                customFont.load().then(function(loadedFont) {
+                    document.fonts.add(loadedFont);
+                }).catch(function(error) {
                     console.log('Failed to load font: ' + fontFamily + '; Error: ' + error);
-                }
-            } else {
-                //Classic Approach Common for all browsers to load fonts
-                try {
-                    const style = document.createElement('style');
-                    style.innerHTML = '@@font-face { font-family:' + fontFamily + '; src: url(' + customFontUrl + ');}';
-                    document.head.appendChild(style);
+                });
+            } catch (error) {
+                console.log('Failed to load font: ' + fontFamily + '; Error: ' + error);
+            }
+        } else {
+            //Classic Approach Common for all browsers to load fonts
+            try {
+                const style = document.createElement('style');
+                style.innerHTML = '@@font-face { font-family:' + fontFamily + '; src: url(' + customFontUrl + ');}';
+                document.head.appendChild(style);
 
-                    var link = document.createElement('link');
-                    link.setAttribute('rel', 'stylesheet');
-                    link.setAttribute('type', 'text/css');
-                    link.setAttribute('href', customFontUrl);
-                    document.head.appendChild(link);
-                } catch (error) {
-                    console.log('Failed to register stylesheet for the font: ' + fontFamily + '; Error: ' + error);
-                }
+                var link = document.createElement('link');
+                link.setAttribute('rel', 'stylesheet');
+                link.setAttribute('type', 'text/css');
+                link.setAttribute('href', customFontUrl);
+                document.head.appendChild(link);
+            } catch (error) {
+                console.log('Failed to register stylesheet for the font: ' + fontFamily + '; Error: ' + error);
             }
         }
+    }
 
         function controlInitialized(args) {
             var designer = $('#' + controlId).data('boldReportDesigner');
@@ -758,6 +939,10 @@
             if (args.headers) {
                 args.headers.push({ Key: 'ReportId', Value: reportId });
             }
+            if (args.actionType === 'ControlInitialization' && args.headers && window.aiServiceKey && window.aiServiceUrl) {
+                args.headers.push({ Key: 'AiServiceKey', Value: window.aiServiceKey });
+                args.headers.push({ Key: 'AiServiceUrl', Value: window.aiServiceUrl });
+            }
             if (args.actionType === 'openServerReport' || args.actionType === 'saveServerReport'
                 || args.actionType === 'createServerReport' || args.actionType === 'HasDraftReport') {
                 var reportServerData = {
@@ -770,6 +955,7 @@
                     'isDraft': isDraft === 'true',
                     'isEdit': isEditReport,
                     'tags': selectedTags,
+                    'comments': reportComments,
                     'isCreate': args.actionType === 'createServerReport' ? true : false
                 };
 
@@ -778,7 +964,7 @@
 
             if (args.actionType === 'CreateDraftReport') {
                 $('#' + controlId + '_design_header_draft_icon').removeClass('e-designer-draft-status-success').addClass('e-designer-draft-status-progress');
-                $('#' + controlId + '_design_header_draft_status').text("[[[Saving draft...]]]");
+                $('#' + controlId + '_design_header_draft_status').text("@T["Saving draft..."]");
             }
             _injectKeys(args);
         }
@@ -917,13 +1103,14 @@
             }
         }
 
-        function saveAsServer(name, category, catId, reportDescription, tags, callBackInfo) {
+        function saveAsServer(name, category, catId, reportDescription, tags, comments, callBackInfo) {
             var designer = $('#' + controlId).data('boldReportDesigner');
             categoryName = category;
             categoryId = catId;
             reportName = name;
             description = reportDescription;
             selectedTags = tags;
+            reportComments = comments;
             designer.reportFileName = reportName;
             designer.saveReport(categoryName + '/' + reportName, null, callBackInfo);
             updateReportNameDisplay(reportName);
@@ -945,7 +1132,7 @@
 
         function publishReportPart() {
             var designer = $('#' + controlId).data('boldReportDesigner');
-            designer.showReportPartPublish();
+            designer.showReportPartPublish(null, enableVersionComment);
         }
 
         function publishReport(isPublish) {
@@ -955,14 +1142,26 @@
             if (designer.isNewServerReport() || isDraft === 'true' || !isPublish || reportName !== designer.reportFileName) {
                 designer.openPublishDialog(description, function (args) {
                     if (args['type'] === 'Save') {
-                        proxy.saveAsServer(args.name, args.category, args.categoryId, args.description, args.tags, args.callBackInfo);
+                        proxy.saveAsServer(args.name, args.category, args.categoryId, args.description, args.tags, args.comments, args.callBackInfo);
                     }
-                }, enableCreateCategory, tagInfo, '', isDraft === 'true' ? '' : serverPath );
+                }, enableCreateCategory, tagInfo, '', isDraft === 'true' ? '' : serverPath, enableVersionComment);
             } else {
-                designer.saveReport();
+				if(enableVersionComment){
+					designer.openVersionCommentDialog('Report', function (args) {
+						proxy.saveReportWithComment(args);
+					});
+				} else {
+					designer.saveReport();
+				}
                 updateReportNameDisplay(reportName);
             }
         }
+
+		function saveReportWithComment(args) {
+			var designer = $('#' + controlId).data('boldReportDesigner');
+			reportComments = args && args.comments ? args.comments  : "";
+			designer.saveReport();
+		}
 
         function windowUnload(args) {
             var designer = $('#' + controlId).data('boldReportDesigner');
@@ -1103,14 +1302,14 @@
             });
             var designEle = ej.buildTag(
                 'span.e-rptdesigner-header-design e-userselect e-rptdesigner-header-selection e-designer-fontfamily e-rptdesigner-header-txtoverflow',
-                "[[[Design]]]",
+                "@T["Design"]",
                 {},
                 {
                     'id': controlId + '_design_header_designview'
                 });
             var previewEle = ej.buildTag(
                 'span.e-rptdesigner-header-preview e-userselect e-designer-fontfamily e-rptdesigner-header-txtoverflow',
-                "[[[Preview]]]",
+                "@T["Preview"]",
                 {},
                 {
                     'id': controlId + '_design_header_preview'
@@ -1149,12 +1348,12 @@
             });
             reportNameTooltip.beforeRender = $.proxy(ej.WidgetUtil.onBeforeRender,this,reportNameTooltip);
             reportNameTooltip.appendTo('#' + controlId + '_designer_header_reportName');
-            var items = [{ text: '[[[Publish As]]]', value: 'report' }];
+            var items = [{ text: '@T["Publish As"]', value: 'report' }];
             if (enableReportPart) {
-                items.push({ text: '[[[Publish Report Part]]]', value: 'reportpart' });
+                items.push({ text: '@T["Publish Report Part"]', value: 'reportpart' });
             }
             var splitButton = new ejs.splitbuttons.SplitButton({
-                items: items, content: '[[[Publish]]]',
+                items: items, content: '@T["Publish"]',
                 click: $.proxy(publishAction, this),
                 select: $.proxy(publishAction, this),
                 cssClass: 'e-designer-publish-drpdown'
@@ -1270,7 +1469,7 @@
                 updateRelativeTime(updateTime);
             } else {
                 $('#' + controlId + '_design_header_draft_icon').addClass('e-designer-draft-status-progress').removeClass('e-designer-draft-status-success');
-                $('#' + controlId + '_design_header_draft_status').text("[[[Draft save failed]]]");
+                $('#' + controlId + '_design_header_draft_status').text("@T["Draft save failed"]");
             }
         }
 
@@ -1280,7 +1479,7 @@
                 updateTime = currentTime;
             }
             $('#' + controlId + '_design_header_draft_icon').removeClass('e-designer-draft-status-progress').addClass('e-designer-draft-status-success');
-            $('#' + controlId + '_design_header_draft_status').text("[[[Draft auto-saved ]]]" + getRelativeTime(currentTime, new Date(updateTime)));
+            $('#' + controlId + '_design_header_draft_status').text("@T["Draft auto-saved "]" + getRelativeTime(currentTime, new Date(updateTime)));
         }
 
         function getRelativeTime(currentTime, updateTime) {
@@ -1288,19 +1487,19 @@
             var elapsedHours = Math.floor(elapsedMinutes / 60);
             var elapsedDays = Math.floor(elapsedHours / 24);
             if (elapsedMinutes < 1) {
-                return "[[[just now]]]";
+                return "@T["just now"]";
             } else if (elapsedMinutes < 2) {
-                return "[[[a minute ago]]]";
+                return "@T["a minute ago"]";
             } else if (elapsedMinutes < 60) {
-                return elapsedMinutes + "[[[minutes ago]]]";
+                return elapsedMinutes + "@T["minutes ago"]";
             } else if (elapsedMinutes < 120) {
-                return "[[[an hour ago]]]";
+                return "@T["an hour ago"]";
             } else if (elapsedHours < 24) {
-                return elapsedHours + "[[[hours ago]]]";
+                return elapsedHours + "@T["hours ago"]";
             } else if (elapsedDays < 2) {
-                return "[[[yesterday]]]";
+                return "@T["yesterday"]";
             } else {
-                return elapsedDays + "[[[days ago]]]";
+                return elapsedDays + "@T["days ago"]";
             }
         }
 

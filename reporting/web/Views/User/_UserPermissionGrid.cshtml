@@ -1,9 +1,9 @@
-﻿@using Newtonsoft.Json;
+@using Newtonsoft.Json;
 
 @model List<Permission>
 @{
     var globalAppSettings = _globalAppSettings;
-    ViewBag.Title = globalAppSettings.SystemSettings.OrganizationName + " - [[[View My Permissions]]]";
+    ViewBag.Title = T["View My Permissions"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.MessageBox = false;
     var jsondata = Model;
     var gridName = ViewBag.gridName;
@@ -11,7 +11,7 @@
 }
 
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="itemNameHeader">
-    <div class="item-name">[[[Scope]]]</div>
+    <div class="item-name">@T["Scope"]</div>
 </script>
 
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="itemName">
@@ -92,18 +92,18 @@
                 groupedColumns: ["ItemTypeDescription"]
             },
             columns:[
-                {field:"PermissionAccessDescription", headerText:"[[[Access Mode]]]", width: 130 },
-                {field:"PermissionEntityDescription", headerText:"[[[Entity]]]", width: 80 },
+                {field:"PermissionAccessDescription", headerText:"@T["Access Mode"]", width: 130 },
+                {field:"PermissionEntityDescription", headerText:"@T["Entity"]", width: 80 },
                 {field:"ItemName",
-                    headerText:"[[[Scope]]]",
+                    headerText:"@T["Scope"]",
                     template: true,
                     headerTemplateID: "#itemNameHeader",
                     templateID:"#itemName",
                     type: "string",
                     width: 240
                 },
-                {field:"GroupName", headerText:"[[[Inherited from Group]]]", width: 120 },
-                {field:"ItemTypeDescription", headerText:"[[[Resources]]]", allowSorting:false, allowFiltering:false }
+                {field:"GroupName", headerText:"@T["Inherited from Group"]", width: 120 },
+                {field:"ItemTypeDescription", headerText:"@T["Resources"]", allowSorting:false, allowFiltering:false }
             ],
             queryCellInfo: "onQueryCellInfo",
             dataBound: "refreshTooltipAndPositionForGrid",

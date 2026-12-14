@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     Layout = null;
@@ -52,16 +52,16 @@
     <body style="background-color:white" id="datasource-update">
         <div class="col-md-12 header-menu dialog-header">
             <span class="su su-nav-datasource Head-icon"></span>
-            <span class="PopupTitle modal-title">[[[Update Data Source(s)]]]</span>
-            <div class="dashboard-name report-name"><div class="float-left">[[[Update data sources connected to]]]&nbsp;</div><div class="item-name" data-bs-toggle="tooltip" data-bs-placement="bottom" data-original-title="@ViewBag.FullItemName">@ViewBag.FullItemName</div></div>
-            <a href="#" title="[[[Close]]]" id="update-datasource-popup-close-link" class="PopupClose"><span class="su su-close"></span></a>
+            <span class="PopupTitle modal-title">@T["Update Data Source(s)"]</span>
+            <div class="dashboard-name report-name"><div class="float-left">@T["Update data sources connected to"]&nbsp;</div><div class="item-name" data-bs-toggle="tooltip" data-bs-placement="bottom" data-original-title="@ViewBag.FullItemName">@ViewBag.FullItemName</div></div>
+            <a href="#" title="@T["Close"]" id="update-datasource-popup-close-link" class="PopupClose"><span class="su su-close"></span></a>
         </div>
     <div id="datasource-popup-module">
         <div class="col-sm-12 col-12 category-module">
-            <div class="col-sm-2 col-2 no-padding align-center"><label>[[[Category ]]]<span class="mandatory">*</span></label></div>
+            <div class="col-sm-2 col-2 no-padding align-center"><label>@T["Category "]<span class="mandatory">*</span></label></div>
             <div class="category-dropdown col-sm-4 col-4">
-                <select id="selected_category" data-live-search="true" title='[[[Select category]]]' name="categoryId" class="selectpicker col-sm-4 col-4" data-size="5">
-                    <option value="" selected="selected" class="hide-option" disabled="disabled">[[[Select category]]]</option>
+                <select id="selected_category" data-live-search="true" title='@T["Select category"]' name="categoryId" class="selectpicker col-sm-4 col-4" data-size="5">
+                    <option value="" selected="selected" class="hide-option" disabled="disabled">@T["Select category"]</option>
                     @foreach (CategoryDetail category in categoryList)
                     {
                         if (category.Name == currentCategoryName)
@@ -74,17 +74,17 @@
                         }
                     }
                 </select>
-                <span id="category-message" class="ErrorMessage validate-error" style="display: none">[[[Please select category]]]</span>
+                <span id="category-message" class="ErrorMessage validate-error" style="display: none">@T["Please select category"]</span>
                 <input type="hidden" id="category_change_validation" name="isCategoryChanged" value="false" />
             </div>
         </div>
         <div class="col-sm-12 col-12 report-module">
-            <div class="col-sm-2 col-2 no-padding align-center"><label>[[[Report ]]]<span class="mandatory">*</span></label></div>
+            <div class="col-sm-2 col-2 no-padding align-center"><label>@T["Report "]<span class="mandatory">*</span></label></div>
             <div class="report-dropdown col-sm-4 col-4">
-                <select id="selected_report" data-live-search="true" title='[[[Select report]]]' name="reportId" class="selectpicker col-sm-4 col-4" data-size="5">
-                    <option value="" selected="selected" class="hide-option" disabled="disabled">[[[Select Report]]]</option>
+                <select id="selected_report" data-live-search="true" title='@T["Select report"]' name="reportId" class="selectpicker col-sm-4 col-4" data-size="5">
+                    <option value="" selected="selected" class="hide-option" disabled="disabled">@T["Select Report"]</option>
                 </select>
-                <span id="report-message" class="ErrorMessage validate-error" style="display: none">[[[Please select report]]]</span>
+                <span id="report-message" class="ErrorMessage validate-error" style="display: none">@T["Please select report"]</span>
                 <input type="hidden" id="report_change_validation" name="isReportChanged" value="false" />
 
             </div>
@@ -95,16 +95,16 @@
                 <div class="col-md-12 success-message"></div>
             </div>
             <div class="buttons-area float-end no-padding">
-                <input type='button' title='' id="share-datasource" value='[[[Update]]]' class='btn primary-button app-btn-primary' data-item-id=@ViewData["ItemId"] data-mapid="name" tabindex="17">
-                    <input type='button' title='' value='[[[Cancel]]]' id="update-datasource-popup-close-button" class='btn secondary-button app-btn-secondary' tabindex="18">
+                <input type='button' title='' id="share-datasource" value='@T["Update"]' class='btn primary-button app-btn-primary' data-item-id=@ViewData["ItemId"] data-mapid="name" tabindex="17">
+                    <input type='button' title='' value='@T["Cancel"]' id="update-datasource-popup-close-button" class='btn secondary-button app-btn-secondary' tabindex="18">
             </div>
         </div>
         <form id='new-datasource-tab-content' class='col-md-12 update-datasource-tab-contents' autocomplete="off">
             <div class='col-md-12 no-top-margin new-datasource-content-holder' id='new-datasource-content-holder'>
                 <table id="report-datasources" width="100%" cellspacing="10px" cellpadding="0" border="0">
                     <tr>
-                        <th>[[[Data Source Name]]]</th>
-                        <th colspan="2">[[[Select Data Source]]]</th>
+                        <th>@T["Data Source Name"]</th>
+                        <th colspan="2">@T["Select Data Source"]</th>
                     </tr>
                     @for (var i = 0; i < dataSourceNames.Count; i++)
                     {
@@ -137,7 +137,7 @@
                                 </div>
                             </td>
                             <td>
-                                <span id="add-new-datasource" class="su-add" data-bs-toggle="tooltip" data-bs-placement="left" title="[[[Add new Data Source]]]"></span>
+                                <span id="add-new-datasource" class="su-add" data-bs-toggle="tooltip" data-bs-placement="left" title="@T["Add new Data Source"]"></span>
                             </td>
                         </tr>
                     }
@@ -166,7 +166,7 @@ else
     <script nonce="@Context.Items["ScriptNonce"]">
         $(document).ready(function () {
             closeUpdateDataSourcePopup();
-            parent.messageBox("su-update-data-source", "[[[Update Data Source(s)]]]", "[[[Internal server error. Please try again.]]]", "success", function () {
+            parent.messageBox("su-update-data-source", "@T["Update Data Source(s)"]", "@T["Internal server error. Please try again."]", "success", function () {
                 parent.onCloseMessageBox();
             });
         });

@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using Microsoft.AspNetCore.Mvc.TagHelpers
 @using Newtonsoft.Json
 @{
     var globalAppSettings = _globalAppSettings;
@@ -64,12 +64,12 @@
 
     <script type="text/x-jsrender" id="isDefault">
     {{if IsDefaultTemplateString === "false"}}
-    <span title=[[[No]]] data-bs-toggle="dropdown">
-            <span>[[[No]]]</span>
+    <span title=@T["No"] data-bs-toggle="dropdown">
+            <span>@T["No"]</span>
         </span>
         {{else}}
-        <span title="[[[Yes]]]" data-bs-toggle="dropdown">
-            <span>[[[Yes]]]</span>
+        <span title="@T["Yes"]" data-bs-toggle="dropdown">
+            <span>@T["Yes"]</span>
         </span>
         {{/if}}
 </script>
@@ -77,46 +77,46 @@
         <span title="{{:EmailTemplateName}}" data-bs-toggle="dropdown" class="emailtemplatefield">
          <span id="email-template-name"> {{:EmailTemplateName}}</span>
          {{if IsSystemDefaultString === "true"}}
-         <span class="badge badge-secondary1 badge-secondary2" data-bs-toggle="tooltip" title="[This is a predefined template by the application.]]]">[[[System]]]</span>
+         <span class="badge badge-secondary1 badge-secondary2" data-bs-toggle="tooltip" title="[This is a predefined template by the application.]]]">@T["System"]</span>
          {{/if}}
          {{if IsDefaultTemplateString === "true" && IsSystemDefaultString !== "true" }}
-          <span class="badge badge-secondary1 badge-secondary2" data-bs-toggle="tooltip" title="[[[This is a custom template set as the default by user.]]]" >[[[Default]]]</span>
+          <span class="badge badge-secondary1 badge-secondary2" data-bs-toggle="tooltip" title="@T["This is a custom template set as the default by user."]" >@T["Default"]</span>
           {{/if}}
         </span>
 </script>
     <script type="text/x-jsrender" id="options">
     <div class="dropdown actions-container context-menu" style="position:absolute;">
         <span class="dropdown-toggle option-icon" data-bs-toggle="dropdown">
-            <span class="su su-options" data-bs-toggle="tooltip" title="[[[Action]]]"> </span>
+            <span class="su su-options" data-bs-toggle="tooltip" title="@T["Action"]"> </span>
         </span>
         <ul class="dropdown-menu" role="menu">
         {{if (!IsSystemDefault)}}
         <li>
-            <a href="@Url.Action("EmailConfigure", "Administration")?templateId={{:TemplateId}}&id={{:Id}}" title="[[[Edit]]]" data-bs-toggle="tooltip" data-template-name="{{:EmailTemplateName}}" data-unique-id = "{{:Id}}" data-template-id="{{:TemplateId}}" target="_blank" class="configure-email">
+            <a href="@Url.Action("EmailConfigure", "Administration")?templateId={{:TemplateId}}&id={{:Id}}" title="@T["Edit"]" data-bs-toggle="tooltip" data-template-name="{{:EmailTemplateName}}" data-unique-id = "{{:Id}}" data-template-id="{{:TemplateId}}" target="_blank" class="configure-email">
                 <i class="su su-edit"></i>
-                <span>[[[Edit]]]</span>
+                <span>@T["Edit"]</span>
             </a>
         </li>
         {{/if}}
         <li>
-            <a id="copy-template" class="configure hover" data-template-name="{{:EmailTemplateName}}" title="[[[Copy]]]" data-bs-toggle="tooltip" data-unique-id = "{{:Id}}" data-template-id="{{:TemplateId}}">
+            <a id="copy-template" class="configure hover" data-template-name="{{:EmailTemplateName}}" title="@T["Copy"]" data-bs-toggle="tooltip" data-unique-id = "{{:Id}}" data-template-id="{{:TemplateId}}">
                 <i class="su su-copy"></i>
-                <span>[[[Copy]]]</span>
+                <span>@T["Copy"]</span>
             </a>
         </li>
         {{if (IsDefaultTemplateString === "false")}}
         <li>
-            <a class="markasdefault hover" data-template-name="{{:EmailTemplateName}}" title="[[[Mark as default]]]" data-bs-toggle="tooltip" data-unique-id = "{{:Id}}" data-template-id="{{:TemplateId}}">
+            <a class="markasdefault hover" data-template-name="{{:EmailTemplateName}}" title="@T["Mark as default"]" data-bs-toggle="tooltip" data-unique-id = "{{:Id}}" data-template-id="{{:TemplateId}}">
                 <i class="su su-tick"></i>
-                <span>[[[Mark as default]]]</span>
+                <span>@T["Mark as default"]</span>
             </a>
         </li>
         {{/if}}
         {{if (IsDefaultTemplateString === "false" && IsSystemDefaultString === "false") }}
         <li>
-            <a class="delete-template hover" data-template-name="{{:EmailTemplateName}}" title="[[[Delete]]]" data-bs-toggle="tooltip" data-unique-id = "{{:Id}}" data-template-id="{{:TemplateId}}">
+            <a class="delete-template hover" data-template-name="{{:EmailTemplateName}}" title="@T["Delete"]" data-bs-toggle="tooltip" data-unique-id = "{{:Id}}" data-template-id="{{:TemplateId}}">
                 <i class="su su-delete"></i>
-                <span>[[[Delete]]]</span>
+                <span>@T["Delete"]</span>
             </a>
         </li>
                 {{/if}}
@@ -137,25 +137,25 @@
                 @if (!isEditTemplate)
                 {
                     <div id="search-area" class="float-start col-4">
-                        <input type="text" class="float-start" id="search-template" placeholder="[[[Search Template]]]"/>
-                        <span class="su su-inner-close close-icon float-end" id="clear-search" data-bs-toggle="tooltip" title="[[[Clear search]]]"></span>
-                        <span class="su su-search search-user float-end" data-bs-toggle="tooltip" title="[[[Search]]]"></span>
+                        <input type="text" class="float-start" id="search-template" placeholder="@T["Search Template"]"/>
+                        <span class="su su-inner-close close-icon float-end" id="clear-search" data-bs-toggle="tooltip" title="@T["Clear search"]"></span>
+                        <span class="su su-search search-user float-end" data-bs-toggle="tooltip" title="@T["Search"]"></span>
                     </div>
                 }
                 <div class="no-padding button-section me-3">
                     @if (isEditTemplate)
                     {
                         <div class="button-wrapper">
-                            <button class="secondary-button app-btn-secondary float-end  ms-4" id="cancel-email-template">[[[Cancel]]]</button>
+                            <button class="secondary-button app-btn-secondary float-end  ms-4" id="cancel-email-template">@T["Cancel"]</button>
                             <button type="button" title="" id="UpdateEmail-Configuration" name="UpdateEmailConfigure" class="primary-button app-btn-primary float-end update-mail-configure">
-                                <span>[[[Save]]]</span>
+                                <span>@T["Save"]</span>
                             </button>
                         </div>
                     }
                     else
                     {
                         <button type="button" title="" id="copy-email-template" data-template-id="@templateId" name="copytemplate" class="primary-button app-btn-primary float-end copy-template">
-                            <span>[[[Create Template]]]</span>
+                            <span>@T["Create Template"]</span>
                         </button>
                     }
 
@@ -179,16 +179,16 @@
                 <div class="dialog" id="template-add-dialog">
                     <form class="dialog-body col-12 no-padding add-template-dialog-form" id="dialog-container" style="display: none" autocomplete="off">
                         <div id="template-name-field" class="col-12 form-padding" style="padding: 0">
-                            <label class="app-textbox-label text-right lable-style">[[[Template name]]] *</label>
+                            <label class="app-textbox-label text-right lable-style">@T["Template name"] *</label>
                             <div class="col-8 input-container">
-                                <input type="text" id="templateName" maxlength="254" class="form-control input-style" placeholder="[[[Template name]]]" name="Template name" data-name="Template name" required>
-                                <span style="display: none;" class="templateAdd-validation-messages validate-error" id="invalid-templatename">[[[Template name can't be empty]]]"</span>
+                                <input type="text" id="templateName" maxlength="254" class="form-control input-style" placeholder="@T["Template name"]" name="Template name" data-name="Template name" required>
+                                <span style="display: none;" class="templateAdd-validation-messages validate-error" id="invalid-templatename">@T["Template name can't be empty"]"</span>
                             </div>
                         </div>
                         <div class="col-12" id="mark-default-division" style=display:none>
-                            <div class="col-12 no-padding text-label">[[[Copy from template]]] *</div>
+                            <div class="col-12 no-padding text-label">@T["Copy from template"] *</div>
                             <div class="col-12 no-padding dropup">
-                                <select id="copy-template-list" class="selectpicker" data-live-search="true" data-size="3" title="[[[Select template]]]" placeholder="[[[Select a template]]]">
+                                <select id="copy-template-list" class="selectpicker" data-live-search="true" data-size="3" title="@T["Select a template"]" placeholder="@T["Select a template"]">
                                 </select>
                             </div>
                         </div>
@@ -239,9 +239,9 @@
                         this.model.indexes = {};
                     },
                     columns: [
-                        { type: "string", headerText: "[[[Template]]]", width: 40, allowFiltering: true, allowSorting: true, template: "#templatenamefield" },
-                        { field: "LastModifiedDate", type: "string", headerText: "[[[Modified Date]]]", width: 25, allowFiltering: false, allowSorting: false },
-                        { field: "LastModifiedByName", type: "string", headerText: "[[[Modified By]]]", width: 25, allowFiltering: false, allowSorting: false },
+                        { type: "string", headerText: "@T["Template"]", width: 40, allowFiltering: true, allowSorting: true, template: "#templatenamefield" },
+                        { field: "LastModifiedDate", type: "string", headerText: "@T["Modified Date"]", width: 25, allowFiltering: false, allowSorting: false },
+                        { field: "LastModifiedByName", type: "string", headerText: "@T["Modified By"]", width: 25, allowFiltering: false, allowSorting: false },
                         { width: 7, allowFiltering: true, allowSorting: false, template: "#options" }
                     ],
                 });
@@ -256,21 +256,21 @@
 
                 <div id="email-content-container" class="col-12 no-padding">
                     <div class="email-content-header">
-                        <h3 class="email-content-header no-margin">[[[Email Content]]]</h3>
+                        <h3 class="email-content-header no-margin">@T["Email Content"]</h3>
                         <h5 class="email-content-description">
-                            [[[You can customize email content, such as the subject and body here.]]]
+                            @T["You can customize email content, such as the subject and body here."]
                         </h5>
                     </div>
                     <div class="col-12 no-padding subject-align">
-                        <h4 class="name-header no-margin">[[[Template Name]]]</h4>
+                        <h4 class="name-header no-margin">@T["Template Name"]</h4>
                         <div class="form-input-field col-12 no-padding name-text">
                             <input type="text" data-unique-id="@ViewBag.UniqueId" data-template-id="@ViewBag.TemplateId" id="Template-name-input" class="form-control txt-holder validation-padding subject-fields" name="name" placeholder="" value="@ViewBag.SpecificTemplateName" data-maxlength="255" @(ViewBag.IsDisableEmailContent ? "disabled" : string.Empty)/>
-                            <div class="validate-error" id="name-content-validation">[[[Please enter the subject]]]</div>
+                            <div class="validate-error" id="name-content-validation">@T["Please enter the subject"]</div>
                         </div>
                     </div>
                     <div class="email-configure-container html-checkbox-style">
                         <div class="custom-template-label inline-align activation html-mail-checkbox-header">
-                            [[[HTML Email]]]
+                            @T["HTML Email"]
                         </div>
                         <div class="material-switch inline-align">
                             <input type="checkbox" id="sendemailashtml" @(sendEmailAsHTML ? "checked" : string.Empty) @(ViewBag.IsDisableEmailContent ? "disabled" : string.Empty)/>
@@ -282,7 +282,7 @@
                     </div>
                     <div class="email-configure-container hide-attachment-checkbox-style">
                         <div class="custom-template-label inline-align activation hide-attachment-checkbox-header">
-                            [[[Hide Mail Attachment]]]
+                            @T["Hide Mail Attachment"]
                         </div>
                         <div class="material-switch inline-align">
                             <input type="checkbox" id="hideattachmenthtml" @(hideScheduleAttachment ? "checked" : string.Empty) @(ViewBag.IsDisableEmailContent ? "disabled" : string.Empty) />
@@ -294,7 +294,7 @@
                     </div>
                     <div class="email-configure-container disable-login-checkbox-style">
                         <div class="custom-template-label inline-align activation disable-login-checkbox-header">
-                            [[[Hide Login Option]]]
+                            @T["Hide Login Option"]
                         </div>
                         <div class="material-switch inline-align">
                             <input type="checkbox" id="disableloginhtml" @(hideLoginOption ? "checked" : string.Empty) @(ViewBag.IsDisableEmailContent ? "disabled" : string.Empty) />
@@ -305,14 +305,14 @@
                         </div>
                     </div>
                     <div class="col-12 no-padding subject-align">
-                        <h4 class="subject-header no-margin">[[[Subject]]]</h4>
+                        <h4 class="subject-header no-margin">@T["Subject"]</h4>
                         <div class="form-input-field col-12 no-padding subject-text">
                             <input type="text" id="subject-input" class="form-control txt-holder validation-padding subject-fields" name="subject" placeholder="" value="@subject" data-maxlength="255" @(ViewBag.IsDisableEmailContent ? "disabled" : string.Empty)/>
-                            <div class="validate-error" id="subject-content-validation">[[[Please enter the subject]]]</div>
+                            <div class="validate-error" id="subject-content-validation">@T["Please enter the subject"]</div>
                         </div>
                     </div>
 	                <div class="col-12 no-padding pre-header-container">
-                        <h4 class="header-content-header no-margin">[[[Pre Header]]]</h4>
+                        <h4 class="header-content-header no-margin">@T["Pre Header"]</h4>
                         <div class="form-input-field col-12 no-padding header-content-text">
                             <input type="text" id="header-content-input" class="form-control txt-holder validation-padding header-content-fields" name="header-content" placeholder="" value="@headerContent" data-maxlength="255" @(ViewBag.IsDisableEmailContent ? "disabled" : string.Empty)/>
                             <div class="validate-error" id="header-content-validation"></div>
@@ -320,14 +320,14 @@
                     </div>
                     <div class="no-padding email-custom-editor @(ViewBag.IsDisableEmailContent ? "disabled" : string.Empty)" id="email-editor-area">
                         <div class="col-sm-12 col-12 no-padding email-editor custom-bootstrap-styles" id="email-editor-panel">
-                            <div class="col-sm-2 col-2 no-padding align-center email-body-label"><span>[[[Body]]]</span></div>
+                            <div class="col-sm-2 col-2 no-padding align-center email-body-label"><span>@T["Body"]</span></div>
                             <div class="col-sm-12 col-12 no-padding" id="email-body-container"></div>
                             <div id="email-content-validation" style="visibility: visible;"></div>
                         </div>
                     </div>
 
                     <div class="col-12 no-padding disclaimer-content">
-                        <h4 class="disclaimer-content-header no-margin">[[[Disclaimer Content]]]</h4>
+                        <h4 class="disclaimer-content-header no-margin">@T["Disclaimer Content"]</h4>
                         <div class="form-input-field col-12 no-padding disclaimer-content-text">
                             <textarea id="disclaimer-content-input" class="form-control txt-holder validation-padding disclaimer-content-fields" name="disclaimer-content" placeholder="" data-maxlength="255" @(ViewBag.IsDisableEmailContent ? "disabled" : string.Empty)>@disclaimerContent</textarea>
                             <div class="validate-error" id="disclaimer-content-validation"></div>

@@ -1,4 +1,4 @@
-﻿@using Newtonsoft.Json
+﻿﻿@using Newtonsoft.Json
 @using Syncfusion.Server.Base.Helpers
 @model string
 
@@ -8,6 +8,8 @@
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
     var identityResponse = Context.RequestServices.GetRequiredService<ServerPrincipal>();
     var canCreateCategory = ViewData["CanCreateCategory"] != null ? Convert.ToBoolean(ViewData["CanCreateCategory"]) : false;
+    //// The page header renders the Create Category popup only when the user can create categories on this site.
+    var pageRendersCategoryPopup = ViewData["SourceCanCreateCategory"] != null ? Convert.ToBoolean(ViewData["SourceCanCreateCategory"]) : canCreateCategory;
     var siteName = ViewBag.TenantName;
     var isSelfHosted = ServerAppConfig.IsSelfHosted;
 }
@@ -18,6 +20,14 @@
     var canCreateCategory = "@canCreateCategory";
     var tenantItemUrl = "@Url.Action("getcategory", "items")";
     var tenantCopyItemUrl = "@Url.Action("tenantcopy","items")";
+	
+    // The + button is driven by the DESTINATION's permissions, so the Create Category popup and the URLs it posts to
+    // must exist here even when the page (which only renders them for source category creators) did not provide them.
+    var addCategoryUrl = "@Url.Action("addcategory", "category")";
+    var addCategoryTenantUrl = "@Url.Action("AddCategoryToTenant", "category")";
+    var addSubCategoryUrl = "@Url.Action("addSubCategory", "category")";
+    var getCategories = "@Url.Action("RefreshCategoryList", "Reports")";
+    var getDestinationSharedAssetsUrl = "@Url.Action("GetDestinationSharedAssets", "items")";
     var getItemUrl = "@Url.Action("GetItems", "Reports")";
     var copyReportToTenantsUrl = "@Url.Action("CopyReportToTenants", "items")";
     var copyReportsToTenantsUrl = "@Url.Action("CopyReportsToTenants", "items")";
@@ -28,13 +38,15 @@
     var isSiteNameExistsUrl = "@Url.Action("IsExternalSiteNameExists", "Publish")";
     var publishReportUrl = "@Url.Action("PublishReportItem", "Publish")";
     var isSelfHosted = @Json.Serialize(ServerAppConfig.IsSelfHosted);
-    var addButton = '<span class="input-group-btn no-padding" id="add-new-category"><button class="btn btn-default" style="padding:4px 10px;" type="button" title="[[[Add new Category]]]" data-bs-toggle="tooltip"><span class="su-add" style="font-size:12px;"></span></button> </span>';
+    var addButton = '<span class="input-group-btn no-padding" id="add-new-category"><button class="btn btn-default" style="padding:4px 10px;" type="button" title="@T["Add new Category"]" data-bs-toggle="tooltip"><span class="su-add" style="font-size:12px;"></span></button> </span>';
     var triggeredElementId = '';
     var siteName = @Json.Serialize(siteName);
     var isBulkCopyMode = @Json.Serialize(ViewBag.IsBulk ?? false);
     var selectedItemIds = [];
     var itemIds = @Json.Serialize(ViewBag.ItemIds ?? "");   
-    const PublishTypeEnum = {
+    // var (not const): this partial is re-inserted on every open, and re-declaring a top-level const throws,
+    // which skipped this whole script block (load(), bulk-mode setup) from the second open onwards.
+    var PublishTypeEnum = {
         Internal: @((int)PublishType.Internal),
         External: @((int)PublishType.External)
     };
@@ -54,17 +66,47 @@
             }
         }
 
-        // Hide/show report name field based on bulk mode
-        if (isBulkCopyMode && selectedItemIds.length > 1) {
+        // Hide/show report name field and advanced option based on bulk mode
+        if (isBulkCopyMode || selectedItemIds.length > 1) {
             $(".copy-report-name-field").hide();
             $(".copy-report-name-value").hide();
+            $("#copyreport_advance_button").hide();
+            $("#copyreport_advance_option").hide();
         } else {
             $(".copy-report-name-field").show();
             $(".copy-report-name-value").show();
         }
 
         load();
+
+        if (typeof centerItemActionDialog === "function") {
+            centerItemActionDialog();
+        }
+        setTimeout(centerCopyDialog, 0);
+        $(window).off("resize.copyDialog").on("resize.copyDialog", centerCopyDialog);
     });
+
+    // ejDialog centres the wrapper once, in open(), while it is still empty (525px wide). The content is injected
+    // afterwards and the wrapper grows (760px card layout, taller body), so it stays off-centre and the footer
+    // falls below the viewport. Re-centre with the same formula ejDialog uses once the content is in place.
+    function centerCopyDialog() {
+        var $wrapper = $("#ItemAction_wrapper");
+        if (!$wrapper.length || !$wrapper.is(":visible") || !$wrapper.find("#PopupContainer").length) {
+            return;
+        }
+        var $window = $(window);
+        var left = Math.max(($window.width() - $wrapper.outerWidth()) / 2, 0) + $window.scrollLeft();
+        var top = Math.max(($window.height() - $wrapper.outerHeight()) / 2, 0) + $window.scrollTop();
+        $wrapper.css({ left: left, top: top });
+    }
+
+    // The partials emit stray BOM characters as a direct text node of the dialog container. The text is zero-width,
+    // but its line still has height and shows as an empty band above the header, so remove it on every open.
+    function removeDialogStrayText() {
+        $("#PopupContainer").parent().contents().filter(function () { return this.nodeType === 3; }).remove();
+    }
+    removeDialogStrayText();
+    $(function () { removeDialogStrayText(); });
 
     function load() {
         if (($(parent.window).width()) > 1400) {
@@ -79,6 +121,25 @@
 
 @await Html.PartialAsync("~/Views/Shared/_LoaderIcon.cshtml")
 
+@if (!pageRendersCategoryPopup && ViewBag.Action == "Copy")
+{
+    <script nonce="@Model">
+        // The first + click moves #CreateCategoryPopup out of this dialog into its own host (create-category-dialog).
+        // Re-opening Copy renders a fresh popup here, and two elements with the same id make the name/description
+        // lookups read the wrong one. Drop the stale popup and its empty host before the fresh one is used.
+        $(function () {
+            if (!$("#ItemAction").length) { return; }
+            $('[id="CreateCategoryPopup"]').not($('#ItemAction [id="CreateCategoryPopup"]')).remove();
+            $('[id="create-category-dialog"]').filter(function () {
+                return $(this).find('[id="CreateCategoryPopup"]').length === 0;
+            }).each(function () {
+                var host = $(this).closest(".e-dlg-container");
+                (host.length ? host : $(this)).remove();
+            });
+        });
+    </script>
+    @await Html.PartialAsync("../Items/_AddCategory")
+}
 
 <environment include="Development,CloudDevelopment">
     <script nonce="@Model" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/itemaction.js" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/scripts/itemaction.js")" crossorigin="anonymous"></script>
@@ -105,47 +166,52 @@
                 @{
                     if (ViewBag.Action == "Copy")
                     {
-                        <span class="PopupTitle">[[[Copy Report]]]</span>
+                        <span class="PopupTitle">@T["Copy Report"]</span>
                     }
                     else if (ViewBag.Action == "Clone")
                     {
-                        <span class="PopupTitle">[[[Clone Report]]]</span>
+                        <span class="PopupTitle">@T["Clone Report"]</span>
                     }
                 }
                 <div class="copy-report-name-value report-name padding10 no-left-padding no-top-padding ellipsis" title="@ViewBag.FullItemName">@ViewBag.FullItemName</div>
             </div>
             <div class="col-1 no-padding">
-                <a href="#" title="[[[Close]]]" class="PopupClose close-dialog prevent-default-action"><span class="su su-close"></span></a>
+                <a href="#" title="@T["Close"]" class="PopupClose close-dialog prevent-default-action"><span class="su su-close"></span></a>
             </div>
         </div>
         @if (TempData["ErrorMessage"] == null)
         {
             if (isSelfHosted == true && ViewBag.Action == "Copy")
             {
-                <form class="dialog-body col-12 no-padding copy-move-category" id="item_action_form">
+                <form class="dialog-body col-12 no-padding copy-move-category copy-redesign" id="item_action_form">
                     <div class="tenant-parent" id="tenant-parent-div">
-                        <div class="col-12 padding20 no-bottom-padding" id="action-category-division">
-                            <div class="col-3 no-padding text-label"><div class="float-end">[[[Publish]]]</div></div>
-                            <div class="col-1 no-padding"></div>
-                            <div class="col-7 no-padding">
-                                <select id="publishSite" class="selectpicker" data-dropup-auto="false" data-size="3" title='[[[Select publish site type]]]' style="width:230px">
-                                    <option value="@((int)PublishType.Internal)" selected>[[[Internal Site]]]</option>
-                                    <option value="@((int)PublishType.External)">[[[External Site]]]</option>
+                        <div class="cr-intro">@T["Create a copy of this report in the selected location. You can configure additional options to map datasets and data sources."]</div>
+                        <div class="cr-row" id="action-category-division">
+                            <div class="cr-label">
+                                <div class="cr-title">@T["Site type"]</div>
+                                <div class="cr-sub">@T["Select the site type to copy the report to."]</div>
+                            </div>
+                            <div class="cr-control">
+                                <select id="publishSite" class="selectpicker" data-dropup-auto="false" data-size="3" title='@T["Select publish site type"]'>
+                                    <option value="@((int)PublishType.Internal)" selected>@T["Internal Site"]</option>
+                                    <option value="@((int)PublishType.External)">@T["External Site"]</option>
                                 </select>
                             </div>
                         </div>
-                        <div class="col-12 padding20 no-bottom-padding" id="action-tenant-division">
-                            <div class="col-3 no-padding text-label"><div class="float-end">[[[Tenant]]]</div></div>
-                            <div class="col-1 no-padding"></div>
-                            <div class="col-7 no-padding">
+                        <div class="cr-row" id="action-tenant-division">
+                            <div class="cr-label">
+                                <div class="cr-title">@T["Tenant"]</div>
+                                <div class="cr-sub" id="tenant_sub_text" data-internal-text="@T["Select the destination tenant to copy the report to."]" data-external-text="@T["Select or create a tenant to copy the report to."]">@T["Select the destination tenant to copy the report to."]</div>
+                            </div>
+                            <div class="cr-control">
                                 <div class="d-flex align-items-center copy-dropdown">
                                     <div style="flex:1 1 auto; min-width:0;">
-                                        <select id="tenantList" class="selectpicker" data-size="5" multiple data-actions-box="true" data-none-results-text="[[[No results match]]]" title="[[[Select Tenants]]]" data-live-search="true">
+                                        <select id="tenantList" class="selectpicker" data-size="5" multiple data-actions-box="true" data-none-results-text="@T["No results match"]" title="@T["Select Tenants"]" data-live-search="true">
                                             <!-- Populated by JavaScript -->
                                         </select>
                                     </div>
                                     <span class="input-group-btn no-padding" id="add-external-sites-copy" style="display:none; flex-shrink:0;">
-                                        <button class="btn btn-default" id="get-external-sites-detail-copy" type="button" data-bs-placement="right" title="[[[Add external site]]]" data-toggle="tooltip">
+                                        <button class="btn btn-default" id="get-external-sites-detail-copy" type="button" data-bs-placement="right" title="@T["Add external site"]" data-toggle="tooltip">
                                             <span class="su-add"></span>
                                         </button>
                                     </span>
@@ -153,101 +219,107 @@
                                 <span id="tenant-validation-error" class="validation-error text" style="margin-top:0px !important"></span>
                             </div>
                         </div>
-                        <div class="col-12 padding20 no-bottom-padding" id="action-category-division">
-                            <div class="col-3 no-padding text-label"><div class="float-end"> [[[Category]]]</div></div>
-                            <div class="col-1 no-padding"></div>
-                            <!-- Multi-tenant category text input (shown when >1 tenant selected) -->
-                            <div id="multiTenantCategoryDiv" style="display:none;">
-                                <div class="col-7 no-padding">
-                                    <input id="CategoryListText" type="text" placeholder="[[[Enter category name]]]" class="form-control site-orgname-fields text" />
-                                    <span id="multi-tenant-category-error" class="validation-error text" style="margin-top:0px !important"></span>
-                                </div>
+                        <div class="cr-row" id="action-category-division">
+                            <div class="cr-label">
+                                <div class="cr-title">@T["Category"]</div>
+                                <div class="cr-sub">@T["Select or create a category."]</div>
                             </div>
-                            <!-- Single-tenant dropdown tree category (shown when 1 tenant selected) -->
-                            <div id="singleTenantCategoryDiv">
-                                @if (canCreateCategory)
-                                {
+                            <div class="cr-control">
+                                <!-- Multi-tenant category text input (shown when >1 tenant selected) -->
+                                <div id="multiTenantCategoryDiv" style="display:none;">
+                                    <div class="no-padding">
+                                        <input id="CategoryListText" type="text" placeholder="@T["Enter category name"]" class="form-control site-orgname-fields text" />
+                                        <span id="multi-tenant-category-error" class="validation-error text" style="margin-top:0px !important"></span>
+                                    </div>
+                                </div>
+                                <!-- Single-tenant dropdown tree category (shown when 1 tenant selected) -->
+                                <div id="singleTenantCategoryDiv">
                                     <div class="d-flex copy-report no-padding first-block" id="category-list">
-                                        <input id="CategoryList" style="width:230px; height:10px;" />
+                                        <input id="CategoryList" style="width:100%; height:10px;" />
                                         <div id="categorylist_validation" class="validation-message text"></div>
-                                        <span class="input-group-btn no-padding" id="add-new-category">
-                                            <button class="btn btn-default" style="padding:4px 10px;" type="button" title="[[[Add new Category]]]" data-bs-toggle="tooltip"><span class="su-add" style="font-size:12px;"></span></button>
-                                        </span>
+                                        @* First open: the current site is preselected and no change event fires, so the + is rendered here from the
+                                           same rule the destination applies (All Categories and All Reports create). Picking another tenant replaces
+                                           it with that destination's answer. *@
+                                        @if (canCreateCategory)
+                                        {
+                                            <span class="input-group-btn no-padding" id="add-new-category">
+                                                <button class="btn btn-default" style="padding:4px 10px;" type="button" title="@T["Add new Category" ]" data-bs-toggle="tooltip"><span class="su-add" style="font-size:12px;"></span></button>
+                                            </span>
+                                        }
                                         <div class="second-block"> </div>
                                     </div>
-                                }
-                                else
-                                {
-                                    <div class="col-xs-7 no-padding third-block copy-report">
-                                        <input id="CategoryList" style="width:257px;height:10px;" />
-                                        <div id="categorylist_validation" class="validation-message text"></div>
-                                    </div>
-                                    <div class="fourth-block"></div>
-                                }
+                                </div>
                             </div>
                         </div>
-                        <div class="copy-report-name-field col-12 padding20 no-bottom-padding" id="item-name-division">
-                            <div class="col-3 no-padding text-label">
-                                <div class="float-end">[[[Report name]]]<span class="mandatory"></span></div>
+                        <div class="copy-report-name-field cr-row" id="item-name-division">
+                            <div class="cr-label">
+                                <div class="cr-title">@T["Report name"]<span class="mandatory"></span></div>
+                                <div class="cr-sub">@T["Specify a name for the copied report."]</div>
                             </div>
-                            <div class=" no-padding col-1"></div>
-                            <div class="col-7 no-padding">
+                            <div class="cr-control">
                                 <input type="text" id="item_name" name="itemName" maxlength="255" value="@ViewBag.FullItemName" class="form-control site-orgname-fields text" />
                                 <span id="report-name-validation-error" class="validation-error text" style="margin-top:0px !important"></span>
                             </div>
                         </div>
-                        <div id="overwrite" class="enable-overwrite-report col-12 padding10 no-bottom-padding bottom-margin30">
-                            <div class="col-4 no-padding"></div>
-                            <div class="col-8 no-padding">
-                                <input type="checkbox" id="overwrite_report">
-                                @*@Html.CheckBox("overwrite_report", new { @class = "material-checkbox" })*@
-                                <label for="overwrite_report" class="toggle-space">
-                                    <span class="checkbox-text">[[[Overwrite]]]</span>
-                                </label>
-                                <div class="copy-overwrite-warning d-flex align-items-start" style="margin-top:8px;padding-top:2px;">
-                                    <span class="su su-warning-alt" style="color:#d97706; margin-right:8px; padding-top:2px;"></span>
-                                    <div style="color: #806b75;border-radius: 2px;padding: 2px;border: solid 1px #e8e4e4;line-height: normal;font-size: x-small;width: 265px;">
-                                        [[[When enabled, any existing report, dataset, or data source with the same name in the target site will be replaced. This may also affect other reports that depend on the current dataset or data source in the target site.]]]
-                                    </div>
+                        <div id="overwrite" class="enable-overwrite-report cr-row cr-row-check">
+                            <div class="cr-label">
+                                <div class="cr-title">@T["Overwrite"]</div>
+                                <div class="cr-sub">@T["Replace the report if it already exists in the destination."]</div>
+                            </div>
+                            <div class="cr-control">
+                                <input type="checkbox" id="overwrite_report" aria-label="@T["Overwrite"]">
+                                <label for="overwrite_report" class="toggle-space"><span class="checkbox-text"></span></label>
+                            </div>
+                            <div class="copy-overwrite-warning cr-warning">
+                                <span class="su su-warning-alt"></span>
+                                <div id="overwrite_warning_text"
+                                     data-basic-text="@T["When enabled, any existing report, dataset, or data source with the same name in the target site will be replaced. This may also affect other reports that depend on the current dataset or data source in the target site."]"
+                                     data-advanced-text="@T["When enabled, an existing report with the same name in the target site will be replaced. Dataset and data source overwrite is set separately in the table below."]">
+                                    @T["When enabled, any existing report, dataset, or data source with the same name in the target site will be replaced. This may also affect other reports that depend on the current dataset or data source in the target site."]
                                 </div>
                             </div>
                         </div>
                         <div id="copyreport_advance_option" style="display:none;">
-                            <div id="copyreport_shared_dataset">
-                                <div class="col-12 padding20 no-bottom-padding no-top-padding" id="action-datasource-label-division">
-                                    <hr id="report_dataset_separator" />
-                                    <div id="dataset_info">[[[This report is designed with shared dataset. You can change the dataset and save the copy of it.]]]</div>
-                                    <label class="col-3 no-padding text-label">[[[Dataset Name]]]</label>
-                                    <label class="col-3 text-label" id="select_dataset_label">[[[Select Dataset]]]</label>
+                            <div class="adv-section-head">
+                                <div class="adv-section-title">@T["Advanced Options"]</div>
+                                <div class="adv-section-sub">@T["Map datasets and data sources for the copied report."]</div>
+                            </div>
+                            <span id="advanced-mapping-error" class="validation-error text col-12" style="display:none;"></span>
+                            <div id="copyreport_shared_dataset" class="adv-card adv-card-dataset">
+                                <div class="adv-card-head">
+                                    <div class="adv-card-title">@T["Datasets"]</div>
+                                    <div class="adv-card-sub">@T["This report contains shared datasets. Select existing datasets in the destination site or create new ones while copying."]</div>
                                 </div>
                                 <ul class="list-unstyled" id="shared_dataset_list"></ul>
                             </div>
-                            <div id="copyreport_shared_datasource">
-                                <div class="col-12 padding20 no-bottom-padding no-top-padding" id="action-ds-label-division">
-                                    <hr id="report_datasource_separator" />
-                                    <div id="datasource_info">[[[This report is designed with shared data source. You can change the data source and save the copy of it.]]]</div>
-                                    <label class="col-3 no-padding text-right text-label">[[[Data Source Name]]]</label>
-                                    <label class="col-4 text-label" id="select_datasource_label">[[[Select Data Source]]]</label>
+                            <div id="copyreport_shared_datasource" class="adv-card adv-card-datasource">
+                                <div class="adv-card-head">
+                                    <div class="adv-card-title">@T["Data Sources"]</div>
+                                    <div class="adv-card-sub">@T["This report contains shared data sources. Select existing data sources in the destination site or create new ones while copying."]</div>
                                 </div>
                                 <ul class="list-unstyled" id="shared_datasource_list"></ul>
+                            </div>
+                            <div id="adv_overwrite_caution" class="adv-caution cr-warning" style="display:none;">
+                                <span class="su su-warning-alt"></span>
+                                <div>@T["Overwriting an existing dataset or data source replaces it in the destination site and may affect other reports that use it."]</div>
                             </div>
                             <div id="copyreport_subreport">
                                 <div class="col-12 padding20 no-bottom-padding no-top-padding" id="action-mappedsubreports-label-divisions">
                                     <hr id="report_mappedsubreports_separator" />
-                                    <div id="subreport_info">[[[This report is designed with subreport. You can change the subreport and save the copy of it.]]]</div>
-                                    <label class="col-3 padding20 no-bottom-padding no-top-padding no-right-padding text-left text-label">[[[Mapped SubReport]]]</label>
-                                    <label class="col-5 no-left-padding text-left text-label" id="select_Category_label_subreports">[[[Category]]]</label>
-                                    <label class="col-4 no-left-padding text-left text-label" id="select_Report_label_subreports">[[[Report]]]</label>
+                                    <div id="subreport_info">@T["This report is designed with subreport. You can change the subreport and save the copy of it."]</div>
+                                    <label class="col-3 padding20 no-bottom-padding no-top-padding no-right-padding text-left text-label">@T["Mapped SubReport"]</label>
+                                    <label class="col-5 no-left-padding text-left text-label" id="select_Category_label_subreports">@T["Category"]</label>
+                                    <label class="col-4 no-left-padding text-left text-label" id="select_Report_label_subreports">@T["Report"]</label>
                                 </div>
                                 <ul class="list-unstyled" id="change_subreport_list"></ul>
                             </div>
                             <div id="copyreport_drillthroughreport">
                                 <div class="col-12 padding20 no-bottom-padding no-top-padding" id="action-mappeddrillthroughreports-label-divisions">
                                     <hr id="report_mappeddrillthroughreports_separator" />
-                                    <div id="drillthrough_info">[[[This report is designed with drillthroughreport. You can change the drillthroughreport and save the copy of it.]]]</div>
-                                    <label class="col-3 padding20 no-bottom-padding no-top-padding no-right-padding text-left text-label">[[[Mapped Drillthrough Report]]]</label>
-                                    <label class="col-5 no-left-padding text-left text-label" id="select_Category_label_drillthroughreports">[[[Category]]]</label>
-                                    <label class="col-4 no-left-padding text-left text-label" id="select_Report_label_drillthroughreports">[[[Report]]]</label>
+                                    <div id="drillthrough_info">@T["This report is designed with drillthroughreport. You can change the drillthroughreport and save the copy of it."]</div>
+                                    <label class="col-3 padding20 no-bottom-padding no-top-padding no-right-padding text-left text-label">@T["Mapped Drillthrough Report"]</label>
+                                    <label class="col-5 no-left-padding text-left text-label" id="select_Category_label_drillthroughreports">@T["Category"]</label>
+                                    <label class="col-4 no-left-padding text-left text-label" id="select_Report_label_drillthroughreports">@T["Report"]</label>
                                 </div>
                                 <ul class="list-unstyled" id="change_drillthroughreport_list"></ul>
                             </div>
@@ -265,7 +337,7 @@
                     <div>
                         <div class="col-12 padding20 no-bottom-padding" id="item-name-division">
                             <div class="col-3 no-padding text-label">
-                                <div class="float-end">[[[Name]]]<span class="mandatory">*</span></div>
+                                <div class="float-end">@T["Name"]<span class="mandatory">*</span></div>
                             </div>
                             <div class="col-1 no-padding"></div>
                             <div class="col-8 no-padding">
@@ -276,11 +348,11 @@
                         <div class="col-12 padding20 no-bottom-padding no-top-padding @(ViewBag.Action == "Clone" ? "bottom-margin30" : "no-bottom-margin") " id="action-category-division">
                             @if (ViewBag.Action == "Clone")
                             {
-                                <div class="col-3 no-padding text-right text-label">[[[Clone to Category]]]*</div>
+                                <div class="col-3 no-padding text-right text-label">@T["Clone to Category"]*</div>
                             }
                             @if (ViewBag.Action == "Copy")
                             {
-                                <div class="col-3 no-padding text-right text-label">[[[Copy to Category]]]*</div>
+                                <div class="col-3 no-padding text-right text-label">@T["Copy to Category"]*</div>
                             }
                             <div class="col-1 no-padding"></div>
                             @if (canCreateCategory)
@@ -290,7 +362,7 @@
                                     <div id="categorylist_validation" class="validation-message text"></div>
                                 </div>
                                 <span class="col-1 input-group-btn no-padding" id="add-new-category">
-                                    <button class="btn btn-default" style="padding:4px 10px;margin-left: 23px;height: 35px;" type="button" title="[[[Add new Category]]]" data-bs-toggle="tooltip">
+                                    <button class="btn btn-default" style="padding:4px 10px;margin-left: 23px;height: 35px;" type="button" title="@T["Add new Category"]" data-bs-toggle="tooltip">
                                         <span class="su-add" style="font-size:12px;"></span>
                                     </button>
                                 </span>
@@ -310,12 +382,11 @@
                                 <div class="col-8 no-padding">
                                     @Html.CheckBox("overwrite_report")
                                     <label for="overwrite_report" class="toggle-space">
-                                        <span class="checkbox-text">[[[Overwrite]]]</span>
+                                        <span class="checkbox-text">@T["Overwrite"]</span>
                                     </label>
                                     <div class="copy-overwrite-warning d-flex align-items-start" style="margin-top:8px;padding-top:2px;">
-                                        <span class="su su-warning-alt" style="color:#d97706; margin-right:8px;padding-top:2px;"></span>
-                                        <div style="color: #806b75;border-radius: 2px;padding: 2px;border: solid 1px #e8e4e4;line-height: normal;font-size: x-small;width: 265px;">
-                                            [[[When enabled, any existing report, dataset, or data source with the same name in the target site will be replaced. This may also affect other reports that depend on the current dataset or data source in the target site.]]]
+                                        <div class="bg-warning" style="font-size: small;">
+                                            @T["When enabled, any existing report, dataset, or data source with the same name in the target site will be replaced. This may also affect other reports that depend on the current dataset or data source in the target site."]
                                         </div>
                                     </div>
                                 </div>
@@ -325,9 +396,9 @@
                             <div id="copyreport_shared_dataset">
                                 <div class="col-12 padding20 no-bottom-padding no-top-padding" id="action-datasource-label-division">
                                     <hr id="copy_report_dataset_separator" />
-                                    <div id="dataset_info">[[[This report is designed with shared dataset. You can change the dataset and save the copy of it.]]]</div>
-                                    <label class="col-3 no-padding text-right text-label">[[[Dataset Name]]]</label>
-                                    <label class="col-3 text-right text-label" id="select_dataset_label">[[[Select Dataset]]]</label>
+                                    <div id="dataset_info">@T["This report is designed with shared dataset. You can change the dataset and save the copy of it."]</div>
+                                    <label class="col-3 no-padding text-right text-label">@T["Dataset Name"]</label>
+                                    <label class="col-3 text-right text-label" id="select_dataset_label">@T["Select Dataset"]</label>
                                 </div>
                                 <ul class="list-unstyled" id="shared_dataset_list"></ul>
                             </div>
@@ -335,29 +406,29 @@
                             <div id="copyreport_shared_datasource">
                                 <div class="col-12 padding20 no-bottom-padding no-top-padding" id="action-ds-label-division">
                                     <hr id="copy_report_datasource_separator" />
-                                    <div id="datasource_info">[[[This report is designed with shared data source. You can change the data source and save the copy of it.]]]</div>
-                                    <label class="col-3 no-padding text-right text-label">[[[Data Source Name]]]</label>
-                                    <label class="col-4 text-label" id="select_datasource_label">[[[Select Data Source]]]</label>
+                                    <div id="datasource_info">@T["This report is designed with shared data source. You can change the data source and save the copy of it."]</div>
+                                    <label class="col-3 no-padding text-right text-label">@T["Data Source Name"]</label>
+                                    <label class="col-4 text-label" id="select_datasource_label">@T["Select Data Source"]</label>
                                 </div>
                                 <ul class="list-unstyled" id="shared_datasource_list"></ul>
                             </div>
                             <div id="copyreport_subreport">
                                 <div class="col-12 padding20 no-bottom-padding no-top-padding" id="action-mappedsubreports-label-divisions">
                                     <hr id="copy_report_mappedsubreports_separator" />
-                                    <div id="subreport_info">[[[This report is designed with subreport. You can change the subreport and save the copy of it.]]]</div>
-                                    <label class="col-3 padding20 no-bottom-padding no-top-padding no-right-padding text-left text-label">[[[SubReport]]]</label>
-                                    <label class="col-5 no-left-padding text-left text-label" id="select_Category_label_subreports">[[[Category]]]</label>
-                                    <label class="col-4 no-left-padding text-left text-label" id="select_Report_label_subreports">[[[Report]]]</label>
+                                    <div id="subreport_info">@T["This report is designed with subreport. You can change the subreport and save the copy of it."]</div>
+                                    <label class="col-3 padding20 no-bottom-padding no-top-padding no-right-padding text-left text-label">@T["SubReport"]</label>
+                                    <label class="col-5 no-left-padding text-left text-label" id="select_Category_label_subreports">@T["Category"]</label>
+                                    <label class="col-4 no-left-padding text-left text-label" id="select_Report_label_subreports">@T["Report"]</label>
                                 </div>
                                 <ul class="list-unstyled" id="change_subreport_list"></ul>
                             </div>
                             <div id="copyreport_drillthroughreport">
                                 <div class="col-12 padding20 no-bottom-padding no-top-padding" id="action-mappeddrillthroughreports-label-divisions">
                                     <hr id="copy_report_mappeddrillthroughreports_separator" />
-                                    <div id="drillthrough_info">[[[This report is designed with drillthroughreport. You can change the drillthroughreport and save the copy of it.]]]</div>
-                                    <label class="col-3 padding20 no-bottom-padding no-top-padding no-right-padding text-left text-label">[[[Drillthrough]]]</label>
-                                    <label class="col-5 no-left-padding text-left text-label" id="select_Category_label_drillthroughreports">[[[Category]]]</label>
-                                    <label class="col-4 no-left-padding text-left text-label" id="select_Report_label_drillthroughreports">[[[Report]]]</label>
+                                    <div id="drillthrough_info">@T["This report is designed with drillthroughreport. You can change the drillthroughreport and save the copy of it."]</div>
+                                    <label class="col-3 padding20 no-bottom-padding no-top-padding no-right-padding text-left text-label">@T["Drillthrough"]</label>
+                                    <label class="col-5 no-left-padding text-left text-label" id="select_Category_label_drillthroughreports">@T["Category"]</label>
+                                    <label class="col-4 no-left-padding text-left text-label" id="select_Report_label_drillthroughreports">@T["Report"]</label>
                                 </div>
                                 <ul class="list-unstyled" id="change_drillthroughreport_list"></ul>
                             </div>
@@ -371,9 +442,9 @@
                 <div class="col-6" style="display: flex; align-items: center;">
                     <span class="ErrorMessage text-left"></span>
                     <span class="SuccessMessage"></span>
-                    @{ if (ViewBag.Action == "Copy")
+                    @{ if (ViewBag.Action == "Copy" && ViewBag.IsBulk != true)
                         {
-                            <input type="button" id="copyreport_advance_button" title="" class="app-button app-secondary-button app-btn-secondary" value="[[[Advanced]]]" style="margin-right: 5px;" />
+                                <input type="button" id="copyreport_advance_button" title="" class="app-button app-secondary-button app-btn-secondary" value="@T["Advanced"]" style="margin-right: 5px;" />
                         }
                     }
                 </div>
@@ -381,14 +452,14 @@
                     @{
                         if (ViewBag.Action == "Copy")
                         {
-                            <input type="button" title="" id="CopyButton" class="app-button app-primary-button app-btn-primary" value="[[[Copy]]]" />
+                            <input type="button" title="" id="CopyButton" class="app-button app-primary-button app-btn-primary" value="@T["Copy"]" />
                         }
                         else if (ViewBag.Action == "Clone")
                         {
-                            <input type="button" id="CloneButton" title="" class="app-button app-primary-button app-btn-primary" value="[[[Clone]]]" />
+                            <input type="button" id="CloneButton" title="" class="app-button app-primary-button app-btn-primary" value="@T["Clone"]" />
                         }
                     }
-                    <input type="button" id="CancelButton" title="" class="app-button app-secondary-button app-btn-secondary" value="[[[Cancel]]]" />
+                    <input type="button" id="CancelButton" title="" class="app-button app-secondary-button app-btn-secondary" value="@T["Cancel"]" />
                 </div>
             </div>
 
@@ -401,7 +472,7 @@
                 </div>
                 <div class="col-12 dialog-footer no-right-padding no-left-padding dialog-footer-position" id="action-button-division">
                     <div class="col-12 no-padding text-center">
-                        <input type="button" id="CancelButton" title="" class="app-button app-secondary-button app-btn-secondary" value="[[[OK]]]" />
+                        <input type="button" id="CancelButton" title="" class="app-button app-secondary-button app-btn-secondary" value="@T["OK"]" />
                     </div>
                 </div>
             </div>
@@ -448,6 +519,26 @@
             else {
                 $('.select-create-type input[name=categoryType][value="1"]').prop('disabled', true);
             }
+                if (!isSelfHosted || @Json.Serialize(ViewBag.Action == "Clone")) {
+                  // Reinitialize the DropDownTree with categories (Clone has no tenant selector, so it loads them here)
+                        var dropDownTreeInstance = document.querySelector('#CategoryList');
+                        if (dropDownTreeInstance != undefined && dropDownTreeInstance != null && dropDownTreeInstance.ej2_instances != undefined) {
+                            dropDownTreeInstance.ej2_instances[0].destroy();
+                        }
+
+                        var DropDownTreeObj = new ejs.dropdowns.DropDownTree({
+                            fields: { dataSource: categories, value: 'Id', text: 'Name', child: 'SubCategory' },
+                            select: function () { copyCategoryValueChange($(".copy-move-category")); },
+                            value: categories.length > 0 ? [categories[0].Id.toString()] : "",
+                            destroyPopupOnHide: false,
+                            showClearButton: false,
+                            placeholder: 'Select category',
+                            allowFiltering: true,
+                        });
+
+                        DropDownTreeObj.appendTo("#CategoryList");
+                        $("#add-new-category [data-toggle='tooltip']").tooltip();
+                    }
 
             // Category initialization is now handled by the tenant selection change event
             window.IsCopyOrMoveDashboard = true;
@@ -491,6 +582,7 @@
 
         function onPublishSiteTypeChange() {
             var siteType = parseInt($('#publishSite').val());
+            $("#tenant_sub_text").text($("#tenant_sub_text").attr(siteType === PublishTypeEnum.External ? "data-external-text" : "data-internal-text"));
             if (siteType === PublishTypeEnum.External) {
                 // Show "+" add button
                 $('#add-external-sites-copy').show();
@@ -506,6 +598,9 @@
                 $('#add-external-sites-copy').hide();
                 populateTenantDropdown(internalTenants, '');
                 updateCategoryFieldVisibility();
+            }
+            if (typeof loadDestinationAssetsForAdvanced === 'function') {
+                loadDestinationAssetsForAdvanced();
             }
         }
 
@@ -531,6 +626,30 @@
             });
         }
 
+        // Advanced mapping is available only for exactly one destination tenant: hide the button when
+        // none or several are selected, and restore it only if this function was what hid it.
+        function updateAdvancedButtonVisibility() {
+            var $advBtn = $("#copyreport_advance_button");
+            if ($advBtn.length === 0) { return; }
+            var itemIdsRaw = $("#ItemIdsHidden").val() || itemIds;
+            var isBulk = isBulkCopyMode || (itemIdsRaw && itemIdsRaw.split(',').filter(function (id) { return id.trim() !== ''; }).length > 1);
+            if (isBulk) {
+                $advBtn.hide();
+                return;
+            }
+            var selected = $("#tenantList").val() || [];
+            if (selected.length !== 1) {
+                if ($advBtn.is(":visible")) {
+                    if ($advBtn.val() === window.Server.App.LocalizationContent.Back) {
+                        enableAdvanceOption();
+                    }
+                    $advBtn.data("advHiddenByTenant", true).hide();
+                }
+            } else if ($advBtn.data("advHiddenByTenant")) {
+                $advBtn.data("advHiddenByTenant", false).css("display", "block");
+            }
+        }
+
         function populateTenantDropdown(tenants, preSelectName) {
             var tenantSelect = $('#tenantList');
             tenantSelect.selectpicker('destroy');
@@ -547,11 +666,21 @@
 
             // Wire up change event for tenant selection (re-attach after rebuild)
             tenantSelect.off('change.copyitem').on('change.copyitem', function () {
+                // bootstrap-select keeps a multiple menu open after a pick; close it once the click has bubbled.
+                setTimeout(function () {
+                    if (tenantSelect.parent().hasClass('open') || tenantSelect.parent().hasClass('show')) {
+                        tenantSelect.selectpicker('toggle');
+                    }
+                }, 0);
                 updateCategoryFieldVisibility();
                 loadCategoriesForSelectedTenant();
+                if (typeof loadDestinationAssetsForAdvanced === 'function') {
+                    loadDestinationAssetsForAdvanced();
+                }
             });
 
             loadCategoriesForSelectedTenant();
+            updateAdvancedButtonVisibility();
         }
 
         // Dialog for adding a new External Site (Copy-specific, isolated from global dialog)
@@ -567,19 +696,19 @@
                 document.body.appendChild(container);
 
                 var dialog = new ejs.popups.Dialog({
-                    header: '[[[Add External Site]]]',
+                    header: '@T["Add External Site"]',
                     content: formHtml,
                     buttons: [
                         {
                             click: function () { saveCopyExternalSite(dialog); },
-                            buttonModel: { isPrimary: true, content: '[[[Save]]]' }
+                            buttonModel: { isPrimary: true, content: '@T["Save"]' }
                         },
                         {
                             click: function () {
                                 clearAddExternalSiteForm();
                                 dialog.hide();
                             },
-                            buttonModel: { content: '[[[Cancel]]]' }
+                            buttonModel: { content: '@T["Cancel"]' }
                         }
                     ],
                     animationSettings: { effect: 'Zoom' },
@@ -644,11 +773,11 @@
                 }
             });
         }
-        
+
         function updateCategoryFieldVisibility() {
             var selectedTenants = $('#tenantList').val();
             var selectedCount = selectedTenants ? selectedTenants.length : 0;
-            
+
             if (selectedCount > 1) {
                 // Multiple tenants selected: show text input, hide dropdown tree and add-new-category button
                 $("#multiTenantCategoryDiv").show();
@@ -658,9 +787,8 @@
                 // Single tenant selected: show dropdown tree and add-new-category button if available
                 $("#multiTenantCategoryDiv").hide();
                 $("#singleTenantCategoryDiv").show();
-                if (@Json.Serialize(canCreateCategory)) {
-                    $("#add-new-category").show();
-                }
+                // The + exists only when the destination allowed it (All Categories and All Reports create there).
+                $("#add-new-category").show();
             } else {
                 // No tenant selected: show dropdown tree but hide add-new-category button
                 $("#multiTenantCategoryDiv").hide();
@@ -668,22 +796,22 @@
                 $("#add-new-category").hide();
             }
         }
-        
+
         function loadCategoriesForSelectedTenant() {
             var selectedTenants = $('#tenantList').val();
             var selectedCount = selectedTenants ? selectedTenants.length : 0;
-            
+
             // Only load categories if exactly 1 tenant is selected
             if (selectedCount === 1) {
                 var tenantName = selectedTenants[0];
                 var categories = @Json.Serialize(ViewBag.CategoryDetails);
-                
+
                 // Reinitialize the DropDownTree with categories
                 var dropDownTreeInstance = document.querySelector('#CategoryList');
                 if (dropDownTreeInstance != undefined && dropDownTreeInstance != null && dropDownTreeInstance.ej2_instances != undefined) {
                     dropDownTreeInstance.ej2_instances[0].destroy();
                 }
-                
+
                 var DropDownTreeObj = new ejs.dropdowns.DropDownTree({
                     fields: { dataSource: categories, value: 'Id', text: 'Name', child: 'SubCategory' },
                     select: function () { copyCategoryValueChange($(".copy-move-category")); },
@@ -693,12 +821,12 @@
                     placeholder: 'Select category',
                     allowFiltering: true,
                 });
-                
+
                 DropDownTreeObj.appendTo("#CategoryList");
                 $("#add-new-category [data-toggle='tooltip']").tooltip();
             }
         }
-        
+
         function clearCategorySelection() {
             var dropDownTreeInstance = document.querySelector('#CategoryList');
             if (dropDownTreeInstance != undefined && dropDownTreeInstance != null && dropDownTreeInstance.ej2_instances != undefined) {
@@ -708,33 +836,69 @@
         }
     </script>
     <script nonce="@Model">
-        $(document).ready(function () {
-            var sharedDataSet = @Json.Serialize(ViewBag.SharedDataset);
-            var availableSharedDS = @Json.Serialize(ViewBag.AvailableSharedDS);
-            var sharedDataSource = @Json.Serialize(ViewBag.SharedDataSource);
-            var availableSharedDataSource = @Json.Serialize(ViewBag.AvailableSharedDataSource);
-            if ((sharedDataSet && sharedDataSet.length > 0) || (sharedDataSource && sharedDataSource.length > 0)) {
-                $("#copyreport_advance_button").css('display', 'block');
-            }
-            if (sharedDataSet && sharedDataSet.length > 0) {
-                renderSharedDataset(sharedDataSet, availableSharedDS);
-            }
-            if (sharedDataSource && sharedDataSource.length > 0) {
-                renderSharedDataSource(sharedDataSource, availableSharedDataSource);
-            }
-            var itemIdsRaw = $("#ItemIdsHidden").val();
-        var allItemIds = itemIdsRaw
-            ? itemIdsRaw.split(',').filter(function (id) { return id.trim() !== ''; })
-            : (itemId ? [itemId] : []);
+        // Advanced (destination-aware) mapping module state. Only meaningful for the
+        // self-hosted "Copy" dialog, which has a destination tenant selector (#tenantList).
+        // The Clone dialog and the non-self-hosted (cloud) Copy dialog have no destination
+        // tenant concept, so they keep rendering the legacy single-dropdown (MAP-only) UI.
+        window.isAdvancedUiSupported = $('#tenantList').length > 0;
+        window.isAdvancedMappingOpened = false;
+        window.advSourceDatasets = @Json.Serialize(ViewBag.SharedDataset) || [];
+        window.advSourceDatasources = @Json.Serialize(ViewBag.SharedDataSource) || [];
+        // Shared datasources associated with each shared dataset (DataSetId, DataSourceId, DataSourceName, Name).
+        window.advDatasetDataSources = @Json.Serialize(ViewBag.DatasetDataSources) || [];
+        window.advDestDatasets = [];
+        window.advDestDatasources = [];
+        window.advDestAssetsLoaded = false;
+        // Whether the user may create datasets/datasources in the destination tenant;
+        // governs whether the NEW option is offered in Advanced rows.
+        window.advCanCreateDataset = false;
+        window.advCanCreateDatasource = false;
 
-            if (allItemIds.length > 1) {
-            
-            $("#copyreport_advance_button").css('display', 'none');
+        $(document).ready(function () {
+            var itemIdsRaw = $("#ItemIdsHidden").val() || itemIds;
+            var allItemIds = itemIdsRaw
+                ? itemIdsRaw.split(',').filter(function (id) { return id.trim() !== ''; })
+                : [];
+            var isBulk = isBulkCopyMode || allItemIds.length > 1;
+
+            var sharedDataSet = window.advSourceDatasets;
+            var availableSharedDS = @Json.Serialize(ViewBag.AvailableSharedDS);
+            var sharedDataSource = window.advSourceDatasources;
+            var availableSharedDataSource = @Json.Serialize(ViewBag.AvailableSharedDataSource);
+            if (!isBulk && ((sharedDataSet && sharedDataSet.length > 0) || (sharedDataSource && sharedDataSource.length > 0))) {
+                $("#copyreport_advance_button").css('display', 'block');
+                if (typeof updateAdvancedButtonVisibility === 'function') { updateAdvancedButtonVisibility(); }
+            }
+
+            if (window.isAdvancedUiSupported) {
+                // Destination-aware rows are rendered lazily (once destination assets are
+                // fetched) - see loadDestinationAssetsForAdvanced(), triggered when the
+                // Advanced button is opened and whenever the destination tenant changes.
+                if (sharedDataSet && sharedDataSet.length > 0) {
+                    $("#copyreport_shared_dataset").css('display', 'block');
+                }
+                if (sharedDataSource && sharedDataSource.length > 0) {
+                    $("#copyreport_shared_datasource").css('display', 'block');
+                }
+            } else {
+                if (sharedDataSet && sharedDataSet.length > 0) {
+                    renderSharedDatasetLegacy(sharedDataSet, availableSharedDS);
+                }
+                if (sharedDataSource && sharedDataSource.length > 0) {
+                    renderSharedDataSourceLegacy(sharedDataSource, availableSharedDataSource);
+                }
+            }
+
+            if (isBulk) {
+                $("#copyreport_advance_button").css('display', 'none');
+                $("#copyreport_advance_option").css('display', 'none');
             }
             window.$('#ItemAction_wrapper').ejWaitingPopup("hide");
         });
 
-        function renderSharedDataset(mappedDS, availableDS) {
+        // ---- Legacy (non-Advanced-UI-capable dialogs: Clone, non-self-hosted) rendering ----
+        // Unchanged from the original single-dropdown (MAP-only) behavior.
+        function renderSharedDatasetLegacy(mappedDS, availableDS) {
             var html = "";
             for (var dataSet = 0; dataSet < mappedDS.length; dataSet++) {
                 html += '<li class="copy-report-dataset"><div class="col-12 padding20" id="shared_dataset_division"><div class="col-3 no-padding text-right text-label">' + mappedDS[dataSet].DataSetName + '</div>' +
@@ -755,7 +919,7 @@
             $("#copyreport_shared_dataset").css('display', 'block');
         }
 
-        function renderSharedDataSource(mappedDS, availableDS) {
+        function renderSharedDataSourceLegacy(mappedDS, availableDS) {
             var html = "";
             for (var dataSet = 0; dataSet < mappedDS.length; dataSet++) {
                 html += '<li class="copy-report-datasource"><div class="col-12 padding20" id="shared_datasource_division"><div class="col-3 no-padding text-right text-label">' + mappedDS[dataSet].DataSourceName + '</div>' +
@@ -775,14 +939,524 @@
             }
             $("#copyreport_shared_datasource").css('display', 'block');
         }
+
+        // ---- Advanced (destination-aware) MAP/NEW rendering ----
+        // Escapes text for safe interpolation into an HTML attribute/label.
+        function advEscapeHtml(value) {
+            return $('<div>').text(value == null ? '' : value).html();
+        }
+
+        // Fetches the destination tenant's shared datasources/datasets (reusing the same
+        // internal/external tenant token logic as GetCategory/TenantCopy) and re-renders the
+        // Advanced rows against that destination-aware list. Called when Advanced is opened
+        // and whenever the destination tenant/site-type selection changes while opened.
+        // The destination list must never contain the same item twice (it would render duplicate options).
+        function advDedupeAssets(assets) {
+            var seen = {};
+            return (assets || []).filter(function (a) {
+                var key = String(a.Id).toLowerCase();
+                if (seen[key]) { return false; }
+                seen[key] = true;
+                return true;
+            });
+        }
+
+        function loadDestinationAssetsForAdvanced() {
+            if (!window.isAdvancedUiSupported || !window.isAdvancedMappingOpened) {
+                return;
+            }
+
+            var selectedTenants = $('#tenantList').val() || [];
+            if (selectedTenants.length !== 1) {
+                // Advanced destination mapping only supports single report -> single tenant.
+                return;
+            }
+
+            var tenantName = selectedTenants[0];
+            var publishSiteType = $("#publishSite").val() === "" ? PublishTypeEnum.Internal : parseInt($("#publishSite").val());
+
+            // Only the most recent load may update the UI: cancel any in-flight load, and ignore
+            // late responses from older loads (Advanced toggled quickly, tenant changed, etc.).
+            var requestId = (window.advLoadRequestId = (window.advLoadRequestId || 0) + 1);
+            (window.advLoadXhrs || []).forEach(function (x) { try { x.abort(); } catch (e) { } });
+            window.advLoadXhrs = [];
+            function isStale() { return requestId !== window.advLoadRequestId || !window.isAdvancedMappingOpened; }
+            function trackXhr(xhr) { window.advLoadXhrs.push(xhr); return xhr; }
+
+            window.advDestAssetsLoaded = false;
+            var pending = 0;
+            var completed = 0;
+            function onOneDone() {
+                if (isStale()) { return; }
+                completed++;
+                if (completed === pending) {
+                    $("#shared_dataset_list, #shared_datasource_list").removeClass('adv-loading');
+                    window.advDestAssetsLoaded = true;
+                    renderAdvancedDatasetRows();
+                    renderAdvancedDataSourceRows();
+                }
+            }
+
+            // Destination datasources are also needed for the datasources associated with datasets (NEW mode).
+            if ((window.advSourceDatasources && window.advSourceDatasources.length > 0) ||
+                (window.advDatasetDataSources && window.advDatasetDataSources.length > 0)) {
+                pending++;
+                trackXhr($.ajax({
+                    type: 'POST', url: getDestinationSharedAssetsUrl,
+                    data: { tenantName: tenantName, publishType: publishSiteType, itemType: 'Datasource' },
+                    success: function (res) { if (isStale()) { return; } window.advDestDatasources = advDedupeAssets(res && res.Assets); window.advCanCreateDatasource = !!(res && res.CanCreate); onOneDone(); },
+                    error: function () { if (isStale()) { return; } window.advDestDatasources = []; window.advCanCreateDatasource = false; onOneDone(); }
+                }));
+            } else {
+                window.advDestDatasources = [];
+            }
+
+            if (window.advSourceDatasets && window.advSourceDatasets.length > 0) {
+                pending++;
+                trackXhr($.ajax({
+                    type: 'POST', url: getDestinationSharedAssetsUrl,
+                    data: { tenantName: tenantName, publishType: publishSiteType, itemType: 'Dataset' },
+                    success: function (res) { if (isStale()) { return; } window.advDestDatasets = advDedupeAssets(res && res.Assets); window.advCanCreateDataset = !!(res && res.CanCreate); onOneDone(); },
+                    error: function () { if (isStale()) { return; } window.advDestDatasets = []; window.advCanCreateDataset = false; onOneDone(); }
+                }));
+            } else {
+                window.advDestDatasets = [];
+            }
+
+            if (pending === 0) {
+                window.advDestAssetsLoaded = true;
+                renderAdvancedDatasetRows();
+                renderAdvancedDataSourceRows();
+            } else {
+                // Show a lightweight loading state immediately while the fetches are in flight.
+                // Dim and lock the rows while loading (keeps the user's current choices intact).
+                $("#shared_dataset_list, #shared_datasource_list").addClass('adv-loading');
+            }
+        }
+
+        // Dropdowns use the same bootstrap-select look as the existing (legacy) copy dialog dropdowns:
+        // wrapped in ".dropup" so the caret matches, no live search for MAP/NEW, live search for the
+        // destination item list. Initialized by advInitPickers().
+        // Text from the shared LocalizationContent (falls back to the inline localized text).
+        function advText(key, fallback) {
+            var content = window.Server && window.Server.App && window.Server.App.LocalizationContent;
+            return (content && content[key]) || fallback;
+        }
+
+        function advBuildActionPicker(canCreate, defaultAction) {
+            // MAP / NEW segmented toggle. The hidden <select> stays the single source of truth so the
+            // existing change handler, validation and payload collection work unchanged.
+            return '<div class="adv-action-wrap"><div class="adv-seg" role="group">' +
+                '<button type="button" class="adv-seg-btn' + (defaultAction === 0 ? ' active' : '') + '" data-value="0">' + advText('CopyMappingMap', '@T["MAP"]') + '</button>' +
+                '<button type="button" class="adv-seg-btn' + (defaultAction === 1 ? ' active' : '') + '" data-value="1"' + (canCreate ? '' : ' disabled title="' + advText('NoCreatePermissionInDestination', '@T["You do not have permission to create items in the destination."]') + '"') + '>' + advText('CopyMappingNew', '@T["NEW"]') + '</button>' +
+                '</div><select class="adv-action-select" style="display:none;">' +
+                '<option value="0"' + (defaultAction === 0 ? ' selected' : '') + '>@T["MAP"]</option>' +
+                (canCreate ? '<option value="1"' + (defaultAction === 1 ? ' selected' : '') + '>@T["NEW"]</option>' : '') +
+                '</select></div>';
+        }
+
+        // Highlights the segmented button that matches the hidden select's value.
+        function advSyncSeg($select) {
+            var value = String($select.val());
+            $select.closest('.adv-action-wrap').find('.adv-seg-btn').each(function () {
+                $(this).toggleClass('active', String($(this).attr('data-value')) === value);
+            });
+        }
+
+        $(document).on('click', '.adv-seg-btn', function () {
+            var $btn = $(this);
+            if ($btn.is(':disabled')) { return; }
+            var $select = $btn.closest('.adv-action-wrap').find('select.adv-action-select');
+            var value = String($btn.attr('data-value'));
+            if (String($select.val()) === value) { return; }
+            $select.val(value);
+            advSyncSeg($select);
+            $select.trigger('change');
+        });
+
+        function advBuildMapPicker(mapOptions, title, visible, defaultId) {
+            return '<div class="adv-map-wrap adv-picker-wrap" style="' + (visible ? '' : 'display:none;') + '">' +
+                '<select class="adv-map-select adv-picker" data-default="' + (defaultId || '') + '" data-dropup-auto="false" data-live-search="true" data-width="100%" data-size="3" title="' + title + '">' + mapOptions + '</select></div>';
+        }
+
+        // (Re)initializes the bootstrap-select pickers inside the given scope.
+        function advInitPickers($scope) {
+            $scope.find('select.adv-picker').each(function () {
+                var $select = $(this);
+                $select.selectpicker('destroy');
+                // Defensive: never leave a stray picker wrapper behind (it would show the text twice).
+                $select.siblings('.bootstrap-select').remove();
+                $select.selectpicker();
+                var defaultId = $select.attr('data-default');
+                if (defaultId && $select.find('option[value="' + defaultId + '"]').length > 0) {
+                    $select.selectpicker('val', defaultId);
+                }
+            });
+        }
+
+        // Sets a picker's value and syncs the bootstrap-select button text.
+        function advSetPickerValue($select, value) {
+            if ($select.hasClass('adv-picker')) {
+                $select.selectpicker('val', value);
+            } else {
+                $select.val(value);
+                advSyncSeg($select);
+            }
+        }
+
+        // Rows are labelled with the report's (RDL) reference name, which is unique per report, rather than the
+        // shared item name (several RDL datasets can use the same shared dataset). The tooltip names both.
+        function advSourceTitle(referenceName, sharedName) {
+            if (referenceName && sharedName && referenceName !== sharedName) {
+                return referenceName + ' (' + sharedName + ')';
+            }
+            return referenceName || sharedName || '';
+        }
+
+        function advBuildRow(kind, index, referenceName, sourceId, sourceName, destAssets) {
+            var existingMatch = (destAssets || []).filter(function (a) { return a.Name && sourceName && a.Name.toLowerCase() === sourceName.toLowerCase(); })[0];
+            var defaultAction = 0; // Always default to MAP mode
+            var canCreate = kind === 'dataset' ? window.advCanCreateDataset : window.advCanCreateDatasource;
+            var kindLabel = kind === 'dataset' ? '@T["Select Dataset"]' : '@T["Select Data Source"]';
+
+            // Hidden placeholder option (as in the legacy dropdown) so "Select ..." is never a pickable value.
+            var mapOptions = '<option value="" data-hidden="true">' + kindLabel + '</option>';
+            (destAssets || []).forEach(function (a) {
+                var selected = '';
+                mapOptions += '<option value="' + a.Id + '" data-can-write="' + (a.CanWrite ? '1' : '0') + '"' + selected + '>' + advEscapeHtml(a.Name) + '</option>';
+            });
+
+            var rowHtml =
+                '<li class="adv-row copy-report-' + kind + '" data-kind="' + kind + '" data-index="' + index + '" data-name="' + advEscapeHtml(referenceName) + '" data-source-id="' + sourceId + '" data-source-name="' + advEscapeHtml(sourceName) + '">' +
+                    '<div class="adv-grid adv-row-body">' +
+                        '<div class="adv-source-cell ellipsis" title="' + advEscapeHtml(advSourceTitle(referenceName, sourceName)) + '">' + advEscapeHtml(referenceName || sourceName) + '</div>' +
+                        '<div class="adv-action-cell">' + advBuildActionPicker(canCreate, defaultAction) + '</div>' +
+                        '<div class="adv-target-cell">' + advBuildMapPicker(mapOptions, kindLabel, defaultAction === 0, existingMatch && existingMatch.Id) +
+                            '<input type="text" class="form-control adv-new-input" style="' + (defaultAction === 1 ? '' : 'display:none;') + '" value="' + advEscapeHtml(sourceName) + '" maxlength="255" />' +
+                        '</div>' +
+                        '<div class="adv-overwrite-cell" style="' + (defaultAction === 1 ? '' : 'display:none;') + '">' +
+                            '<input type="checkbox" class="adv-overwrite-checkbox" id="adv_overwrite_' + kind + '_' + index + '" title="@T["Overwrite the existing item with the same name in the destination"]" aria-label="@T["Overwrite"]" />' +
+                            '<label class="adv-ow-label" for="adv_overwrite_' + kind + '_' + index + '">@T["Overwrite"]</label>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="adv-row-validation validation-error text" style="display:none;"></div>' +
+                '</li>';
+
+            return rowHtml;
+        }
+
+        // Builds one row for a shared datasource associated with a dataset (shown only while that
+        // dataset is in NEW mode). Reuses the row control classes so the shared handlers and
+        // advValidateRow() work unchanged; uses its own "adv-assoc-row" class so it is never
+        // mistaken for a top-level datasource row.
+        function advBuildAssocRow(datasetIndex, j, ds) {
+            var destAssets = window.advDestDatasources || [];
+            var canCreate = window.advCanCreateDatasource;
+            var existingMatch = destAssets.filter(function (a) { return a.Name && ds.Name && a.Name.toLowerCase() === ds.Name.toLowerCase(); })[0];
+            var mapOptions = '<option value="" data-hidden="true">@T["Select Data Source"]</option>';
+            destAssets.forEach(function (a) {
+                var selected = '';
+                mapOptions += '<option value="' + a.Id + '" data-can-write="' + (a.CanWrite ? '1' : '0') + '"' + selected + '>' + advEscapeHtml(a.Name) + '</option>';
+            });
+
+            return '<li class="adv-assoc-row" data-kind="datasource" data-name="' + advEscapeHtml(ds.DataSourceName) + '" data-source-id="' + ds.DataSourceId + '" data-source-name="' + advEscapeHtml(ds.Name) + '">' +
+                '<div class="adv-grid adv-row-body">' +
+                    '<div class="adv-source-cell ellipsis" title="' + advEscapeHtml(advSourceTitle(ds.DataSourceName, ds.Name)) + '">' + advEscapeHtml(ds.DataSourceName || ds.Name) + '</div>' +
+                    '<div class="adv-action-cell">' + advBuildActionPicker(canCreate, 0) + '</div>' +
+                    '<div class="adv-target-cell">' + advBuildMapPicker(mapOptions, '@T["Select Data Source"]', true, existingMatch && existingMatch.Id) +
+                        '<input type="text" class="form-control adv-new-input" style="display:none;" value="' + advEscapeHtml(ds.Name) + '" maxlength="255" />' +
+                    '</div>' +
+                    '<div class="adv-overwrite-cell" style="display:none;">' +
+                        '<input type="checkbox" class="adv-overwrite-checkbox" id="adv_overwrite_assoc_' + datasetIndex + '_' + j + '" title="@T["Overwrite the existing item with the same name in the destination"]" aria-label="@T["Overwrite"]" />' +
+                        '<label class="adv-ow-label" for="adv_overwrite_assoc_' + datasetIndex + '_' + j + '">@T["Overwrite"]</label>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="adv-row-validation validation-error text" style="display:none;"></div>' +
+            '</li>';
+        }
+
+        // Block placed directly after a dataset row (always emitted so $row.next() is reliable);
+        // visible only while the dataset is in NEW mode and has associated datasources.
+        function advBuildAssocBlock(datasetIndex, datasetId) {
+            var seenAssoc = {};
+            var items = (window.advDatasetDataSources || []).filter(function (x) {
+                if (String(x.DataSetId).toLowerCase() !== String(datasetId).toLowerCase()) { return false; }
+                var key = String(x.DataSourceId).toLowerCase() + '|' + (x.DataSourceName || '');
+                if (seenAssoc[key]) { return false; }
+                seenAssoc[key] = true;
+                return true;
+            });
+            var rows = '';
+            items.forEach(function (ds, j) { rows += advBuildAssocRow(datasetIndex, j, ds); });
+            var head = items.length === 0 ? '' :
+                '<div class="adv-assoc-head"><label class="text-label">@T["Associated Data Source"]</label>' +
+                '<div class="dropdown no-caret adv-assoc-info"><span class="dropdown-toggle cursor-type" data-bs-toggle="dropdown"><span class="su su-info" title=""></span></span>' +
+                '<div class="dropdown-menu adv-info-menu" role="menu">@T["Select the data source for this new dataset. The new dataset will use the data source you map to, or the new data source you create."]</div></div></div>';
+            return '<li class="adv-assoc-block" data-dataset-index="' + datasetIndex + '" style="display:none;">' + head + '<ul class="list-unstyled adv-assoc-list">' + rows + '</ul></li>';
+        }
+
+        // Shows the associated datasource rows only while the given dataset row is in NEW mode.
+        function advSyncAssocBlock($row) {
+            if ($row.data('kind') !== 'dataset' || !$row.hasClass('adv-row')) { return; }
+            var $block = $row.next('.adv-assoc-block');
+            if ($block.length === 0) { return; }
+            var isNew = $row.find('select.adv-action-select').val() === '1';
+            var hasRows = $block.find('.adv-assoc-row').length > 0;
+            $block.toggle(isNew && hasRows);
+            if (isNew && hasRows) {
+                $block.find('.adv-assoc-row').each(function () { advValidateRow($(this)); });
+            }
+        }
+
+        // Reads the current MAP/NEW state of every rendered Advanced row for the given kind
+        // (dataset/datasource), keyed by row index, BEFORE the rows are rebuilt. Required
+        // because render*() below fully replaces the row markup (rebuilding from
+        // window.advSourceDatasets/advSourceDatasources), which would otherwise silently
+        // discard whatever the user had already selected/typed if render*() runs again for
+        // any reason (destination tenant/site-type change, or any other re-render).
+        function captureAdvancedRowState(kind) {
+            var state = {};
+            $(".adv-row[data-kind='" + kind + "']").each(function () {
+                var $row = $(this);
+                state[$row.data('index')] = {
+                    action: $row.find('select.adv-action-select').val(),
+                    mapValue: $row.find('select.adv-map-select').val(),
+                    newValue: $row.find('.adv-new-input').val(),
+                    overwrite: $row.find('.adv-overwrite-checkbox').is(':checked')
+                };
+            });
+            return state;
+        }
+
+        // Re-applies previously captured row state onto the freshly rebuilt rows. The mapped
+        // destination value is only restored when that option still exists in the (possibly
+        // refreshed) destination asset list - otherwise the freshly computed default for that
+        // row is left as-is, since carrying over a stale/invalid id would be incorrect (e.g.
+        // the destination tenant actually changed).
+        function applyAdvancedRowState(kind, previousState) {
+            if (!previousState) { return; }
+            var canCreate = kind === 'dataset' ? window.advCanCreateDataset : window.advCanCreateDatasource;
+            $(".adv-row[data-kind='" + kind + "']").each(function () {
+                var $row = $(this);
+                var saved = previousState[$row.data('index')];
+                if (!saved) { return; }
+
+                // NEW can only be restored when the user may create this item type in the destination.
+                var isNew = saved.action === '1' && !!canCreate;
+                advSetPickerValue($row.find('select.adv-action-select'), isNew ? '1' : '0');
+                $row.find('.adv-map-wrap').toggle(!isNew);
+                $row.find('.adv-new-input').toggle(isNew);
+                $row.find('.adv-overwrite-cell').toggle(isNew);
+
+                if (isNew) {
+                    $row.find('.adv-new-input').val(saved.newValue);
+                    $row.find('.adv-overwrite-checkbox').prop('checked', saved.overwrite);
+                } else if (saved.mapValue) {
+                    var $mapSelect = $row.find('select.adv-map-select');
+                    if ($mapSelect.find('option[value="' + saved.mapValue + '"]').length > 0) {
+                        advSetPickerValue($mapSelect, saved.mapValue);
+                    }
+                }
+
+                advValidateRow($row);
+                advSyncAssocBlock($row);
+            });
+        }
+
+        function renderAdvancedDatasetRows() {
+            if (!window.isAdvancedUiSupported) { return; }
+            var mapped = window.advSourceDatasets || [];
+            if (mapped.length === 0) { return; }
+
+            var previousState = captureAdvancedRowState('dataset');
+
+            var html = "";
+            for (var i = 0; i < mapped.length; i++) {
+                html += advBuildRow('dataset', i, mapped[i].DataSetName, mapped[i].DataSetId, mapped[i].Name, window.advDestDatasets);
+                html += advBuildAssocBlock(i, mapped[i].DataSetId);
+            }
+            $("#shared_dataset_list").html(html);
+            advInitPickers($("#shared_dataset_list"));
+            $("#copyreport_shared_dataset").css('display', 'block');
+            $("#adv_overwrite_caution").css('display', 'flex');
+
+            applyAdvancedRowState('dataset', previousState);
+        }
+
+        function renderAdvancedDataSourceRows() {
+            if (!window.isAdvancedUiSupported) { return; }
+            var mapped = window.advSourceDatasources || [];
+            if (mapped.length === 0) { return; }
+
+            var previousState = captureAdvancedRowState('datasource');
+
+            var html = "";
+            for (var i = 0; i < mapped.length; i++) {
+                html += advBuildRow('datasource', i, mapped[i].DataSourceName, mapped[i].DataSourceId, mapped[i].Name, window.advDestDatasources);
+            }
+            $("#shared_datasource_list").html(html);
+            advInitPickers($("#shared_datasource_list"));
+            $("#copyreport_shared_datasource").css('display', 'block');
+            $("#adv_overwrite_caution").css('display', 'flex');
+
+            applyAdvancedRowState('datasource', previousState);
+        }
+
+        // Toggle target field (dropdown vs textbox) and overwrite checkbox visibility when
+        // the user switches a row between MAP and NEW.
+        $(document).on('change', 'select.adv-action-select', function () {
+            var $row = $(this).closest('.adv-row, .adv-assoc-row');
+            var isNew = $(this).val() === '1';
+            $row.find('.adv-map-wrap').toggle(!isNew);
+            $row.find('.adv-new-input').toggle(isNew);
+            $row.find('.adv-overwrite-cell').toggle(isNew);
+            if (!isNew) {
+                $row.find('.adv-overwrite-checkbox').prop('checked', false);
+            }
+            advValidateRow($row);
+            advSyncAssocBlock($row);
+        });
+        $(document).on('change', 'select.adv-map-select, .adv-overwrite-checkbox', function () {
+            advValidateRow($(this).closest('.adv-row, .adv-assoc-row'));
+        });
+        $(document).on('input blur', '.adv-new-input', function () {
+            advValidateRow($(this).closest('.adv-row, .adv-assoc-row'));
+        });
+
+        // Row-level validation shown directly under the offending row (requirement: "Show
+        // clear validation under the specific row when mapping is missing or invalid").
+        function advValidateRow($row) {
+            var $validation = $row.find('.adv-row-validation');
+            var isNew = $row.find('select.adv-action-select').val() === '1';
+            var message = '';
+
+            if (!isNew) {
+                var mapVal = $row.find('select.adv-map-select').val();
+                if (!mapVal) {
+                    message = window.Server.App.LocalizationContent.SelectDestinationMappingMessage || '@T["Select a destination item to map to."]';
+                }
+            } else {
+                var newName = ($row.find('.adv-new-input').val() || '').trim();
+                if (!newName) {
+                    message = window.Server.App.LocalizationContent.EnterDestinationNameMessage || '@T["Enter a name for the new destination item."]';
+                } else {
+                    var destAssets = $row.data('kind') === 'dataset' ? window.advDestDatasets : window.advDestDatasources;
+                    var collision = (destAssets || []).filter(function (a) { return a.Name && a.Name.toLowerCase() === newName.toLowerCase(); })[0];
+                    var overwriteChecked = $row.find('.adv-overwrite-checkbox').is(':checked');
+                    if (collision && !overwriteChecked) {
+                        message = window.Server.App.LocalizationContent.DestinationNameExistsMessage || '@T["An item with this name already exists in the destination. Enable overwrite or choose Map."]';
+                    } else if (collision && overwriteChecked && collision.CanWrite === false) {
+                        message = window.Server.App.LocalizationContent.NoOverwritePermissionMessage || '@T["You do not have permission to overwrite this destination item."]';
+                    }
+                }
+            }
+
+            if (message) {
+                $validation.text(message).show();
+                $row.addClass('has-error');
+            } else {
+                $validation.text('').hide();
+                $row.removeClass('has-error');
+            }
+            return !message;
+        }
+
+        // Validates every Advanced row (dataset + datasource). Returns true only when every
+        // row is resolvable, so the client can block submission before ever calling the copy
+        // endpoint (requirement: fail-fast, no partial copy).
+        function validateAllAdvancedRows() {
+            var allValid = true;
+            $(".adv-row").each(function () {
+                var $row = $(this);
+                if (!advValidateRow($row)) {
+                    allValid = false;
+                }
+                // Associated datasources only matter while their dataset is created as NEW.
+                if ($row.data('kind') === 'dataset' && $row.find('select.adv-action-select').val() === '1') {
+                    $row.next('.adv-assoc-block').find('.adv-assoc-row').each(function () {
+                        if (!advValidateRow($(this))) {
+                            allValid = false;
+                        }
+                    });
+                }
+            });
+            return allValid;
+        }
+
+        function hasAdvancedRows() {
+            return window.isAdvancedUiSupported && $(".adv-row").length > 0;
+        }
+
+        // Builds the DataSetMappingInfo[]/DataSourceMappingInfo[] payload (with the new
+        // Advanced fields) from the currently rendered rows for the given kind.
+        function collectAdvancedMappingPayload(kind) {
+            var result = [];
+            $(".adv-row[data-kind='" + kind + "']").each(function () {
+                var $row = $(this);
+                var isNew = $row.find('select.adv-action-select').val() === '1';
+                var entry = {
+                    Name: $row.data('name'),
+                    Action: isNew ? 1 : 0,
+                    IsOverwrite: isNew ? $row.find('.adv-overwrite-checkbox').is(':checked') : false
+                };
+                if (kind === 'dataset') {
+                    entry.SourceDataSetId = $row.data('source-id');
+                    entry.SourceDataSetName = $row.data('source-name');
+                    entry.DataSetId = isNew ? '00000000-0000-0000-0000-000000000000' : $row.find('select.adv-map-select').val();
+                    entry.NewDatasetName = isNew ? ($row.find('.adv-new-input').val() || '').trim() : '';
+                    // MAP mode: also send the actually-selected DESTINATION item's display
+                    // name (read straight from the chosen <option> text) so the server never
+                    // has to fall back to the source-tenant name when recording/renaming the
+                    // resolved dependency - fixes "correct id, wrong name" for MAP rows.
+                    entry.DestinationDataSetName = isNew ? '' : ($row.find('select.adv-map-select option:selected').text() || '').trim();
+
+                    // NEW mode only: send the MAP/NEW(+overwrite) choice made for each datasource
+                    // associated with this dataset, so the new destination dataset is linked to it.
+                    // jQuery form-encodes this as datasetList[i][DataSourceMappings][j][...], which
+                    // ASP.NET Core binds into DataSetMappingInfo.DataSourceMappings.
+                    if (isNew) {
+                        var assoc = [];
+                        $row.next('.adv-assoc-block').find('.adv-assoc-row').each(function () {
+                            var $a = $(this);
+                            var aNew = $a.find('select.adv-action-select').val() === '1';
+                            assoc.push({
+                                Name: $a.data('name'),
+                                Action: aNew ? 1 : 0,
+                                IsOverwrite: aNew ? $a.find('.adv-overwrite-checkbox').is(':checked') : false,
+                                SourceDataSourceId: $a.data('source-id'),
+                                SourceDataSourceName: $a.data('source-name'),
+                                DataSourceId: aNew ? '00000000-0000-0000-0000-000000000000' : $a.find('select.adv-map-select').val(),
+                                NewDataSourceName: aNew ? ($a.find('.adv-new-input').val() || '').trim() : '',
+                                DestinationDataSourceName: aNew ? '' : ($a.find('select.adv-map-select option:selected').text() || '').trim()
+                            });
+                        });
+                        entry.DataSourceMappings = assoc;
+                    }
+                } else {
+                    entry.SourceDataSourceId = $row.data('source-id');
+                    entry.SourceDataSourceName = $row.data('source-name');
+                    entry.DataSourceId = isNew ? '00000000-0000-0000-0000-000000000000' : $row.find('select.adv-map-select').val();
+                    entry.NewDataSourceName = isNew ? ($row.find('.adv-new-input').val() || '').trim() : '';
+                    entry.DestinationDataSourceName = isNew ? '' : ($row.find('select.adv-map-select option:selected').text() || '').trim();
+                }
+                result.push(entry);
+            });
+            return result;
+        }
     </script>
     <script nonce="@Model">
         $(document).ready(function () {
+            var itemIdsRaw = $("#ItemIdsHidden").val() || itemIds;
+            var allItemIds = itemIdsRaw
+                ? itemIdsRaw.split(',').filter(function (id) { return id.trim() !== ''; })
+                : [];
+            var isBulk = isBulkCopyMode || allItemIds.length > 1;
+
             var reportCategoryList = @Json.Serialize(ViewBag.CategoryDetails);
-            var drillthroughreportReferences = @Json.Serialize(ViewBag.itemReferences?["drillthroughreport"] ?? new object[0]);
-            var subreportReferences = @Json.Serialize(ViewBag.itemReferences?["subreport"] ?? new object[0]);
-   
-            if ((drillthroughreportReferences && drillthroughreportReferences.length > 0) || (subreportReferences && subreportReferences.length > 0)) {
+            var drillthroughreportReferences = @Json.Serialize((ViewBag.itemReferences.Count != 0 && ViewBag.itemReferences?["drillthroughreport"] != null) ? ViewBag.itemReferences["drillthroughreport"] : new object[0]);
+            var subreportReferences = @Json.Serialize((ViewBag.itemReferences.Count != 0 && ViewBag.itemReferences?["subreport"] != null) ? ViewBag.itemReferences["subreport"] : new object[0]);
+
+            if (!isBulk && ((drillthroughreportReferences && drillthroughreportReferences.length > 0) || (subreportReferences && subreportReferences.length > 0))) {
                 $("#copyreport_advance_button").css('display', 'block');
             }
 

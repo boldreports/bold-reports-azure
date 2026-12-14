@@ -1,4 +1,4 @@
-﻿@{
+@{
     var priorityId = ViewData["PriorityOrderId"] != null ? ViewData["PriorityOrderId"].ToString() : "0";
 }
 
@@ -10,8 +10,8 @@
     <div id="choose-plan-block" class="col-12 no-padding">
         <div class="col-md-12 import-area admin-page-header">
             <hgroup class="col-lg-6 col-md-6 col-sm-6 col-12 no-padding">
-                <h1 class="h2 page-title">[[[SUBSCRIPTION]]]</h1>
-                <h5 class="page-description">[[[Manage the subscription and plan]]]</h5>
+                <h1 class="h2 page-title">@T["SUBSCRIPTION"]</h1>
+                <h5 class="page-description">@T["Manage the subscription and plan"]</h5>
             </hgroup>
         </div>
 
@@ -31,14 +31,14 @@
                                                     <div class="text-h4">@Model[i].LicenseSettings.PlanName.ToUpper()</div>
                                                     @if (Model[i].LicenseSettings.IsAuthorBasedLicense)
                                                     {
-                                                        <div class="creator-count">[[[Includes]]] @Model[i].LicenseSettings.Authors [[[creators]]]</div>
+                                                        <div class="creator-count">@T["Includes"] @Model[i].LicenseSettings.Authors @T["creators"]</div>
                                                     }
                                                     else
                                                     {
-                                                        <div class="creator-count">[[[Unlimited creators]]]</div>
+                                                        <div class="creator-count">@T["Unlimited creators"]</div>
                                                     }
                                                     <div class="plan-price-div">
-                                                        <span class="dollar-symbol">$</span><span class="upgrading-plan-price">@Model[i].LicenseSettings.Price</span><br /><span class="plan-duration">[[[/month]]]</span>
+                                                        <span class="dollar-symbol">$</span><span class="upgrading-plan-price">@Model[i].LicenseSettings.Price</span><br /><span class="plan-duration">@T["/month"]</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -53,7 +53,7 @@
                                                         }
                                                         else
                                                         {
-                                                            <span class="text-body"><strong>[[[Unlimited Users]]]</strong></span>
+                                                            <span class="text-body"><strong>@T["Unlimited Users"]</strong></span>
                                                         }
                                                     </span>
                                                 }
@@ -62,7 +62,7 @@
                                                 {
                                                     <span class="records-count feature-detail col-12 no-padding">
                                                         <span class="su su-tick"></span>
-                                                        <span class="text-body"><span class="text-semibold">@(Model[i].LicenseSettings.Storage)</span>[[[GB Storage]]]</span>
+                                                        <span class="text-body"><span class="text-semibold">@(Model[i].LicenseSettings.Storage)</span>@T["GB Storage"]</span>
                                                     </span>
                                                 }
 
@@ -70,11 +70,11 @@
                                                     <span class="su su-tick"></span>
                                                     @if (Model[i].LicenseSettings.IsDashboardBasedLicense)
                                                     {
-                                                        <span class="text-body"><span class="text-semibold">@Model[i].LicenseSettings.Dashboards</span>[[[ Reports]]]</span>
+                                                        <span class="text-body"><span class="text-semibold">@Model[i].LicenseSettings.Dashboards</span>@T[" Reports"]</span>
                                                     }
                                                     else
                                                     {
-                                                        <span class="text-body">[[[Unlimited Reports]]]</span>
+                                                        <span class="text-body">@T["Unlimited Reports"]</span>
                                                     }
                                                 </span>
                                                 @foreach (var additionalFeature in Model[i].AdditionalFeatures)
@@ -88,11 +88,11 @@
 
                                             @if (Model[i].LicenseSettings.PlanId.ToString().Equals(priorityId))
                                             {
-                                                <button class="primary-button app-btn-primary choose-plan-button text-semibold disable-planchooser" id="currentPlan" data-plan-id="@Model[i].LicenseSettings.PlanId" disabled><span class="su-tick"></span><span class="choose-plan-text">[[[Current Plan]]]</span></button>
+                                                <button class="primary-button app-btn-primary choose-plan-button text-semibold disable-planchooser" id="currentPlan" data-plan-id="@Model[i].LicenseSettings.PlanId" disabled><span class="su-tick"></span><span class="choose-plan-text">@T["Current Plan"]</span></button>
                                             }
                                             else
                                             {
-                                                <button class="primary-button app-btn-primary choose-plan-button text-semibold" data-plan-id="@Model[i].LicenseSettings.PlanId" data-plan-userscount="@Model[i].LicenseSettings.Users"><span class="su-tick"></span><span class="choose-plan-text">[[[Choose Plan]]]</span></button>
+                                                <button class="primary-button app-btn-primary choose-plan-button text-semibold" data-plan-id="@Model[i].LicenseSettings.PlanId" data-plan-userscount="@Model[i].LicenseSettings.Users"><span class="su-tick"></span><span class="choose-plan-text">@T["Choose Plan"]</span></button>
                                             }
 
                                         </div>
@@ -106,8 +106,8 @@
                         {
                             <div class="card-wrapper col-lg-4 col-sm-4 col-12 no-padding special-plans">
                                 <div class="card col-sm-3">
-                                    <div class="content text-body">[[[For Special Pricing Plans]]]</div>
-                                    <a href="https://www.@(GlobalAppSettings.BrandingDomain)/contact" target="_blank" class="contact-us-button">[[[Contact Us]]]</a>
+                                    <div class="content text-body">@T["For Special Pricing Plans"]</div>
+                                    <a href="https://www.@(GlobalAppSettings.BrandingDomain)/contact" target="_blank" class="contact-us-button">@T["Contact Us"]</a>
                                 </div>
                             </div>
                         }
@@ -117,21 +117,21 @@
                     <div class="admin-page-actions col-lg-12 col-md-12 no-margin">
                         <div class="splitter-horizontal no-margin"></div>
                         @*<div class="col-lg-8 col-md-8 text-body">
-                            <span class="text-semibold float-end">[[[Note:]]]</span><br />
-                            <span class="float-end text-left">* [[[Day based on GMT.]]]</span><br />
+                            <span class="text-semibold float-end">@T["Note:"]</span><br />
+                            <span class="float-end text-left">* @T["Day based on GMT."]</span><br />
                             <span class="float-end text-left">
-                                * [[[The following actions would be taken when downgrading to a lower plan.]]]<br />
+                                * @T["The following actions would be taken when downgrading to a lower plan."]<br />
                                 <span class="float-end note-side-downgrade">
-                                    <span class="text-semibold float-end note-side-header">[[[Users:]]]&#32; </span>[[[Changing the plan will deactivate any additional users beyond what is allowed in the new plan. Recently added users will be deactivated to meet the user limit of the new plan. System administrators will not be deactivated by default unless the active user count exceeds the limit of the new plan. The active users list can be modified from the]]] <a href="@Url.Action("Index", "UserManagement")">[[[User Management page]]]</a>.<br />
+                                    <span class="text-semibold float-end note-side-header">@T["Users:"]&#32; </span>@T["Changing the plan will deactivate any additional users beyond what is allowed in the new plan. Recently added users will be deactivated to meet the user limit of the new plan. System administrators will not be deactivated by default unless the active user count exceeds the limit of the new plan. The active users list can be modified from the"] <a href="@Url.Action("Index", "UserManagement")">@T["User Management page"]</a>.<br />
                                 </span>
                             </span>
                         </div>*@
                         <div class="col-lg-4 col-md-4 float-end">
                             <button type="button" title="" class="secondary-button app-btn-secondary float-end redirect-to-subscription-plan">
-                                [[[Go back]]]
+                                @T["Go back"]
                             </button>
                             <button type="button" title="" id="updatechooseplan" class="primary-button app-btn-primary float-end" disabled>
-                                [[[Update Plan]]]
+                                @T["Update Plan"]
                             </button>
                         </div>
                     </div>

@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 <!DOCTYPE html>
 @{
     Layout = null;
@@ -71,7 +71,7 @@
         <div id="PopupContainer" class="col-lg-12 no-padding dialog">
             <div class="col-12 dialog-header">
                 <span class="su su-document Head-icon"></span>
-                <span class="PopupTitle">[[[Upload File]]]</span>
+                <span class="PopupTitle">@T["Upload File"]</span>
                 <a href="#" title="Close" data-toggle="tooltip" data-placement="bottom" class="PopupClose"><span class="su su-close"></span></a>
             </div>
             <div class="dialog-body file-content-height col-12 no-padding">
@@ -80,7 +80,7 @@
                         <tbody>
                         <tr>
                             <td class="col-2 text-right">
-                                <div class="bottom-margin30 float-end">[[[Name]]]<span class="mandatory">*</span></div>
+                                <div class="bottom-margin30 float-end">@T["Name"]<span class="mandatory">*</span></div>
                             </td>
                             <td class="col-12">
                                 <span>
@@ -92,28 +92,28 @@
                         </tr>
                         <tr>
                             <td class="col-2 text-right">
-                                <div class="bottom-margin30 float-end">[[[Description]]]</div></td>
+                                <div class="bottom-margin30 float-end">@T["Description"]</div></td>
                             <td class="col-12">
                                 <textarea style="resize: none;" name="description" class="form-control bottom-margin30 text" id="file-description" maxlength="1024" tabindex="2"></textarea>
                                 <span class="notification help-text">
-                                    <span class="help-text-mandatory">*</span>[[[1024 characters maximum]]]
+                                    <span class="help-text-mandatory">*</span>@T["1024 characters maximum"]
                                 </span>
                             </td>
                         </tr>
                         <tr>
                             <td class="col-2 text-right">
-                                <div class="bottom-margin30 float-end">[[[File]]]<span class="mandatory">*</span></div>
+                                <div class="bottom-margin30 float-end">@T["File"]<span class="mandatory">*</span></div>
                             </td>
                             <td class="col-12">
                                 <div class="input-group no-padding imagepath" id="file-upload-input-container">
-                                    <input type="text" class="form-control text-field upload-file text" id="filename" value="[[[Browse file path]]]" name="uploadedFileName" readonly tabindex="-1"/>
+                                    <input type="text" class="form-control text-field upload-file text" id="filename" value="@T["Browse file path"]" name="uploadedFileName" readonly tabindex="-1"/>
                                     <label for="browse_file" class="trigger-file-input-wrapper"></label>
                                     <div class='fileUpload btn btn-default'>
-                                        <span>...</span><input type="file" id="browse_file" title="[[[No file selected]]]." class="browse-button upload-btn" name="file" tabindex="-1" accept='.pdf, .png, .jpg, .jpeg, .html, .pfx, .json'>
+                                        <span>...</span><input type="file" id="browse_file" title="@T["No file selected"]" class="browse-button upload-btn" name="file" tabindex="-1" accept='.pdf, .png, .jpg, .jpeg, .html, .pfx, .json'>
                                     </div>
                                 </div>
                                 <span class="notification help-text" style="margin-top: 10px;">
-                                <span class="help-text-mandatory">*</span>[[[Maximum:20 MB]]]
+                                <span class="help-text-mandatory">*</span>@T["Maximum:20 MB"]
                             </span>
                             </td>
                         </tr>
@@ -127,7 +127,7 @@
                         </tr>
                         <tr class="DisplayNone" id="file-password-container">
                             <td class="col-2 text-right">
-                                <div class="bottom-margin30 float-end">[[[Password]]]</div>
+                                <div class="bottom-margin30 float-end">@T["Password"]</div>
                             </td>
                             <td class="col-12">
                                 <span>
@@ -142,8 +142,8 @@
             </div>
             <div class="dialog-footer">
                 <div class="float-end">
-                    <input type="button" title="" class="btn primary-button app-btn-primary" id="publish-file" tabindex="4" disabled value="[[[Save]]]"/>
-                    <input type="button" title="" class="btn secondary-button app-btn-secondary" id="cancelAddFile" value="[[[Cancel]]]" tabindex="5">
+                    <input type="button" title="" class="btn primary-button app-btn-primary" id="publish-file" tabindex="4" disabled value="@T["Save"]"/>
+                    <input type="button" title="" class="btn secondary-button app-btn-secondary" id="cancelAddFile" value="@T["Cancel"]" tabindex="5">
                     <input type="submit" class="hide-content" style="display: none;"/>
                 </div>
             </div>

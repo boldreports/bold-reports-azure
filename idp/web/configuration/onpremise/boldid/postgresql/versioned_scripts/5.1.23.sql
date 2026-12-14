@@ -1,6 +1,6 @@
 ALTER TABLE BOLDTC_SystemSettings ALTER COLUMN SystemValue TYPE text;
 
-CREATE TABLE BOLDTC_TokenVault (
+CREATE TABLE IF NOT EXISTS BOLDTC_TokenVault (
 	TenantId uuid NOT NULL,
 	IdpUserId uuid NOT NULL,
 	AuthUserId uuid NOT NULL,
@@ -11,8 +11,8 @@ CREATE TABLE BOLDTC_TokenVault (
 	PRIMARY KEY (TenantId, IdpUserId, AuthProviderId)
 );
 
-ALTER TABLE BOLDTC_UserLogin ADD COLUMN EncryptedIdToken varchar(4000) NULL;
+ALTER TABLE BOLDTC_UserLogin ADD COLUMN IF NOT EXISTS EncryptedIdToken varchar(4000) NULL;
 
-ALTER TABLE BOLDTC_UserLogin ADD COLUMN IdTokenExpiresAt timestamp NULL;
+ALTER TABLE BOLDTC_UserLogin ADD COLUMN IF NOT EXISTS IdTokenExpiresAt timestamp NULL;
 
-ALTER TABLE BOLDTC_UserLogin ADD COLUMN IsUsedForLogout smallint NULL;
+ALTER TABLE BOLDTC_UserLogin ADD COLUMN IF NOT EXISTS IsUsedForLogout smallint NULL;

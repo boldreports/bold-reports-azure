@@ -133,8 +133,8 @@ $(document).ready(function () {
         content: document.getElementById("user-remove-confirmation-dialog-content"),
         showCloseIcon: true,
         buttons: [
-            { click: removeConfirm, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } },
-            { click: onUserRemoveDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.CancelButton, cssClass: 'cancel-button' } }
+            { click: onUserRemoveDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.CancelButton, cssClass: 'cancel-button' } },
+            { click: removeConfirm, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } }
         ],
         width: "472px",
         height: "auto",

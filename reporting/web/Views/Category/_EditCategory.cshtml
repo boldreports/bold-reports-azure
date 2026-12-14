@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 @model ItemDetail
 
 <!DOCTYPE html>
@@ -49,7 +49,7 @@
     <div class="col-md-12 dialog-header">
         <span class="su su-folder Head-icon"></span>
         <span class="PopupTitle">
-            [[[Update Category]]]
+            @T["Update Category"]
         </span>
         <a href="#" class="PopupClose" title="Close" data-bs-toggle="tooltip" data-bs-placement="bottom" id="close-edit-category-popup"><span class="su su-close"></span></a>
     </div>
@@ -57,7 +57,7 @@
         <table>
             <tbody>
                 <tr>
-                    <td class="text-right padding-right-15"><div class="bottom-margin30">[[[Category Name]]]<span class="mandatory">*</span></div></td>
+                    <td class="text-right padding-right-15"><div class="bottom-margin30">@T["Category Name"]<span class="mandatory">*</span></div></td>
                     <td>
                         <span>
                             <input type="text" id="category_name" class="popup form-control text-field bottom-margin30 text" maxlength="255" value="@Model.Name" tabindex="1" autofocus name="categoryName">
@@ -67,11 +67,11 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="text-right padding-right-15"><div class="bottom-margin30">[[[Description]]]</div></td>
+                    <td class="text-right padding-right-15"><div class="bottom-margin30">@T["Description"]</div></td>
                     <td>
                         <textarea class="form-control text-field top-margin text" maxlength="1024" id="category_description" tabindex="2">@Model.Description</textarea>
                         <span class="help-text">
-                            <span class="help-text-mandatory">*</span>[[[1024 characters maximum]]]
+                            <span class="help-text-mandatory">*</span>@T["1024 characters maximum"]
                         </span>
                     </td>
                 </tr>
@@ -80,8 +80,8 @@
     </form>
     <div class="category-btns dialog-footer">
         <div class="float-end">
-            <input type="submit" title="" class="col-md-2 btn primary-button app-btn-primary" value="[[[Update]]]" id="saveEditCategory" disabled="disabled" tabindex="3">
-            <input type="button" title="" class="col-md-2 btn secondary-button app-btn-secondary" id="cancel-edit-category-popup" value="[[[Cancel]]]" tabindex="4">
+            <input type="submit" title="" class="col-md-2 btn primary-button app-btn-primary" value="@T["Update"]" id="saveEditCategory" disabled="disabled" tabindex="3">
+            <input type="button" title="" class="col-md-2 btn secondary-button app-btn-secondary" id="cancel-edit-category-popup" value="@T["Cancel"]" tabindex="4">
         </div>
     </div>
 </body>

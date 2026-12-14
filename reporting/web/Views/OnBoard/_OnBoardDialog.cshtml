@@ -9,13 +9,13 @@
     bool autoOpenOnBoarding = ViewBag.AutoOpenOnBoarding != null ? (bool)ViewBag.AutoOpenOnBoarding : Model;
     if (autoOpenOnBoarding && _identityResponse != null && _identityResponse.User != null && _identityResponse.User.UserId > 0)
     {
-        //Ask only until the user has answered or skipped the questionnaire.
-        autoOpenOnBoarding = await _userManagement.GetUserOnBoarding(_identityResponse.User.UserId) == null;
+        //Ask only until someone on the site has answered or skipped the questionnaire.
+        autoOpenOnBoarding = await _userManagement.GetSiteOnBoarding() == null;
     }
 }
 
 <div id="onboard-popup-container" class="" data-auto-open="@(autoOpenOnBoarding ? "true" : "false")">
-    <iframe id="onboard-popup-iframe" title="[[[Getting started]]]"></iframe>
+    <iframe id="onboard-popup-iframe" title="@T["Getting started"]"></iframe>
 </div>
 
 <style>

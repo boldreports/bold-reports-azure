@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{ 
     Layout = null;
@@ -20,7 +20,7 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    <title>[[[Database Error]]]</title>
+    <title>@T["Database Error"]</title>
     <environment include="Development,CloudDevelopment">
         <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/layout.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/layout.css")" crossorigin="anonymous" />
         <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/error-page-new.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/error-page-new.css")" crossorigin="anonymous" />
@@ -57,23 +57,23 @@
                 <div class="error-image-center-2">
                     <img src="@cdnLink/static/error-pages/v1/500.svg" class="error-image-2">
                 </div>
-                <div class="error-type">[[[Database connection error]]]</div>
+                <div class="error-type">@T["Database connection error"]</div>
                 <div class="error-text">
                     @if (!string.IsNullOrWhiteSpace(errorMessage))
                     {
-                        <span>[[[Sorry! Server has encountered an error while establishing the connection to application database.]]]</span>
+                        <span>@T["Sorry! Server has encountered an error while establishing the connection to application database."]</span>
                         <div id="deploy-error-container">
                             <textarea type="text" id="deploy-error-box" disabled>@errorMessage</textarea>
-                            <span class="su su-copy text focus" id="deploy-error-copy" data-bs-toggle="tooltip" title="[[[Click to copy]]]"></span>
+                            <span class="su su-copy text focus" id="deploy-error-copy" data-bs-toggle="tooltip" title="@T["Click to copy"]"></span>
                         </div>
                     }
                     else
                     {
-                        <span>[[[Sorry! Server has encountered an error while establishing the connection to application database. This error could be occurred due to below possible causes:]]]</span>
+                        <span>@T["Sorry! Server has encountered an error while establishing the connection to application database. This error could be occurred due to below possible causes:"]</span>
                         <ul class="list-style">
-                            <li>[[[The database server might have been down.]]]</li>
-                            <li>[[[The login credentials for the database might have been changed.]]]</li>
-                            <li>[[[The database might have been corrupted.]]]</li>
+                            <li>@T["The database server might have been down."]</li>
+                            <li>@T["The login credentials for the database might have been changed."]</li>
+                            <li>@T["The database might have been corrupted."]</li>
                         </ul>
                     }
                 </div>

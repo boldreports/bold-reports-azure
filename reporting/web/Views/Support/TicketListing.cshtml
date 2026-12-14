@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 @inject ServerPrincipal _identityResponse
 
 @{
@@ -7,7 +7,7 @@
     var globalAppSettings = _globalAppSettings;
     var idPAvatarUrl = globalAppSettings.SystemSettings.IDPUrl + "/User/Avatar";
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
-    ViewBag.Title = "[[[Support Incidents]]] - Syncfusion Dashboards";
+    ViewBag.Title = T["Support Incidents"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.helpSiteUrl = "/?id=3&mode=cloud";
 }
 
@@ -52,9 +52,9 @@
                         </li>
                         <li>
                             {{if Status == "OPEN" || Status == "Customer Open"}}
-                            <span class="status open-status">[[[OPEN]]]</span>
+                            <span class="status open-status">@T["OPEN"]</span>
                             {{else Status == "CLOSED"}}
-                            <span class="status closed-status">[[[CLOSED]]]</span>
+                            <span class="status closed-status">@T["CLOSED"]</span>
                             {{/if}}
                         </li>
                     </ul>
@@ -118,9 +118,9 @@
     <div id="tickets-container" class="admin-page-container">
         <div class="admin-page-header col-12">
             <hgroup class="col-8 no-padding">
-                <h1 class="page-title">[[[SUPPORT INCIDENTS]]]<span id="ticket-count"></span></h1>
+                <h1 class="page-title">@T["SUPPORT INCIDENTS"]<span id="ticket-count"></span></h1>
             </hgroup>
-            @*<button type="button" id="create-ticket-button" class="ticket-button float-end" onclick="openSupportDialog(); isToRefreshGrid = true;">[[[Create Incident]]]</button>*@
+            @*<button type="button" id="create-ticket-button" class="ticket-button float-end" onclick="openSupportDialog(); isToRefreshGrid = true;">@T["Create Incident"]</button>*@
         </div>
         <div class="tickets-grid-container admin-page-body">
             <div id="items" class="item-grid">

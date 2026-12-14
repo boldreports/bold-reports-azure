@@ -1,22 +1,22 @@
-﻿@model List<SchemaInfo>
+@model List<SchemaInfo>
 <script nonce="@Context.Items["ScriptNonce"]">
     var tableSchema = @Json.Serialize(Model);
 </script>
 <div class="col-12 schema-selection d-flex justify-content-start align-items-center">
     <div class="table-list-treeview-header no-padding">
-        <h6>[[[Choose the columns that has the user data]]]</h6>
+        <h6>@T["Choose the columns that has the user data"]</h6>
     </div>
     <div class="selected-schema-holder-header">
-        <h6>[[[User data]]]</h6>
+        <h6>@T["User data"]</h6>
     </div>
 </div>
 <div id="schema-selection" class="col-lg-12 schema-selection">
     <div id="table-list-treeview" class="col-lg-4 no-padding table-list-treeview">
         <div id="parent-scroll-element">
             <div class="tree-view-search-holder">
-                <input id="search-tree" type="text" class="form-control" placeholder="[[[Search]]]" />
-                <span id="search-tree-close" class="su su-inner-close close-icon" title="[[[Clear search]]]"></span>
-                <span class="su su-search search-user" title="[[[Search database schema]]]"></span>
+                <input id="search-tree" type="text" class="form-control" placeholder="@T["Search"]" />
+                <span id="search-tree-close" class="su su-inner-close close-icon" title="@T["Clear search"]"></span>
+                <span class="su su-search search-user" title="@T["Search database schema"]"></span>
             </div>
             <div id="scroll-element-database">
                 <div>
@@ -39,12 +39,12 @@
                                                         <div class="selected-schema-btn-dialog">
 
                                                             <div>
-                                                                <h6><strong>[[[Assign to]]]</strong></h6>
-                                                                <button type="button" class="btn btn-default selected-schema-btn" data-field="username">[[[Username]]]</button>
-                                                                <button type="button" class="btn btn-default selected-schema-btn" data-field="firstname" disabled="disabled">[[[First name]]]</button>
-                                                                <button type="button" class="btn btn-default selected-schema-btn" data-field="email" disabled="disabled">[[[E-mail]]]</button>
-                                                                <button type="button" class="btn btn-default selected-schema-btn" data-field="lastname" disabled="disabled">[[[Last name]]]</button>
-                                                                <button type="button" class="btn btn-default selected-schema-btn" data-field="isactive" disabled="disabled">[[[IsActive]]]</button>
+                                                                <h6><strong>@T["Assign to"]</strong></h6>
+                                                                <button type="button" class="btn btn-default selected-schema-btn" data-field="username">@T["Username"]</button>
+                                                                <button type="button" class="btn btn-default selected-schema-btn" data-field="firstname" disabled="disabled">@T["First name"]</button>
+                                                                <button type="button" class="btn btn-default selected-schema-btn" data-field="email" disabled="disabled">@T["E-mail"]</button>
+                                                                <button type="button" class="btn btn-default selected-schema-btn" data-field="lastname" disabled="disabled">@T["Last name"]</button>
+                                                                <button type="button" class="btn btn-default selected-schema-btn" data-field="isactive" disabled="disabled">@T["IsActive"]</button>
                                                             </div>
                                                         </div>
                                                     </li>
@@ -63,38 +63,37 @@
     <div id="selected-schema-holder" class="col-lg-8 selected-schema-holder">
         <div class="col-12">
             <div class="col-12 no-padding selected-labels">
-                <label class="col-3 app-textbox-label">[[[Username : ]]]</label>
+                <label class="col-3 app-textbox-label">@T["Username : "]</label>
                 <div class="col-9 selected-schema-fields mandatory" data-field="username">
                 </div>
             </div>
             <div class="col-12 no-padding selected-labels">
-                <label class="col-3 app-textbox-label">[[[First name :]]]</label>
+                <label class="col-3 app-textbox-label">@T["First name :"]</label>
                 <div class="col-9 selected-schema-fields mandatory" data-field="firstname">
                 </div>
             </div>
             <div class="col-12 no-padding selected-labels">
-                <label class="col-3 app-textbox-label">[[[E-mail : ]]]</label>
+                <label class="col-3 app-textbox-label">@T["E-mail : "]</label>
                 <div class="col-9 selected-schema-fields mandatory" data-field="email">
                 </div>
             </div>
             <div class="col-12 no-padding selected-labels">
-                <label class="col-3 app-textbox-label">[[[Last name : ]]]</label>
+                <label class="col-3 app-textbox-label">@T["Last name : "]</label>
                 <div class="col-9 selected-schema-fields" data-field="lastname">
                 </div>
             </div>
             <div class="col-12 no-padding selected-labels">
-                <label class="col-3 app-textbox-label">[[[IsActive : ]]]</label>
+                <label class="col-3 app-textbox-label">@T["IsActive : "]</label>
                 <div class="col-9 selected-schema-fields" data-field="isactive">
                 </div>
             </div>
             <div class="col-12 no-padding selected-labels">
-                    <label class="col-3 app-textbox-label">[[[IsActive Value : ]]]</label>
+                    <label class="col-3 app-textbox-label">@T["IsActive Value : "]</label>
                 <div class="col-4">
                     <input type="text" id="txt-activestatus" class="form-control" maxlength="255" />
                 </div>
                 <div class="record-count-info">
-                    <span class="dropdown-toggle" data-bs-toggle="dropdown"><span class="su su-info" title=""></span></span>
-                    <div class="col-2 dropdown-menu" role="menu">[[[This value will determine whether the user can be imported or removed during synchronization.]]]</div>
+                    <span class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" title="" data-bs-content="@T["This value will determine whether the user can be imported or removed during synchronization."]" tabindex="0"></span>
                 </div>
             </div>
         </div>

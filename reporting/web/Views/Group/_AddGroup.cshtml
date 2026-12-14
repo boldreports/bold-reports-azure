@@ -1,4 +1,4 @@
-﻿@{ Layout = null; }
+@{ Layout = null; }
 <script nonce="@Context.Items["ScriptNonce"]">
         var deleteGroupUrl = "@Url.Action("DeleteGroup", "Group")";
         var groupPageUrl = "@Url.Action("Group", "Group")";
@@ -8,30 +8,30 @@
         <div class="col-md-12 header-menu float-end no-margin">
             <div class="col-6 no-padding">
                 <span class="su su-group-1 head-icon"></span>
-                <span class="popup-title no-padding">[[[Add Group]]]</span>
+                <span class="popup-title no-padding">@T["Add Group"]</span>
             </div>
             <div class="col-6 no-padding">
-                <a href="#" class="popup-close close-dialog float-end prevent-default-action" title="[[[Close]]]"><span class="su su-close float-end"></span></a>
+                <a href="#" class="popup-close close-dialog float-end prevent-default-action" title="@T["Close"]"><span class="su su-close float-end"></span></a>
                 <div id="folder-setting-arrow" class="down-arrow"></div>
             </div>
         </div>
 
         <div class="dialog-body col-12 no-padding">
             <div class="col-12 namepad">
-                <div class="col-3 text-right no-padding top-margin">[[[Name]]]<span class="mandatory">*</span></div>
+                <div class="col-3 text-right no-padding top-margin">@T["Name"]<span class="mandatory">*</span></div>
                 <div class="col-1"></div>
                 <div class="col-8 grouppad" id="group-name">
-                    <input type="text" id="GroupName" class="form-control has-error" placeholder="[[[Group name]]]" name="groupname" tabindex="1" maxlength="60">
-                    <span id="invalid-groupname" class="error-message float-start" title="[[[Please enter group name]]]" data-content=""></span>
+                    <input type="text" id="GroupName" class="form-control has-error" placeholder="@T["Group name"]" name="groupname" tabindex="1" maxlength="60">
+                    <span id="invalid-groupname" class="error-message float-start" title="@T["Please enter group name"]" data-content=""></span>
                 </div>
             </div>
             <div class="col-12 namepad">
-                <div class="col-3 text-right no-padding top-margin">[[[Description]]]</div>
+                <div class="col-3 text-right no-padding top-margin">@T["Description"]</div>
                 <div class="col-1"></div>
                 <div class="col-8 grouppad">
                     <textarea class="form-control has-error" maxlength="1024" id="group-description" tabindex="2"></textarea>
                     <div class="help-text">
-                        *[[[1024 characters maximum]]]
+                        *@T["1024 characters maximum"]
                     </div>
                 </div>
             </div>
@@ -41,8 +41,8 @@
                 <div class="col-md-12 success-message float-end no-padding"></div>
             </div>
             <div class="col-6 no-padding text-right">
-                <input type="button" id="add-group" class="primary-button app-btn-primary" value="[[[Add]]]" tabindex="3" />
-                <input type="button" id="cancel-group" class="secondary-button app-btn-secondary float-end text-right close-dialog" value="[[[Cancel]]]" tabindex="4" />
+                <input type="button" id="add-group" class="primary-button app-btn-primary" value="@T["Add"]" tabindex="3" />
+                <input type="button" id="cancel-group" class="secondary-button app-btn-secondary float-end text-right close-dialog" value="@T["Cancel"]" tabindex="4" />
             </div>
         </div>
     </form>

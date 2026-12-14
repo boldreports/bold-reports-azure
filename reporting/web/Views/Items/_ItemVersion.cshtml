@@ -41,16 +41,16 @@
                             <span class="modal-title popup-title schedule-popup-title ellipsis col-lg-10 col-10 col-sm-10 col-md-10 no-padding" data-bs-toggle="tooltip" data-bs-placement="bottom" data-container="body" style="font-size:16px;"></span>
                         </div>
                         <div class="col-lg-1 col-1 col-sm-1 col-md-1 no-padding">
-                            <a href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-container="body" title="[[[Close]]]" class="popup-close float-end prevent-default-action"><span class="su su-close"></span></a>
+                            <a href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-container="body" title="@T["Close"]" class="popup-close float-end prevent-default-action"><span class="su su-close"></span></a>
                         </div>
                     </div>
                     <div class="modal-body col-lg-12">
                         <ul class="nav nav-tabs" role="tablist">
                             <li role="presentation" class="active versions-tab">
-                                <a id="version-tab" href="" data-report-id="" data-created-by="" data-report-name="" class="folder-manage-tab folder-tab-color active-tab" data-purpose="View" role="tab" data-bs-toggle="tab" aria-controls="versions">[[[Versions]]]</a>
+                                <a id="version-tab" href="" data-report-id="" data-created-by="" data-report-name="" class="folder-manage-tab folder-tab-color active-tab" data-purpose="View" role="tab" data-bs-toggle="tab" aria-controls="versions">@T["Versions"]</a>
                             </li>
                             <li role="presentation">
-                                <a id="item-log-tab" href="" data-report-id="" data-created-by="" data-report-name="" class="folder-manage-tab section-gray-heading" data-isrightpane="false" role="tab" data-bs-toggle="tab" aria-controls="file-logs">[[[File Logs]]]</a>
+                                <a id="item-log-tab" href="" data-report-id="" data-created-by="" data-report-name="" class="folder-manage-tab section-gray-heading" data-isrightpane="false" role="tab" data-bs-toggle="tab" aria-controls="file-logs">@T["File Logs"]</a>
                             </li>
                         </ul>
                         <input id="report-action" type="hidden" value="">
@@ -75,7 +75,7 @@
                     </div>
                     <div class="col-lg-12 modal-footer">
                         <div class="col-12 no-padding margin-top">
-                            <input type="button" id="close-button" title="[[[Close]]]" class="app-button app-secondary-button app-btn-secondary float-end popup-close" value="[[[Close]]]" tabindex="-1" />
+                            <input type="button" id="close-button" title="@T["Close"]" class="app-button app-secondary-button app-btn-secondary float-end popup-close" value="@T["Close"]" tabindex="-1" />
                         </div>
                     </div>
                 </div>
@@ -93,32 +93,32 @@
         <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="Options">
             <div class="dropdown">
                 {{if (ItemTypeId != "@((int)ItemType.Datasource)" && ItemTypeId != "@((int)ItemType.Dataset)")}}
-                <span class="dropdown-toggle option-icon" title="[[[Actions]]]" data-bs-toggle="dropdown">
+                <span class="dropdown-toggle option-icon" title="@T["Actions"]" data-bs-toggle="dropdown">
                     <span class="su su-options"></span>
                 </span>
                 <ul class="dropdown-menu" role="menu">
                     {{if ItemTypeId == "@((int)ItemType.Report)"}}
                         {{if @(Convert.ToBoolean(isHideGuidInUrl).ToString().ToLower()) == true }}
                             <li>
-                                <a title="" href="@Url.Action("Reports", "Reports")/{{:CategoryName}}/{{:Name}}?v={{:VersionNumber}}" target="@targetValue"><i class="su su-open"><i class="su-open path1"></i><i class="su-open path2"></i></i><span>[[[Open]]]</span></a>
+                                <a title="" href="@Url.Action("Reports", "Reports")/{{:CategoryName}}/{{:Name}}?v={{:VersionNumber}}" target="@targetValue"><i class="su su-open"><i class="su-open path1"></i><i class="su-open path2"></i></i><span>@T["Open"]</span></a>
                             </li>
                             {{if CanWrite}}
                             <li>
-                                <a title="[[[Edit]]]" href="@Url.Action("ReportDesigner", "Designer")/{{:CategoryName}}/{{:Name}}?v={{:VersionNumber}}" target="@targetValue">
+                                <a title="@T["Edit"]" href="@Url.Action("ReportDesigner", "Designer")/{{:CategoryName}}/{{:Name}}?v={{:VersionNumber}}" target="@targetValue">
                                     <i class="su su-edit"></i>
-                                    <span>[[[Edit]]]</span>
+                                    <span>@T["Edit"]</span>
                                 </a>
                             </li>
  						{{/if}}
                         {{else}}
                         <li>
-                                <a title="" href="@Url.Action("Reports", "Reports")/{{:ItemId}}/{{:CategoryName}}/{{:Name}}?v={{:VersionNumber}}" target="@targetValue"><i class="su su-open"><i class="su-open path1"></i><i class="su-open path2"></i></i><span>[[[Open]]]</span></a>
+                                <a title="" href="@Url.Action("Reports", "Reports")/{{:ItemId}}/{{:CategoryName}}/{{:Name}}?v={{:VersionNumber}}" target="@targetValue"><i class="su su-open"><i class="su-open path1"></i><i class="su-open path2"></i></i><span>@T["Open"]</span></a>
                             </li>
                         {{if CanWrite}}
                         <li>
-                            <a title="[[[Edit]]]" href="@Url.Action("ReportDesigner", "Designer")/{{:ItemId}}/{{:CategoryName}}/{{:Name}}?v={{:VersionNumber}}" target="@targetValue">
+                            <a title="@T["Edit"]" href="@Url.Action("ReportDesigner", "Designer")/{{:ItemId}}/{{:CategoryName}}/{{:Name}}?v={{:VersionNumber}}" target="@targetValue">
                                 <i class="su su-edit"></i>
-                                <span>[[[Edit]]]</span>
+                                <span>@T["Edit"]</span>
                             </a>
                         </li>
                         {{/if}}
@@ -126,9 +126,9 @@
                     {{/if}}
                     {{if ItemTypeId == "@((int)ItemType.ReportPart)"}}
                         <li>
-                            <a title="[[[Edit]]]" href="@Url.Action("ReportPart", "Designer")/{{:ItemId}}/{{:Name}}?v={{:VersionNumber}}" target="@targetValue">
+                            <a title="@T["Edit"]" href="@Url.Action("ReportPart", "Designer")/{{:ItemId}}/{{:Name}}?v={{:VersionNumber}}" target="@targetValue">
                                 <i class="su su-edit"></i>
-                                <span>[[[Edit]]]</span>
+                                <span>@T["Edit"]</span>
                             </a>
                         </li>
                     {{/if}}
@@ -136,36 +136,36 @@
                     <li>
                         <a href="@Url.Action("Reports", "Reports").TrimEnd('/').Remove(Url.Action("Reports", "Reports").LastIndexOf('/'))/items/download/{{:ItemTypeId}}/{{:ItemId}}/{{:CategoryName}}/{{:Name}}?v={{:VersionNumber}}" id="download-versioned-report">
                             <i class="su su-download"></i>
-                            <span>[[[Download Report]]]</span>
+                            <span>@T["Download Report"]</span>
                         </a>
                     </li>
                     {{/if}}
                     @*{{if CanDownload == true}}
             {{if ItemTypeId == "@((int)ItemType.Dashboard)"}}
             <li>
-                <a title="" href="@UrlHelper.GenerateUrl("DashboardDownload", "Download", "FileRender", null, RouteTable.Routes, HttpContext.Current.Request.RequestContext, false)/{{:CategoryName}}/{{:Name}}/{{:VersionNumber}}" target="_blank"><i class="su su-download"></i><span>[[[Download]]]</span></a>
+                <a title="" href="@UrlHelper.GenerateUrl("DashboardDownload", "Download", "FileRender", null, RouteTable.Routes, HttpContext.Current.Request.RequestContext, false)/{{:CategoryName}}/{{:Name}}/{{:VersionNumber}}" target="_blank"><i class="su su-download"></i><span>@T["Download"]</span></a>
             </li>
             {{else}}
             <li>
-                <a title="" href="@UrlHelper.GenerateUrl("ItemDownload", "Download", "FileRender", null, RouteTable.Routes, HttpContext.Current.Request.RequestContext, false)/{{:ItemTypeString}}/{{:Name}}/{{:VersionNumber}}" target="_blank"><i class="su su-download"></i><span>[[[Download]]]</span></a>
+                <a title="" href="@UrlHelper.GenerateUrl("ItemDownload", "Download", "FileRender", null, RouteTable.Routes, HttpContext.Current.Request.RequestContext, false)/{{:ItemTypeString}}/{{:Name}}/{{:VersionNumber}}" target="_blank"><i class="su su-download"></i><span>@T["Download"]</span></a>
             </li>
             {{/if}}
             {{/if}}*@
                     {{if !IsCurrentVersion && CanWrite}}
                     <li role="separator" class="divider"></li>
                     <li>
-                        <a data-itemid="{{:ItemId}}" title="[[[Restore]]]" data-item-version="{{:VersionNumber}}" data-item-type="{{:ItemTypeId}}" class="item-roll-back prevent-default-action" href="#"><i class="su su-roll-back"></i><span>[[[Restore]]]</span></a>
+                        <a data-itemid="{{:ItemId}}" title="@T["Restore"]" data-item-version="{{:VersionNumber}}" data-item-type="{{:ItemTypeId}}" class="item-roll-back prevent-default-action" href="#"><i class="su su-roll-back"></i><span>@T["Restore"]</span></a>
                     </li>
                     {{/if}}
                 </ul>
                 {{else}}
                 {{if !IsCurrentVersion && CanWrite}}
-                <span class="dropdown-toggle option-icon" title="[[[Actions]]]" data-bs-toggle="dropdown">
+                <span class="dropdown-toggle option-icon" title="@T["Actions"]" data-bs-toggle="dropdown">
                     <span class="su su-options"></span>
                 </span>
                 <ul class="dropdown-menu" role="menu">
                     <li>
-                        <a data-itemid="{{:ItemId}}" title="[[[Restore]]]" data-item-version="{{:VersionNumber}}" data-item-type="{{:ItemTypeId}}" class="item-roll-back prevent-default-action" href="#"><i class="su su-roll-back"></i><span>[[[Restore]]]</span></a>
+                        <a data-itemid="{{:ItemId}}" title="@T["Restore"]" data-item-version="{{:VersionNumber}}" data-item-type="{{:ItemTypeId}}" class="item-roll-back prevent-default-action" href="#"><i class="su su-roll-back"></i><span>@T["Restore"]</span></a>
                     </li>
                 </ul>
                 {{/if}}
@@ -202,27 +202,27 @@
                     },
                     columns: [
                         {
-                            headerText: "[[[Version]]]",
+                            headerText: "@T["Version"]",
                             field: "VersionNumber",
                             width: 30
                         },
                         {
                             template: true,
                             templateID: "#user_name",
-                            headerText: "[[[User]]]",
+                            headerText: "@T["User"]",
                             width: 50,
                             field: "CreatedByName"
                         },
                         {
                             template: true,
                             templateID: "#version_comment",
-                            headerText: "[[[Comments]]]",
+                            headerText: "@T["Comments"]",
                             width: 70,
                             field: "Comment",
                             allowSorting: false
                         },
                         {
-                            headerText: "[[[Date]]]",
+                            headerText: "@T["Date"]",
                             width: 60,
                             visible: false,
                             field: "CreatedDate"
@@ -230,7 +230,7 @@
                         {
                             template: true,
                             templateID: "#created_date",
-                            headerText: "[[[Date]]]",
+                            headerText: "@T["Date"]",
                             width: 70,
                             field: "CreatedDateString"
                         },
@@ -263,19 +263,19 @@
                         {
                             template: true,
                             templateID: "#events",
-                            headerText: "[[[Event]]]",
+                            headerText: "@T["Event"]",
                             field: "DisplayText",
                             width: 50
                         },
                         {
                             template: true,
                             templateID: "#display_name",
-                            headerText: "[[[User]]]",
+                            headerText: "@T["User"]",
                             width: 25,
                             field: "DisplayName"
                         },
                         {
-                            headerText: "[[[Date]]]",
+                            headerText: "@T["Date"]",
                             width: 25,
                             visible: false,
                             field: "UpdatedDate"
@@ -283,7 +283,7 @@
                         {
                             template: true,
                             templateID: "#updated_date",
-                            headerText: "[[[Date]]]",
+                            headerText: "@T["Date"]",
                             width: 25,
                             field: "UpdatedDateString"
                         }

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 @using System.Globalization;
 @using Syncfusion.Server.Base.Helpers
 @using System.Web;
@@ -41,11 +41,11 @@
     <meta name="viewport" content="width=device-width" />
     @if (ViewBag.datasetName != null)
     {
-        <title>@ViewBag.datasetName - [[[Design Dataset]]] - @globalAppSettings.SystemSettings.OrganizationName</title>
+        <title>@ViewBag.datasetName - @T["Design Dataset"] - @globalAppSettings.SystemSettings.OrganizationName</title>
     }
     else
     {
-        <title>Untitled - [[[Design Dataset]]] - @globalAppSettings.SystemSettings.OrganizationName</title>
+        <title>Untitled - @T["Design Dataset"] - @globalAppSettings.SystemSettings.OrganizationName</title>
     }
 
     @if (ServerAppConfig.IsSelfHosted)
@@ -277,6 +277,24 @@
             }
         }
 
+        function getAccessToken(callback) {
+            var urlBase = typeof rootUrlAction !== 'undefined' && rootUrlAction ? rootUrlAction.replace(/\/+$/, '') : '';
+            var tokenUrl = urlBase + '/v1.0/auth/access-token';
+            fetch(tokenUrl, { credentials: 'include', cache: 'no-store' })
+                .then(function (resp) {
+                    if (resp.ok) {
+                        return resp.json();
+                    }
+                    throw resp;
+                })
+                .then(function (data) {
+                    callback(data && data.access_token ? data.access_token : '');
+                })
+                .catch(function () {
+                    callback('');
+                });
+        }
+
         function renderEJ2ToolbarItems(args) {
             if (args.action === 'beforeCreate') {
                 args.items.push({
@@ -379,20 +397,20 @@
             var toastTitle;
             if (status) {
                 if (isEditReport) {
-                    toastMessage = "[[[DataSet has been updated successfully]]]";
+                    toastMessage = "@T["DataSet has been updated successfully"]";
                 } else {
-                    toastMessage = "[[[DataSet has been added successfully]]]";
+                    toastMessage = "@T["DataSet has been added successfully"]";
                 }
                 className = 'e-toast-success';
-                toastTitle = "[[[Success!]]]";
+                toastTitle = "@T["Success!"]";
             } else {
                 if (isEditReport) {
-                    toastMessage = "[[[An error occurred to update the dataset]]]";
+                    toastMessage = "@T["An error occurred to update the dataset"]";
                 } else {
-                    toastMessage = "[[[An error occurred to add the dataset]]]";
+                    toastMessage = "@T["An error occurred to add the dataset"]";
                 }
                 className = 'e-toast-danger';
-                toastTitle = "[[[Error!]]]";
+                toastTitle = "@T["Error!"]";
             }
             var toast = new ejs.notifications.Toast({
                 title: toastTitle,

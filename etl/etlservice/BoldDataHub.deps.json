@@ -14,7 +14,7 @@
           "Azure.Identity": "1.21.0",
           "Azure.Storage.Blobs": "12.28.0",
           "ClickHouse.Client": "7.14.0",
-          "DuckDB.NET.Data.Full": "1.5.2",
+          "DuckDB.NET.Data.Full": "1.5.6",
           "FluentValidation": "12.1.1",
           "FluentValidation.DependencyInjectionExtensions": "12.1.1",
           "Google.Cloud.BigQuery.V2": "3.11.0",
@@ -27,7 +27,7 @@
           "MimeKit": "4.16.0",
           "Minio": "7.0.0",
           "MongoDB.Driver": "3.8.1",
-          "MySqlConnector": "2.5.0",
+          "MySqlConnector": "2.6.1",
           "Newtonsoft.Json": "13.0.4",
           "Npgsql": "10.0.2",
           "Oracle.ManagedDataAccess.Core": "23.26.200",
@@ -59,11 +59,22 @@
           "BoldDataHub.dll": {}
         }
       },
-      "Apache.Arrow/14.0.2": {
+      "Apache.Arrow/23.0.0": {
+        "dependencies": {
+          "Apache.Arrow.Scalars": "23.0.0"
+        },
         "runtime": {
-          "lib/net6.0/Apache.Arrow.dll": {
-            "assemblyVersion": "14.0.2.0",
-            "fileVersion": "14.0.2.0"
+          "lib/net8.0/Apache.Arrow.dll": {
+            "assemblyVersion": "23.0.0.0",
+            "fileVersion": "23.0.0.0"
+          }
+        }
+      },
+      "Apache.Arrow.Scalars/23.0.0": {
+        "runtime": {
+          "lib/net8.0/Apache.Arrow.Scalars.dll": {
+            "assemblyVersion": "23.0.0.0",
+            "fileVersion": "23.0.0.0"
           }
         }
       },
@@ -220,11 +231,11 @@
           }
         }
       },
-      "DuckDB.NET.Bindings.Full/1.5.2": {
+      "DuckDB.NET.Bindings.Full/1.5.6": {
         "runtime": {
           "lib/net10.0/DuckDB.NET.Bindings.dll": {
-            "assemblyVersion": "1.5.2.0",
-            "fileVersion": "1.5.2.0"
+            "assemblyVersion": "1.5.6.0",
+            "fileVersion": "1.5.6.0"
           }
         },
         "runtimeTargets": {
@@ -246,23 +257,24 @@
           "runtimes/win-arm64/native/duckdb.dll": {
             "rid": "win-arm64",
             "assetType": "native",
-            "fileVersion": "1.5.2.0"
+            "fileVersion": "1.5.6.0"
           },
           "runtimes/win-x64/native/duckdb.dll": {
             "rid": "win-x64",
             "assetType": "native",
-            "fileVersion": "1.5.2.0"
+            "fileVersion": "1.5.6.0"
           }
         }
       },
-      "DuckDB.NET.Data.Full/1.5.2": {
+      "DuckDB.NET.Data.Full/1.5.6": {
         "dependencies": {
-          "DuckDB.NET.Bindings.Full": "1.5.2"
+          "Apache.Arrow": "23.0.0",
+          "DuckDB.NET.Bindings.Full": "1.5.6"
         },
         "runtime": {
           "lib/net10.0/DuckDB.NET.Data.dll": {
-            "assemblyVersion": "1.5.2.0",
-            "fileVersion": "1.5.2.0"
+            "assemblyVersion": "1.5.6.0",
+            "fileVersion": "1.5.6.0"
           }
         }
       },
@@ -682,8 +694,7 @@
       },
       "MimeKit/4.16.0": {
         "dependencies": {
-          "BouncyCastle.Cryptography": "2.7.0",
-          "System.Security.Cryptography.Pkcs": "10.0.10"
+          "BouncyCastle.Cryptography": "2.7.0"
         },
         "runtime": {
           "lib/net10.0/MimeKit.dll": {
@@ -828,11 +839,11 @@
           }
         }
       },
-      "MySqlConnector/2.5.0": {
+      "MySqlConnector/2.6.1": {
         "runtime": {
           "lib/net10.0/MySqlConnector.dll": {
             "assemblyVersion": "2.0.0.0",
-            "fileVersion": "2.5.0.0"
+            "fileVersion": "2.6.1.0"
           }
         }
       },
@@ -978,8 +989,7 @@
       "Oracle.ManagedDataAccess.Core/23.26.200": {
         "dependencies": {
           "System.Diagnostics.PerformanceCounter": "8.0.0",
-          "System.DirectoryServices.Protocols": "8.0.2",
-          "System.Security.Cryptography.Pkcs": "10.0.10"
+          "System.DirectoryServices.Protocols": "8.0.2"
         },
         "runtime": {
           "lib/net8.0/Oracle.ManagedDataAccess.dll": {
@@ -1079,7 +1089,7 @@
       "Snowflake.Data/5.5.0": {
         "dependencies": {
           "AWSSDK.S3": "4.0.23.3",
-          "Apache.Arrow": "14.0.2",
+          "Apache.Arrow": "23.0.0",
           "Azure.Storage.Blobs": "12.28.0",
           "Azure.Storage.Common": "12.27.0",
           "BouncyCastle.Cryptography": "2.7.0",
@@ -1602,22 +1612,6 @@
           }
         }
       },
-      "System.Security.Cryptography.Pkcs/10.0.10": {
-        "runtime": {
-          "lib/net10.0/System.Security.Cryptography.Pkcs.dll": {
-            "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.1026.32716"
-          }
-        },
-        "runtimeTargets": {
-          "runtimes/win/lib/net10.0/System.Security.Cryptography.Pkcs.dll": {
-            "rid": "win",
-            "assetType": "runtime",
-            "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.1026.32716"
-          }
-        }
-      },
       "System.Security.Cryptography.ProtectedData/8.0.0": {
         "runtime": {
           "lib/net8.0/System.Security.Cryptography.ProtectedData.dll": {
@@ -1666,12 +1660,19 @@
       "serviceable": false,
       "sha512": ""
     },
-    "Apache.Arrow/14.0.2": {
+    "Apache.Arrow/23.0.0": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-2xvo9q2ag/Ze7TKSMsZfcQFMk3zZKWcduttJXoYnoevZD2bv+lKnOPeleyxONuR1ZwhZ00D86pPM9TWx2GMY2w==",
-      "path": "apache.arrow/14.0.2",
-      "hashPath": "apache.arrow.14.0.2.nupkg.sha512"
+      "sha512": "sha512-cU4Zm7byFwnb82Ea9ZRvVnq2nJNf/TF9j+rj/MHlvu9RBYMqYtu4sJaR1JmMh3MmSIuwMafVg7PfJxPAMv9dGw==",
+      "path": "apache.arrow/23.0.0",
+      "hashPath": "apache.arrow.23.0.0.nupkg.sha512"
+    },
+    "Apache.Arrow.Scalars/23.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-i53VmQ505ASXsStf7y29Z5qvhN6PGgFGNb6UUU7z1WmbzEgSjKQuIJkKKVbh+K5rtXRiKyr1Ah3Rmvbeb2BEHQ==",
+      "path": "apache.arrow.scalars/23.0.0",
+      "hashPath": "apache.arrow.scalars.23.0.0.nupkg.sha512"
     },
     "AWSSDK.Core/4.0.7.1": {
       "type": "package",
@@ -1771,19 +1772,19 @@
       "path": "dnsclient/1.6.1",
       "hashPath": "dnsclient.1.6.1.nupkg.sha512"
     },
-    "DuckDB.NET.Bindings.Full/1.5.2": {
+    "DuckDB.NET.Bindings.Full/1.5.6": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-VNr4jDqoLuT7PR3EbsfpVWvX+TLpaWFSEGRUdPOdQaRFK0teNOAhPoUfn9oM0JpRzQROWqV19017n7udypDcAg==",
-      "path": "duckdb.net.bindings.full/1.5.2",
-      "hashPath": "duckdb.net.bindings.full.1.5.2.nupkg.sha512"
+      "sha512": "sha512-phg/EJHrcG+bqgD/EnDryWlcFtL6L09Wn9o1UVoERTp7OnAmU5AyCSKreZUkFHacNRlxlAfAIJ2IGqJ2R6O18Q==",
+      "path": "duckdb.net.bindings.full/1.5.6",
+      "hashPath": "duckdb.net.bindings.full.1.5.6.nupkg.sha512"
     },
-    "DuckDB.NET.Data.Full/1.5.2": {
+    "DuckDB.NET.Data.Full/1.5.6": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-9EZvusUPfb15ArUP9JK580I2FbfjFIXNDCQqH1TdbYwZFi2GU7bt5e4xohvrH+Z0o5PNOV5CPSB90OYm62RuBw==",
-      "path": "duckdb.net.data.full/1.5.2",
-      "hashPath": "duckdb.net.data.full.1.5.2.nupkg.sha512"
+      "sha512": "sha512-9FPuQZKtKGT9lr6GfOHGNJWXsQKjRBnWdPus6/1e/f5R106DszaxLuRLCDDwlgy6XdC0Lgm4H9zqV6LkZ7gTQw==",
+      "path": "duckdb.net.data.full/1.5.6",
+      "hashPath": "duckdb.net.data.full.1.5.6.nupkg.sha512"
     },
     "FluentValidation/12.1.1": {
       "type": "package",
@@ -2072,12 +2073,12 @@
       "path": "mono.unix/7.1.0-final.1.21458.1",
       "hashPath": "mono.unix.7.1.0-final.1.21458.1.nupkg.sha512"
     },
-    "MySqlConnector/2.5.0": {
+    "MySqlConnector/2.6.1": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-hoAwfHHF8DlRRqwHOhN3u1KLi+XbX/4LPS7Anfa+SYC97vRyIfdEOEEfj1L50q01Ik8aDNvmDrNmu/VPFiAiaQ==",
-      "path": "mysqlconnector/2.5.0",
-      "hashPath": "mysqlconnector.2.5.0.nupkg.sha512"
+      "sha512": "sha512-MzNSfnHWBc0Mo3zVbYxG+556zuex9obs8NYtwcPCwFahel40e49stH+osjX4k/doEHp4LT/zTtGdax4nlGWhcw==",
+      "path": "mysqlconnector/2.6.1",
+      "hashPath": "mysqlconnector.2.6.1.nupkg.sha512"
     },
     "Newtonsoft.Json/13.0.4": {
       "type": "package",
@@ -2512,13 +2513,6 @@
       "sha512": "sha512-rHaWtKDwCi9qJ3ObKo8LHPMuuwv33YbmQi7TcUK1C264V3MFnOr5Im7QgCTdLniztP3GJyeiSg5x8NqYJFqRmg==",
       "path": "system.reactive/6.0.1",
       "hashPath": "system.reactive.6.0.1.nupkg.sha512"
-    },
-    "System.Security.Cryptography.Pkcs/10.0.10": {
-      "type": "package",
-      "serviceable": true,
-      "sha512": "sha512-KG8t5RHczdgB3IWvRndpI0nE1DSo7ikDYSDbITxfgRFyIvnYiKzuPjaZOsPnwFQ1aOGUl9sEulJul9wlHLEUoA==",
-      "path": "system.security.cryptography.pkcs/10.0.10",
-      "hashPath": "system.security.cryptography.pkcs.10.0.10.nupkg.sha512"
     },
     "System.Security.Cryptography.ProtectedData/8.0.0": {
       "type": "package",

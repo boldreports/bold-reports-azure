@@ -1,9 +1,9 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
-    ViewBag.Title = "[[[Synchronize Users]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Synchronize Users"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.HelpSiteUrl = GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.SyncDatabaseUsers);
 }
 
@@ -47,19 +47,19 @@
     </script>
 
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="name-header">
-        <div class="item-header">[[[Name]]]</div>
+        <div class="item-header">@T["Name"]</div>
     </script>
 
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="username-header">
-        <div class="item-header">[[[Username]]]</div>
+        <div class="item-header">@T["Username"]</div>
     </script>
 
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="email-header">
-        <div class="item-header">[[[Email Address]]]</div>
+        <div class="item-header">@T["Email Address"]</div>
     </script>
 
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="userid-header">
-        <div class="item-header">[[[User id]]]</div>
+        <div class="item-header">@T["User id"]</div>
     </script>
 
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="user-detail-validation">
@@ -116,7 +116,7 @@
                             template: true,
                             allowSorting: true,
                             templateID: "#user-profile-template",
-                            headerText: "[[[Name]]]",
+                            headerText: "@T["Name"]",
                             headerTemplateID: "#name-header",
                             width: 115,
                             field: "FullName",
@@ -127,7 +127,7 @@
                             template: true,
                             allowSorting: true,
                             templateID: "#username-template",
-                            headerText: "[[[Username]]]",
+                            headerText: "@T["Username"]",
                             headerTemplateID: "#username-header",
                             width: 115,
                             field: "Username",
@@ -137,7 +137,7 @@
                         },
                         {
                             field: "EmailId",
-                            headerText: "[[[Email Address]]]",
+                            headerText: "@T["Email Address"]",
                             templateID: "#email-template",
                             headerTemplateID: "#email-header",
                             type: "string",
@@ -146,7 +146,7 @@
                         },
                         {
                             field: "UserId",
-                            headerText: "[[[User id]]]",
+                            headerText: "@T["User id"]",
                             headerTemplateID: "#userid-header",
                             type: "string",
                             cssClass: "user-id",
@@ -176,21 +176,21 @@
         <div class="admin-page-header col-12" id="user-title">
             <div class="d-flex align-items-center justify-content-between flex-wrap">
                 <div class="d-flex align-items-start">
-                    <a href="@Url.Action("index", "UserManagement")" data-bs-toggle="tooltip" data-bs-placement="top" title="[[[Users]]]" class="back-button me-3">
+                    <a href="@Url.Action("index", "UserManagement")" data-bs-toggle="tooltip" data-bs-placement="top" title="@T["Users"]" class="back-button me-3">
                         <i class="su su-arrow-back back-navigaion"> </i>
                     </a>
                     <div>
                         <div class="page-title" id="user-title-with-count">
-                            [[[Database User Synchronization - USERS]]] (<span id="total-record-count"></span>)
+                            @T["Database User Synchronization - USERS"] (<span id="total-record-count"></span>)
                         </div>
                         <div class="page-description">
-                            [[[Select Users to synchronize with Existing Database]]]
+                            @T["Select Users to synchronize with Existing Database"]
                         </div>
                     </div>
                 </div>
                 <div id="synchronize-users" class="d-none">
-                    <span id="synchronize-database-users" class="primary-button app-btn-primary" title="[[[Synchronize Users with Existing Database]]]">
-                        [[[Synchronize]]]
+                    <span id="synchronize-database-users" class="primary-button app-btn-primary" title="@T["Synchronize Users with Existing Database"]">
+                        @T["Synchronize"]
                     </span>
                 </div>
             </div>
@@ -198,13 +198,13 @@
         <div class="col-12 admin-page-body col-lg-12">
                 <div class="no-padding">
                     <span class="db-userlist-info float-start">
-                        [[[Only users imported from the database configured in this organization are listed here.]]]
+                        @T["Only users imported from the database configured in this organization are listed here."]
                     </span>
                 </div>
                 <div id="search-area" class="float-end">
-                    <input type="text" id="search-ad-users" class="float-start no-margin" placeholder="[[[Search users]]]" autocomplete="off" />
-                    <span class="su close-icon su-inner-close float-end no-margin" id="clear-search" title="[[[Clear search]]]"></span>
-                    <span class="su su-search search-icon float-end no-margin search-user" title="[[[Search]]]"></span>
+                    <input type="text" id="search-ad-users" class="float-start no-margin" placeholder="@T["Search users"]" autocomplete="off" />
+                    <span class="su close-icon su-inner-close float-end no-margin" id="clear-search" title="@T["Clear search"]"></span>
+                    <span class="su su-search search-icon float-end no-margin search-user" title="@T["Search"]"></span>
                 </div>
             <div id="user_grid"></div>
         </div>

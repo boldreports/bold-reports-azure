@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
@@ -61,17 +61,17 @@
     <div class="base-comment-container">
         <input type="hidden" id="userName" value="@identityResponse.User.Email" />
         <div id="comment_action_area" class="col-12">
-            <input id="comment_action_slider" class="form-control" placeholder="[[[Write a comment]]]" type="text">
+            <input id="comment_action_slider" class="form-control" placeholder="@T["Write a comment"]" type="text">
         </div>
         <div id="comment_submit_container" class="comment-submit-container float-end" style="display: none;">
             <textarea id="rte-post" class="form-control comment-area" maxlength="4000"></textarea>
-            <span class='message'>*[[[4000 characters maximum]]]</span>
+            <span class='message'>*@T["4000 characters maximum"]</span>
             <span class="error-message"></span>
             <div class="post-watch col-12 no-right-padding no-left-padding">
 
                 <div class="col-7 col-md-6 no-right-padding float-end">
-                    <button class="btn secondary-button app-btn-secondary header-comment-close">[[[Cancel]]]</button>
-                    <input id="post-comment" class="btn primary-button app-btn-primary" value="[[[Post]]]" type="submit">
+                    <button class="btn secondary-button app-btn-secondary header-comment-close">@T["Cancel"]</button>
+                    <input id="post-comment" class="btn primary-button app-btn-primary" value="@T["Post"]" type="submit">
                 </div>
             </div>
         </div>
@@ -81,19 +81,19 @@
                 <div class="watch-txt-container">
                     @if (ViewBag.IsWatched)
                     {
-                        <span id="watchItem" class="su su-notification-settings watch-action unwatch" title="[[[Unwatch]]]" data-html='false'  data-bs-toggle='tooltip'></span>
+                        <span id="watchItem" class="su su-notification-settings watch-action unwatch" title="@T["Unwatch"]" data-html='false'  data-bs-toggle='tooltip'></span>
                     }
                     else
                     {
-                        <span id="watchItem" class="su su-notification-settings watch-action watch" title="[[[Watch]]]" data-html='false'  data-bs-toggle='tooltip'></span>
+                        <span id="watchItem" class="su su-notification-settings watch-action watch" title="@T["Watch"]" data-html='false'  data-bs-toggle='tooltip'></span>
                     }
                 </div>
                 <span id="comment_count">0</span>
-                <span class="">[[[Comment(s)]]]</span>
+                <span class="">@T["Comment(s)"]</span>
             </div>
             <div id="commentSorting" class="col-6 no-padding">
-                <span class="col-3 sort-new sort-active no-padding">[[[Newest]]]</span>
-                <span class="col-3 sort-old sort-inactive no-padding">[[[Oldest]]]</span>
+                <span class="col-3 sort-new sort-active no-padding">@T["Newest"]</span>
+                <span class="col-3 sort-old sort-inactive no-padding">@T["Oldest"]</span>
             </div>
         </div>
         <div id="parent-scroll-element">

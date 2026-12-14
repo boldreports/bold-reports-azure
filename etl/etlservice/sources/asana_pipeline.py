@@ -28,8 +28,8 @@ elif table_name.lower() == "sections":
 elif table_name.lower() == "stories":
     endpoint = "tasks/{6}/stories"
 else:
-    print(" Unsupported resource type")
-    exit()
+    print("Error: Unsupported resource type: " + str(table_name))
+    exit(1)
 
 ALLOWED_OPT_FIELDS = {{
     "gid", "resource_type", "resource_subtype", "name",
@@ -66,24 +66,34 @@ url = f"https://app.asana.com/api/1.0/{{endpoint}}"
 if params:
     url += "?" + urlencode(params)
 
-req = urllib.request.Request(url)
-req.add_header("Authorization", "Bearer {0}")
+try:
+    req = urllib.request.Request(url)
+    req.add_header("Authorization", "Bearer {0}")
 
-with urllib.request.urlopen(req) as response:
-    response_data = response.read()
-    data = json.loads(response_data)
+    with urllib.request.urlopen(req) as response:
+        response_data = response.read()
+        data = json.loads(response_data)
 
-tasks = data.get("data", [])
-df = pd.DataFrame(tasks)
+    tasks = data.get("data", [])
+    df = pd.DataFrame(tasks)
 
-records = df.to_dict(orient="records")
+    records = df.to_dict(orient="records")
 
-pipeline = dlt.pipeline(
-    pipeline_name="{2}_pipeline",       
-    destination="{4}",                 
-    dataset_name="{2}"              
-)
+    pipeline = dlt.pipeline(
+        pipeline_name="{2}_pipeline",       
+        destination="{4}",                 
+        dataset_name="{2}"              
+    )
 
-load_info = pipeline.run(records, table_name="{3}")
+    load_info = pipeline.run(records, table_name="{3}")
 
-print("Data written to DuckDB")
+    print("Data written to DuckDB")
+except urllib.error.HTTPError as http_err:
+    print(f"HTTP error occurred: {{http_err}}")
+    exit(1)
+except json.JSONDecodeError as json_err:
+    print(f"JSON decode error occurred: {{json_err}}")
+    exit(1)
+except Exception as err:
+    print(f"An unexpected error occurred: {{err}}")
+    exit(1)

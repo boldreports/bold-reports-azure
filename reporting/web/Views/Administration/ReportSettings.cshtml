@@ -1,9 +1,9 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
 
-    ViewBag.Title = "[[[Report Settings]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Report Settings"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.MessageBox = false;
     var makepublic = Convert.ToBoolean(ViewBag.ReportSettings);
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
@@ -16,6 +16,7 @@
     var reportSettingsPageNonce = Context.Items["ScriptNonce"];
     var showImportSampleData = Convert.ToBoolean(ViewBag.ShowImportSampleData);
     var isMasterSite = _globalAppSettings.SystemSettings.IsMaster;
+    var isSelfHosted = ServerAppConfig.IsSelfHosted;
 }
 
 @section styles{
@@ -68,31 +69,34 @@
         <div id="dashboard-settings-header" class="col-md-12 import-area admin-page-header">
             <hgroup class="col-md-6 col-sm-6 no-padding">
                 <h1 class="h2 page-title">
-                    [[[REPORT SETTINGS]]]
+                    @T["REPORT SETTINGS"]
                 </h1>
                 <h5 class="page-description">
-                    [[[Configuration for the Reports]]]
+                    @T["Configuration for the Reports"]
                 </h5>
             </hgroup>
         </div>
         <div>
             <ul id="report-settings-tab-nav" class="nav nav-tabs" role="tablist">
                 <li role="presentation" class="nav-item">
-                    <a href="#make-public-setting-tab" id="make-public-setting" class="nav-link active" aria-controls="make-public-setting-tab" role="tab" data-bs-toggle="tab">[[[Report]]]</a>
+                    <a href="#make-public-setting-tab" id="make-public-setting" class="nav-link active" aria-controls="make-public-setting-tab" role="tab" data-bs-toggle="tab">@T["Report"]</a>
                 </li>
                 <li role="presentation" class="nav-item">
-                    <a href="#show-report-designer-setting-tab" id="report-designer-setting" class="nav-link" aria-controls="report-designer-setting-tab" role="tab" data-bs-toggle="tab">[[[Report Designer]]]</a>
+                    <a href="#show-report-designer-setting-tab" id="report-designer-setting" class="nav-link" aria-controls="report-designer-setting-tab" role="tab" data-bs-toggle="tab">@T["Report Designer"]</a>
                 </li>
                 <li role="presentation" class="nav-item">
-                    <a href="#schedule-setting-tab" id="schedule-setting" class="nav-link" aria-controls="schedule-setting-tab" role="tab" data-bs-toggle="tab">[[[Schedule]]]</a>
+                    <a href="#schedule-setting-tab" id="schedule-setting" class="nav-link" aria-controls="schedule-setting-tab" role="tab" data-bs-toggle="tab">@T["Schedule"]</a>
                 </li>
-                @* <li role="presentation" class="nav-item">
-                    <a href="#scheduletemplate-setting-tab" id="scheduletemplate-setting" class="nav-link" aria-controls="scheduletemplate-setting-tab" role="tab" data-bs-toggle="tab">[[[Custom Schedule Template]]]</a>
-                </li> *@
+                @if (!isSelfHosted)
+                {
+                    <li role="presentation" class="nav-item">
+                        <a href="#scheduletemplate-setting-tab" id="scheduletemplate-setting" class="nav-link" aria-controls="scheduletemplate-setting-tab" role="tab" data-bs-toggle="tab">@T["Custom Schedule Template"]</a>
+                    </li>
+                }
                 @if (isMasterSite)
                 {
                     <li role="presentation" class="nav-item">
-                        <a href="#deployment-reports-tab" id="deploymentreports" class="nav-link" aria-controls="deployment-reports-tab" role="tab" data-bs-toggle="tab">[[[Deployment Reports]]]</a>
+                        <a href="#deployment-reports-tab" id="deploymentreports" class="nav-link" aria-controls="deployment-reports-tab" role="tab" data-bs-toggle="tab">@T["Deployment Reports"]</a>
                     </li>
                 }
             </ul>
@@ -101,7 +105,7 @@
                     <div id="dashboard-settings-body" class="admin-page-body">
                         <div class="row input-field-wrapper">
                             <div class="col-8 field-container-dashboard d-flex align-items-start">
-                                <label class="col-md-4 app-textbox-label activation cls-margin-top">[[[Mark reports as public]]]</label>
+                                <label class="col-md-4 app-textbox-label activation cls-margin-top">@T["Mark reports as public"]</label>
                                 <div class="col-md-4">
                                     <div class="d-flex flex-column align-items-start">
                                             <strong class="mb-1 notification-header" style="margin-left: 2px;">Allow</strong>
@@ -115,9 +119,9 @@
                                                     <span class="su su-info" title=""></span>
                                                 </span>
                                                 <div class="dropdown-menu p-2 small" role="menu">
-                                                        [[[If disabled, anonymous users cannot open current public reports. Click on public ]]]
-                                                        <a class="app-hyperlink" href="@Url.Action("reports", "reports", new { view="public"})">[[[reports]]]</a>
-                                                        [[[to view them.]]]
+                                                        @T["If disabled, anonymous users cannot open current public reports. Click on public "]
+                                                        <a class="app-hyperlink" href="@Url.Action("reports", "reports", new { view="public"})">@T["reports"]</a>
+                                                        @T["to view them."]
                                                 </div>
                                             </div>
                                         </div>
@@ -130,16 +134,19 @@
                 <div role="tabpanel" class="tab-pane" id="schedule-setting-tab">
                     @await Html.PartialAsync("../Shared/_ScheduleExportFileSettings", reportSettingsPageNonce)
                 </div>
-                @* <div role="tabpanel" class="tab-pane" id="scheduletemplate-setting-tab">
-                    @await Html.PartialAsync("../Shared/_EmailEditor")
-                </div> *@
+                @if (!isSelfHosted)
+                {
+                    <div role="tabpanel" class="tab-pane" id="scheduletemplate-setting-tab">
+                        @await Html.PartialAsync("../Shared/_EmailEditor")
+                    </div>
+                }
                 <div role="tabpanel" class="tab-pane" id="show-report-designer-setting-tab">
                     <div id="dashboard-settings-body" class="admin-page-body">
                         <div class="row input-field-wrapper no-padding">
                             <div class="row">
                                 <div class="row col-8 field-container-dashboard">
                                     <label class="col-md-4 app-textbox-label activation">
-                                        [[[Show Sample Data]]]
+                                        @T["Show Sample Data"]
                                     </label>
                                     <div class="col-md-2 d-flex align-items-center justify-content-center gap-2">
                                         <span class="material-switch text-left">
@@ -148,7 +155,7 @@
                                         </span>
                                         <div class="tool-tip col-md-1">
                                             <span class="dropdown-bs-toggle" data-bs-toggle="dropdown"><span class="su su-info" title=""></span></span>
-                                            <div class="dropdown-menu" role="menu">[[[If disabled, Import Sample Data option will not be shown in Report Designer.]]]</div>
+                                            <div class="dropdown-menu" role="menu">@T["If disabled, Import Sample Data option will not be shown in Report Designer."]</div>
                                         </div>
                                     </div>
                                 </div>
@@ -162,11 +169,11 @@
             </div>
         </div>
         <div class="admin-page-actions col-12">
-            <a href="@Url.Action("reports", "reports")" class="secondary-button app-btn-secondary float-end" id="cancel-dashboard-settings" title="">[[[Cancel]]]</a>
-            <input type="button" title="" data-url="@Url.Action("UpdateReportSettings", "administration")" id="update-dashboard-settings" class="primary-button app-btn-primary float-end" value="[[[Save]]]" />
-            <input type="button" title="" data-url="@Url.Action("UpdateScheduleSettings", "administration")" id="update-schedule-settings" style="display: none;" class="primary-button app-btn-primary float-end" value="[[[Save]]]" />
-            <input type="button" title="" data-url="@Url.Action("UpdateEmailContent", "administration")" id="update-scheduletemplate-settings" style="display: none;" class="primary-button app-btn-primary float-end" value="[[[Save]]]" />
-            <input type="button" title="" data-url="@Url.Action("UpdateReportDesignerSettings", "administration")" id="update-report-designer-settings" style="display: none;" class="primary-button app-btn-primary float-end" value="[[[Save]]]" />
+            <a href="@Url.Action("reports", "reports")" class="secondary-button app-btn-secondary float-end" id="cancel-dashboard-settings" title="">@T["Cancel"]</a>
+            <input type="button" title="" data-url="@Url.Action("UpdateReportSettings", "administration")" id="update-dashboard-settings" class="primary-button app-btn-primary float-end" value="@T["Save"]" />
+            <input type="button" title="" data-url="@Url.Action("UpdateScheduleSettings", "administration")" id="update-schedule-settings" style="display: none;" class="primary-button app-btn-primary float-end" value="@T["Save"]" />
+            <input type="button" title="" data-url="@Url.Action("UpdateEmailContent", "administration")" id="update-scheduletemplate-settings" style="display: none;" class="primary-button app-btn-primary float-end" value="@T["Save"]" />
+            <input type="button" title="" data-url="@Url.Action("UpdateReportDesignerSettings", "administration")" id="update-report-designer-settings" style="display: none;" class="primary-button app-btn-primary float-end" value="@T["Save"]" />
         </div>
         @await Html.PartialAsync("_AddDeploymentReport")
     </div>

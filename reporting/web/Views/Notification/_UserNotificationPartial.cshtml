@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = null;
     var globalAppSettings = _globalAppSettings;
     var idPAvatarUrl = globalAppSettings.SystemSettings.IDPUrl + "/User/Avatar";
@@ -6,6 +6,8 @@
 }
 
 <script nonce="@Context.Items["ScriptNonce"]">
+    var isHideGuidInUrl = @ServerAppConfig.IsHideGuidInUrl.ToString().ToLower();
+    var notificationLinkTarget = "@targetValue";
     var userSystemnotificationUrl = "@Url.Action("getnotificationsonrequest", "notification")";
     var viewUrl = "@Url.Action("Reports", "Reports")";
     @*var viewWidgetUrl = "@Url.Action("widgets", "widgets")";*@
@@ -14,8 +16,8 @@
 <div id="user-notification-container" class="col-12 no-padding" style="display:none">
     <div class="notification-header col-12">
         <span id="close-user-notification" class="su su-arrow-back"></span>
-        <span class="notification-title">[[[Notifications]]]</span>
-        <a id="user-notification-settings-link" class="notification-setting-link" href="@Url.Action("Profilepage","User")" style="display:none;">[[[SETTINGS]]]</a>
+        <span class="notification-title">@T["Notifications"]</span>
+        <a id="user-notification-settings-link" class="notification-setting-link" href="@Url.Action("Profilepage","User")" style="display:none;">@T["SETTINGS"]</a>
     </div>
     <div id="notification-content" class="notification-content-container-partial col-12 no-padding">
         <ul id="notification-list-ul" class="notification-list-ul"></ul>
@@ -40,15 +42,15 @@
         </div>
         <div id="no-more-notification-info" class="additional-content col-12" style="display:none;">
             <div>
-                <h5>[[[No more notifications found]]]</h5>
+                <h5>@T["No more notifications found"]</h5>
             </div>
         </div>
         <div id="no-notification-info" class="additional-content" style="display:none;">
             <div>
                 <img src="@GlobalAppSettings.CdnDomain/static/default-pages/v1/notifications.svg" />
-                <h5>[[[Notification]]]</h5>
-                <p>[[[When your team starts working on things, notifications will show up here.]]]</p>
-                <a href="@Url.Action("Profilepage","User")">[[[Notification settings]]]</a>
+                <h5>@T["Notification"]</h5>
+                <p>@T["When your team starts working on things, notifications will show up here."]</p>
+                <a href="@Url.Action("Profilepage","User")">@T["Notification settings"]</a>
             </div>
         </div>
     </div>

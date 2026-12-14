@@ -1,9 +1,9 @@
-﻿@using System.Configuration
+@using System.Configuration
 @using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
-    ViewBag.Title = "[[[Permission Denied]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Permission Denied"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.MessageBox = false;
     var cdnLink = ServerAppConfig.AppSettings.EndPoints.CdnLink.TrimEnd('/');
     var url = new Uri(Context.Request.GetDisplayUrl());
@@ -32,17 +32,17 @@
                 <div class="error-image-center-2">
                     <img src="@GlobalAppSettings.CdnDomain/static/error-pages/v1/access-denied.svg" class="error-image-2">
                 </div>
-                <div class="error-type">[[[Access Denied]]]</div>
+                <div class="error-type">@T["Access Denied"]</div>
                 @if (!isDatasetDesignerPage && requestUrl.IndexOf(reportsPageUrl, StringComparison.OrdinalIgnoreCase) != -1)
                 {
                     <div class="error-text">
-                        [[[You do not have permission to view this report.]]]<br>[[[Please contact your administrator.]]]
+                        @T["You do not have permission to view this report."]<br>@T["Please contact your administrator."]
                     </div>
                 }
                 else
                 {
                     <div class="error-text">
-                        [[[You do not have permission to view this page.]]]<br>[[[Please contact your administrator.]]]
+                        @T["You do not have permission to view this page."]<br>@T["Please contact your administrator."]
                     </div>
                 }
             </div>

@@ -19,7 +19,7 @@ def connect_to_sap_hana(host, port, user, password, database_name):
 # Example usage
 if __name__ == "__main__":
     SAP_HANA_HOST = "saphana_host"
-    SAP_HANA_PORT = "saphana_port"  # Adjust as ne eded
+    SAP_HANA_PORT = "saphana_port"  # Adjust as needed
     SAP_HANA_USER = "saphana_user"
     SAP_HANA_PASSWORD = "saphana_pass"
     SAP_HANA_DATABASE = "saphana_db"

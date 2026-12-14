@@ -1,4 +1,4 @@
-﻿var windowRef;
+var windowRef;
 var licenseKey;
 var getLicenseUrl;
 var licenseToken;
@@ -54,7 +54,7 @@ $(document).ready(function () {
         }
         else {
             $("#file-name").val('');
-            $(".validation-error-message").html("Invalid file type. Please select .lic format only");
+            $(".validation-error-message").html(window.Server.App.LocalizationContent.InvalidLicFileFormat);
             $(".validation-error-message").removeClass("display-none");
         }
 
@@ -221,8 +221,8 @@ function sendData(data, url) {
                     }
                     else if (!data.Status && data.Message != undefined) {
                         $("#customer-email-container, #subscription-id-container, #subscription-name-container,#plan-name-container, #expiry-date-container, #tenant-status-container").addClass("display-none");
-                        data.Message += "<a target='_blank' href='" + getLicenseUrl + "'> here</a>";
-                        $(".validation-error-message").html(data.Message);
+                        var licenseHelpLink = "<br><a target='_blank' href='" + getLicenseUrl + "'>" + window.Server.App.LocalizationContent.LicenseFileHelpLinkText + "</a>";
+                        $(".validation-error-message").html(data.Message + licenseHelpLink);
                         $(".validation-error-message").removeClass("display-none");
                         $("#confirm-license").prop('disabled', true);
                     }

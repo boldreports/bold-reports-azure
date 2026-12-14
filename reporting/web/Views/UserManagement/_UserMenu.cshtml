@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Http.Extensions;
+@using Microsoft.AspNetCore.Http.Extensions;
 @{
     var requestUrl = new Uri(Context.Request.GetDisplayUrl());
     var currentUrl = requestUrl.LocalPath.TrimEnd('/');
@@ -11,7 +11,7 @@
 }
 
 <div class="top-header-sticky">
-    @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", "[[[USER MANAGEMENT]]]" }, { "IsUserManagementHeader", true } })
+    @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", T["USER MANAGEMENT"].Value }, { "IsUserManagementHeader", true } })
 </div>
 <nav id="admin-nav">
     <ul>
@@ -20,7 +20,7 @@
             <li>
                 <a class="admin-menu-item @(currentUrl.Contains("users") || currentUrl.Equals(userHomeUrl, StringComparison.CurrentCultureIgnoreCase) ? "active" : string.Empty)" href="@userListUrl" role="tab">
                     <i class="su su-user-1"></i>
-                    <span>[[[Users]]]</span>
+                    <span>@T["Users"]</span>
                 </a>
             </li>
         }
@@ -29,7 +29,7 @@
             <li>
                 <a class="admin-menu-item @(currentUrl.Contains("groups") ? "active" : string.Empty)" href="@groupListUrl" role="tab">
                     <i class="su su-group-1"></i>
-                    <span>[[[Groups]]]</span>
+                    <span>@T["Groups"]</span>
                 </a>
             </li>
         }

@@ -73,7 +73,7 @@
             if (shouldRunBeforeUnload) {
                 var editedXmlContent = editor.getValue();
                 if (!areXmlStringsEqual(originalXmlContent, editedXmlContent)) {
-                    var confirmationMessage = "[[[You have made modifications. Do you want to close without publishing?]]]";
+                    var confirmationMessage = "@T["You have made modifications. Do you want to close without publishing?"]";
                     (e || window.event).returnValue = confirmationMessage;
                     return confirmationMessage;
                 }
@@ -84,7 +84,7 @@
             var editedXmlContent = editor.getValue();
             var xmlValidation = validateXML(editedXmlContent);
             if (!xmlValidation.isValid) {
-                alertDialog.header = "[[[Invalid XML]]]";
+                alertDialog.header = "@T["Invalid XML"]";
                 showXmlAlertDlg(xmlValidation.err);
                 return;
             }
@@ -98,7 +98,7 @@
                 DataSourceId: "@itemId",
                 Name: decodeHtmlAsString("@itemName"),
                 Description: decodeHtmlAsString("@description"),
-                VersionComment: "[[[Data Source edited as XML]]]",
+                VersionComment: "@T["Data Source edited as XML"]",
                 ItemContent: btoa(editedXmlContent),
                 IsDraft: false
             };
@@ -114,13 +114,13 @@
                         alertMessage(true);
                     }
                     else {
-                        alertDialog.header = "[[[Error: Action Required]]]";
-                        showAlertDlg("[[[An error occurred while publishing the datasource.]]]");
+                        alertDialog.header = "@T["Error: Action Required"]";
+                        showXmlAlertDlg("@T["An error occurred while publishing the datasource."]");
                     }
                 },
                 error: function (xhr, status, error) {
-                    alertDialog.header = "[[[Request Error]]]";
-                    showAlertDlg(xhr.responseJSON ? xhr.responseJSON.message : error);
+                    alertDialog.header = "@T["Request Error"]";
+                    showXmlAlertDlg(xhr.responseJSON ? xhr.responseJSON.message : error);
                 },
                 complete: function () {
                     ejs.popups.hideSpinner(document.getElementById('editor-container'));
@@ -135,13 +135,13 @@
             var className;
             var toastTitle;
             if (status) {
-                toastMessage = "[[[DataSource has been published successfully]]]";
+                toastMessage = "@T["DataSource has been published successfully"]";
                 className = 'e-toast-success';
-                toastTitle = "[[[Success!]]]";
+                toastTitle = "@T["Success!"]";
             } else {
-                toastMessage = "[[[An error occurred while publishing the datasource.]]]";
+                toastMessage = "@T["An error occurred while publishing the datasource."]";
                 className = 'e-toast-danger';
-                toastTitle = "[[[Error!]]]"
+                toastTitle = "@T["Error!"]"
             }
             var toast = new ejs.notifications.Toast({
                 title: toastTitle,

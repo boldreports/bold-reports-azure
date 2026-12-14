@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Http.Extensions;
+@using Microsoft.AspNetCore.Http.Extensions;
 @{
     var requestUrl = new Uri(Context.Request.GetDisplayUrl());
     var currentUrl = requestUrl.LocalPath.TrimEnd('/');
@@ -11,26 +11,26 @@
 }
 
 <div class="top-header-sticky">
-    @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", "[[[PROFILE]]]" } })
+    @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", T["PROFILE"].Value } })
 </div>
 <nav id="admin-nav">
     <ul>
         <li>
             <a id="site-settings-link" class="admin-menu-item @(currentUrl.IndexOf(profilePageUrl, StringComparison.CurrentCultureIgnoreCase) > -1 || currentUrl.Equals(profilePageUrl, StringComparison.CurrentCultureIgnoreCase) ? "active" : string.Empty)" href="@profilePageUrl" role="tab">
                 <i class="su su-user-1"></i>
-                <span>[[[My Profile]]]</span>
+                <span>@T["My Profile"]</span>
             </a>
         </li>
         <li>
             <a id="dashboard-settings-link" class="admin-menu-item @(currentUrl.IndexOf(myPremissionPageUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@myPremissionPageUrl" role="tab">
                 <i class="su su-manage-permission"></i>
-                <span>[[[My Permissions]]]</span>
+                <span>@T["My Permissions"]</span>
             </a>
         </li>
         <li>
             <a id="personal-access-token-link" class="admin-menu-item @(currentUrl.IndexOf(personalAccessTokenPageUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@personalAccessTokenPageUrl" role="tab">
                 <i class="su su-embed"></i>
-                <span>[[[Personal Access Token]]]</span>
+                <span>@T["Personal Access Token"]</span>
             </a>
         </li>
         @if (ServerAppConfig.ShowThemeSettings)
@@ -38,7 +38,7 @@
             <li class="mobile-hidden">
                 <a id="look-and-feel-settings-link" class="admin-menu-item @(currentUrl.IndexOf(lookAndFeelSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@lookAndFeelSettingsUrl">
                     <i class="su su-look-and-feel"></i>
-                    <span>[[[Look and Feel]]]</span>
+                    <span>@T["Look and Feel"]</span>
                 </a>
             </li>
         }
@@ -48,7 +48,7 @@
             <li>
                 <a id="ticket-listing-link" class="admin-menu-item @(currentUrl.IndexOf(supportTicketsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@supportTicketsUrl" role="tab">
                     <i class="su su-concierge-support"></i>
-                    <span>[[[Support Tickets]]]</span>
+                    <span>@T["Support Tickets"]</span>
                 </a>
             </li>
         }
@@ -56,7 +56,7 @@
         @*<li>
             <a id="active-directory-settings-link" class="admin-menu-item @(currentUrl.IndexOf(connectedAccountPageUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@connectedAccountPageUrl" role="tab">
                 <i class="su su-link"></i>
-                <span>[[[Connected Accounts]]]</span>
+                <span>@T["Connected Accounts"]</span>
             </a>
         </li>*@
     </ul>

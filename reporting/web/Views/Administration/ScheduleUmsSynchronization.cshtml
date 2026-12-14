@@ -2,7 +2,7 @@
 
 @{
     var globalAppSettings = _globalAppSettings;
-    ViewBag.Title = globalAppSettings.SystemSettings.OrganizationName + " - [[[Schedule Synchronization Page]]]";
+    ViewBag.Title = T["Schedule Synchronization Page"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.MessageBox = false;
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
     var isSandbox = ServerAppConfig.Sandbox.Reports.Enabled;
@@ -36,25 +36,25 @@
     <input type="hidden" value="@globalAppSettings.SystemSettings.DateFormat" id="dateFormat" />
     <div id="schedule-synchronization-container" class="row admin-page-container">
         <div id="schedule-header" class="col-md-12 import-area admin-page-header float-end">
-            <a href="@Url.Action("user-directory-settings","administration")" title="[[[Ums Settings]]]" class="back-button float-end">
+            <a href="@Url.Action("user-directory-settings","administration")" title="@T["Ums Settings"]" class="back-button float-end">
                 <i class="su su-arrow-back back-navigaion img-size"> </i>
             </a>
             <hgroup>
-                <h2 class="page-title">[[[UMS SYNCHRONIZATION SCHEDULE]]]</h2>
-                <h5 class="page-description">[[[Schedule to synchronize users and groups with Ums]]]</h5>
+                <h2 class="page-title">@T["UMS SYNCHRONIZATION SCHEDULE"]</h2>
+                <h5 class="page-description">@T["Schedule to synchronize users and groups with Ums"]</h5>
             </hgroup>
         </div>
 
         <div class="col-sm-12 col-12 no-padding schedule-info no-margin">
             <div id="enable-checkbox" class="pad-enable display-inline">
                 @Html.CheckBox("enable-schedule", new { @class = "material-checkbox  float-end" })
-                @Html.Label("enable-schedule", "[[[Enable Ums Scheduled Synchronization]]]", new { @id = "schedule-label" })
+                @Html.Label("enable-schedule", T["Enable Ums Scheduled Synchronization"].Value, new { @id = "schedule-label" })
             </div>
             <div id="recursion" class="next-schedule-container display-inline float-end">
                 <div class="next-schedule-label text-right">
-                    @Html.Label("[[[Next Schedule]]] : ")
+                    @Html.Label(string.Empty, T["Next Schedule"].Value + " : ")
                     <span id="next-schedule">
-                        [[[Schedule not started.]]]
+                        @T["Schedule not started."]
                     </span>
                 </div>
                 <div class="col-lg-12  col-sm-12 no-padding no-margin recurrence-information">
@@ -65,25 +65,25 @@
         <div id="schedule-panel" class="admin-page-body col-lg-12">
             <div class="col-sm-12 col-12 no-padding">
                 <div class="col-sm-2 col-2">
-                    @Html.Label("", "[[[Type]]]", new { @class = "app-textbox-label display label-font" })
+                    @Html.Label("", T["Type"].Value, new { @class = "app-textbox-label display label-font" })
                 </div>
                 <div class="col-sm-4 col-4">
-                    <select id="recurrence-type" class="select-picker schedule-dropdown schedule-type" title="[[[Select Recurrence Type]]]"></select>
+                    <select id="recurrence-type" class="select-picker schedule-dropdown schedule-type" title="@T["Select Recurrence Type"]"></select>
                 </div>
             </div>
             <div class="col-sm-12 col-12 no-padding no-margin" id="hourly-schedule-option">
                 <div class="col-sm-12 col-12 no-padding top-margin">
                     <div class="col-sm-2 col-2">
-                        @Html.Label("", "[[[Recurs]]]", new { @class = "app-textbox-label display label-font" })
+                        @Html.Label("", T["Recurs"].Value, new { @class = "app-textbox-label display label-font" })
                     </div>
                     <div class="col-sm-10 col-10">
                         <div class="float-end mar-top">
-                            @Html.Label("every-x-hours", "[[[Every]]]", new { @class = "pointer normal-font notransition" })
+                            @Html.Label("every-x-hours", T["Every"].Value, new { @class = "pointer normal-font notransition" })
                         </div>
                         <div class="clspad float-end top-margin"><input type="text" class="time-format float-end validation-input col-sm-4 col-4 change-event" id="every-x-hours-value" /></div>
                         <div class="clspad float-end"><label for="every-x-hours" class="pointer normal-font float-end" id="time-format">HH:MM</label></div>
                         <div>
-                            <span class="frequency-error">[[[Please enter minimum 10 minutes]]]</span>
+                            <span class="frequency-error">@T["Please enter minimum 10 minutes"]</span>
                         </div>
                     </div>
                 </div>
@@ -91,22 +91,22 @@
             <div class="col-sm-12 col-12 no-padding no-margin cls-options" id="daily-schedule-option">
                 <div class="col-sm-12 col-12 no-padding top-margin">
                     <div class="col-sm-2 col-2">
-                        @Html.Label("", "[[[Recurs]]]", new { @class = "app-textbox-label display label-font" })
+                        @Html.Label("", T["Recurs"].Value, new { @class = "app-textbox-label display label-font" })
                     </div>
                     <div class="col-sm-10 col-10">
                         <div class="float-end mar-top">
                             @Html.RadioButton("daily-recurrence-type", " ", new { @class = "css-radio", @checked = "checked", id = "daily-every-x-days" })
-                            @Html.Label("daily-every-x-days", "[[[Every]]]", new { @class = "float-end app-radio-label normal-font" })
+                            @Html.Label("daily-every-x-days", T["Every"].Value, new { @class = "float-end app-radio-label normal-font" })
                             <div class="float-end mar-top textbox-pad">
                                 @Html.TextBox("every-x-days", null, new { @class = "form-control float-end numeric-text-box" })
                             </div>
                             <div class="clspad float-end month-margin">
-                                @Html.Label("daily-week-days", "[[[day(s)]]]", new { @class = "float-end app-textbox-label" })
+                                @Html.Label("daily-week-days", T["day(s)"].Value, new { @class = "float-end app-textbox-label" })
                             </div>
                         </div>
                         <div class="float-end cls-padleft mar-top">
                             @Html.RadioButton("daily-recurrence-type", " ", new { @class = "css-radio", id = "daily-week-days" })
-                            @Html.Label("daily-week-days", "[[[Every weekday]]]", new { @class = "float-end app-radio-label normal-font" })
+                            @Html.Label("daily-week-days", T["Every weekday"].Value, new { @class = "float-end app-radio-label normal-font" })
                         </div>
                     </div>
                 </div>
@@ -114,14 +114,14 @@
             <div class="col-sm-12 col-12 no-padding cls-options" id="weekly-schedule-option">
                 <div class="col-sm-12 col-12 no-padding no-margin">
                     <div class="col-sm-2 col-2">
-                        @Html.Label("", "[[[Recurs]]]", new { @class = "app-textbox-label display label-font" })
+                        @Html.Label("", T["Recurs"].Value, new { @class = "app-textbox-label display label-font" })
                     </div>
                     <div class="col-sm-10 col-10 no-margin">
-                        <label class="float-end week-margin app-textbox-label">[[[Every]]]</label>
+                        <label class="float-end week-margin app-textbox-label">@T["Every"]</label>
                         <div class="monthly-select week-margin float-end">
                             <input type="text" class="form-control numeric-text-box float-end" id="every-x-weeks">
                         </div>
-                        <label class="clspad float-end week-margin app-textbox-label">[[[week(s)]]]</label>
+                        <label class="clspad float-end week-margin app-textbox-label">@T["week(s)"]</label>
                     </div>
                 </div>
                 <div class="col-sm-12 col-12 no-padding no-margin">
@@ -129,19 +129,19 @@
                     <div class="col-sm-10 col-10 " id="days-check-box">
                         <div id="enable-sunday" class="col-sm-2 col-2 no-padding no-margin">
                             @Html.CheckBox("sun", false, new { @class = "material-checkbox  schedule-checkbox" })
-                            @Html.Label("sun", "[[[Sunday]]]", new { @class = "clspadleft app-checkbox-label normal-font" })
+                            @Html.Label("sun", T["Sunday"].Value, new { @class = "clspadleft app-checkbox-label normal-font" })
                         </div>
                         <div id="enable-monday" class="col-sm-2 col-2 no-padding no-margin">
                             @Html.CheckBox("mon", false, new { @class = "material-checkbox  schedule-checkbox" })
-                            @Html.Label("mon", "[[[Monday]]]", new { @class = "clspadleft app-checkbox-label normal-font" })
+                            @Html.Label("mon", T["Monday"].Value, new { @class = "clspadleft app-checkbox-label normal-font" })
                         </div>
                         <div id="enable-tuesday" class="col-sm-2 col-2 no-padding no-margin">
                             @Html.CheckBox("tues", false, new { @class = "material-checkbox  schedule-checkbox" })
-                            @Html.Label("tues", "[[[Tuesday]]]", new { @class = "clspadleft app-checkbox-label normal-font" })
+                            @Html.Label("tues", T["Tuesday"].Value, new { @class = "clspadleft app-checkbox-label normal-font" })
                         </div>
                         <div id="enable-wednesday" class="col-sm-2 col-3 no-padding no-margin">
                             @Html.CheckBox("wed", false, new { @class = "material-checkbox  schedule-checkbox" })
-                            @Html.Label("wed", "[[[Wednesday]]]", new { @class = "clspadleft app-checkbox-label normal-font" })
+                            @Html.Label("wed", T["Wednesday"].Value, new { @class = "clspadleft app-checkbox-label normal-font" })
                         </div>
                     </div>
                 </div>
@@ -150,15 +150,15 @@
                     <div class="col-sm-10 col-10" id="days-check-box">
                         <div id="enable-thursday" class="col-sm-2 col-2 no-padding no-margin">
                             @Html.CheckBox("thu", false, new { @class = "material-checkbox  schedule-checkbox" })
-                            @Html.Label("thu", "[[[Thursday]]]", new { @class = "clspadleft app-checkbox-label normal-font" })
+                            @Html.Label("thu", T["Thursday"].Value, new { @class = "clspadleft app-checkbox-label normal-font" })
                         </div>
                         <div id="enable-friday" class="col-sm-2 col-2 no-padding no-margin">
                             @Html.CheckBox("fri", false, new { @class = "material-checkbox  schedule-checkbox" })
-                            @Html.Label("fri", "[[[Friday]]]", new { @class = "clspadleft app-checkbox-label normal-font" })
+                            @Html.Label("fri", T["Friday"].Value, new { @class = "clspadleft app-checkbox-label normal-font" })
                         </div>
                         <div id="enable-saturday" class="col-sm-2 col-2 no-padding no-margin">
                             @Html.CheckBox("sat", false, new { @class = "material-checkbox  schedule-checkbox" })
-                            @Html.Label("sat", "[[[Saturday]]]", new { @class = "clspadleft app-checkbox-label normal-font" })
+                            @Html.Label("sat", T["Saturday"].Value, new { @class = "clspadleft app-checkbox-label normal-font" })
                         </div>
                         <div class="col-sm-4 col-4 no-padding no-margin no-float validation-message" id="weekly-day-error-container">
                             <div id="weekly-days-validator"></div>
@@ -169,27 +169,27 @@
             <div class="col-sm-12 col-12 no-padding cls-options" id="monthly-schedule-option">
                 <div class="col-sm-12 col-12 no-padding no-margin">
                     <div class="col-sm-2 col-2">
-                        @Html.Label("", "[[[Recurs]]]", new { @class = "app-textbox-label display label-font" })
+                        @Html.Label("", T["Recurs"].Value, new { @class = "app-textbox-label display label-font" })
                     </div>
                     <div class="col-sm-10 col-10">
                         @Html.RadioButton("monthly", " ", new { @class = "css-radio", @checked = "checked", id = "monthly" })
-                        @Html.Label("monthly", "[[[Day]]]", new { @class = "float-end app-radio-label top-margin normal-font" })
+                        @Html.Label("monthly", T["Day"].Value, new { @class = "float-end app-radio-label top-margin normal-font" })
 
                         <div class="cls-day float-end">
                             @Html.TextBox("monthly-date", null, new { @class = "numeric-text-box float-end" })
                         </div>
-                        @Html.Label("monthly", "[[[of every]]]", new { @class = "float-end app-textbox-label" })
+                        @Html.Label("monthly", T["of every"].Value, new { @class = "float-end app-textbox-label" })
                         <div class="textbox-pad float-end">
                             @Html.TextBox("monthly-every-x-months", null, new { @class = "numeric-text-box float-end" })
                         </div>
-                        @Html.Label("monthly", "[[[month(s)]]]", new { @class = "clspad float-end app-textbox-label" })
+                        @Html.Label("monthly", T["month(s)"].Value, new { @class = "clspad float-end app-textbox-label" })
                     </div>
                 </div>
                 <div class="col-sm-12 col-12 no-padding">
                     <div class="col-sm-2 col-2"></div>
                     <div class="col-sm-10 col-10">
                         @Html.RadioButton("monthly", " ", new { @class = "css-radio", id = "monthly-dow" })
-                        @Html.Label("monthly-dow", "[[[The]]]", new { @class = "float-end app-radio-label normal-font" })
+                        @Html.Label("monthly-dow", T["The"].Value, new { @class = "float-end app-radio-label normal-font" })
                         <div class="i-search-fields  float-end daybox-width">
                             <select id="monthly-dow-week" data-width="110px" class="select-picker schedule schedule-dropdown monthly-select" data-size="5"></select>
                         </div>
@@ -197,11 +197,11 @@
                             <select id="monthly-dow-day" data-width="160px" class="select-picker schedule schedule-dropdown monthly-select" data-size="5"></select>
                         </div>
                         <div class="float-end">
-                            @Html.Label("monthly-dow", "[[[of every]]]", new { @class = "clspad float-end month-margin app-textbox-label" })
+                            @Html.Label("monthly-dow", T["of every"].Value, new { @class = "clspad float-end month-margin app-textbox-label" })
                             <div class="monthly-select float-end">
                                 @Html.TextBox("monthly-dow-every-x-months", null, new { @class = "numeric-text-box float-end" })
                             </div>
-                            @Html.Label("monthly-dow", "[[[month(s)]]]", new { @class = "clspad float-end month-margin app-textbox-label" })
+                            @Html.Label("monthly-dow", T["month(s)"].Value, new { @class = "clspad float-end month-margin app-textbox-label" })
                         </div>
                     </div>
                 </div>
@@ -209,21 +209,21 @@
             <div class="col-sm-12 col-12 no-padding no-top-margin cls-options" id="yearly-schedule-option">
                 <div class="col-sm-12 col-12 no-padding">
                     <div class="col-sm-2 col-2">
-                        @Html.Label("", "[[[Recurs]]]", new { @class = "app-textbox-label display label-font" })
+                        @Html.Label("", T["Recurs"].Value, new { @class = "app-textbox-label display label-font" })
                     </div>
                     <div class="col-sm-10 col-10">
-                        @Html.Label(" ", "[[[Every]]]", new { @class = "float-end app-textbox-label normal-font" })
+                        @Html.Label(" ", T["Every"].Value, new { @class = "float-end app-textbox-label normal-font" })
                         <div class="monthly-select float-end">
                             @Html.TextBox("every-x-years", null, new { @class = "form-control numeric-text-box" })
                         </div>
-                        @Html.Label(" ", "[[[year(s)]]]", new { @class = "clspad float-end app-textbox-label" })
+                        @Html.Label(" ", T["year(s)"].Value, new { @class = "clspad float-end app-textbox-label" })
                     </div>
                 </div>
                 <div class="col-sm-12 col-12 no-padding">
                     <div class="col-sm-2 col-2"></div>
                     <div class="col-sm-10 col-10">
                         @Html.RadioButton("yearly", " ", new { @class = "css-radio", @checked = "checked", id = "yearly" })
-                        @Html.Label("yearly", "[[[The]]]", new { @class = "float-end app-radio-label normal-font" })
+                        @Html.Label("yearly", T["The"].Value, new { @class = "float-end app-radio-label normal-font" })
                         <div class="float-end">
                             <select id="yearly-month" class="select-picker schedule schedule-dropdown monthly-select no-padding left-margin monthbox-width" data-width="160px" data-size="5"></select>
                         </div>
@@ -236,7 +236,7 @@
                     <div class="col-sm-2 col-2"></div>
                     <div class="col-sm-10 col-10">
                         @Html.RadioButton("yearly", " ", new { @class = "css-radio", id = "yearly-dow" })
-                        @Html.Label("yearly-dow", "[[[The]]]", new { @class = "float-end app-radio-label normal-font" })
+                        @Html.Label("yearly-dow", T["The"].Value, new { @class = "float-end app-radio-label normal-font" })
                         <div class="no-margin i-search-fields float-end">
                             <div class="float-end daybox-width">
                                 <select id="yearly-dow-week" data-width="110px" class="select-picker schedule schedule-dropdown monthly-select" data-size="5"></select>
@@ -248,7 +248,7 @@
                             </div>
                         </div>
                         <div class="no-margin i-search-fields  float-end">
-                            @Html.Label("yearly-dow", "[[[of]]]", new { @class = "clspad float-end month-margin app-textbox-label" })
+                            @Html.Label("yearly-dow", T["of"].Value, new { @class = "clspad float-end month-margin app-textbox-label" })
                             <div class="monthly-select float-end yearbox-width">
                                 <select data-width="160px" id="yearly-dow-month" class="select-picker schedule schedule-dropdown" data-size="5"></select>
                             </div>
@@ -257,7 +257,7 @@
                 </div>
             </div>
             <div class="col-sm-12 col-12 no-padding time">
-                <div class="col-sm-2 col-2">@Html.Label("", "[[[Time]]]", new { @class = "app-textbox-label display label-font" })</div>
+                <div class="col-sm-2 col-2">@Html.Label("", T["Time"].Value, new { @class = "app-textbox-label display label-font" })</div>
                 <div class="col-sm-10 col-10">
                     <div class="float-end">@Html.TextBox("start-date", null, new { @class = "form-control time-width" })</div>
                 </div>
@@ -268,9 +268,10 @@
             </div>
         </div>
         <div class="admin-page-actions col-12 col-md-12">
-            <a href="@Url.Content("~/")" class="secondary-button app-btn-secondary float-end" id="cancel-schedule-synchronization" title="">[[[Cancel]]]</a>
-            <input type="button" title="" id="update-schedule-synchronization-bottom" class="primary-button app-btn-primary float-end" value="[[[Save]]]" />
+            <a href="@Url.Content("~/")" class="secondary-button app-btn-secondary float-end" id="cancel-schedule-synchronization" title="">@T["Cancel"]</a>
+            <input type="button" title="" id="update-schedule-synchronization-bottom" class="primary-button app-btn-primary float-end" value="@T["Save"]" />
         </div>
     </div>
 
 }
+

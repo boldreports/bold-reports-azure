@@ -1,4 +1,4 @@
-﻿@{
+@{
     var model = ViewBag.GranularPermissions as Dictionary<object, bool>;
     var isAdmin = _identityResponse.IsAdmin;
     var scopeList = new List<string>()
@@ -44,7 +44,7 @@
     var isValidLicense = false;
     if(ServerAppConfig.IsSelfHosted && !bool.TryParse(ViewBag.IsValidLicense, out isValidLicense))
     {
-        var licenseMessage = GlobalAppSettings.ValidateAndGetLicenseMessage();
+        var licenseMessage = GlobalAppSettings.ValidateAndGetLicenseMessageAsync();
         isValidLicense = licenseMessage == null;
     }
 
@@ -55,7 +55,7 @@
 @if (canShowAdminMenu)
 {
     <div class="top-header-sticky">
-        @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", "[[[SETTINGS]]]" } })
+        @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", T["SETTINGS"].Value } })
     </div>
     <nav id="admin-nav">
         <ul>
@@ -64,7 +64,7 @@
                 <li class="mobile-hidden">
                     <a id="site-settings-link" class="admin-menu-item @((currentUrl.IndexOf(siteSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 || currentUrl.Equals(adminHomeUrl, StringComparison.CurrentCultureIgnoreCase)) ? "active" : string.Empty)" href="@siteSettingsUrl" role="tab">
                         <i class="su su-url"></i>
-                        <span>[[[Site]]]</span>
+                        <span>@T["Site"]</span>
                     </a>
                 </li>
             }
@@ -73,7 +73,7 @@
                 <li>
                     <a id="dashboard-settings-link" class="admin-menu-item @(currentUrl.IndexOf(reportSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@reportSettingsUrl" role="tab">
                         <i class="su su-nav-dashboard"></i>
-                        <span>[[[Reports]]]</span>
+                        <span>@T["Reports"]</span>
                     </a>
                 </li>
             }
@@ -82,7 +82,7 @@
                 <li>
                     <a id="embed-settings-link" class="admin-menu-item @(currentUrl.IndexOf(embedSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@embedSettingsUrl" role="tab">
                         <i class="su su-embed"></i>
-                        <span>[[[Embed]]]</span>
+                        <span>@T["Embed"]</span>
                     </a>
                 </li>
             }
@@ -95,7 +95,7 @@
                         <li>
                             <a id="email-settings-link" class="admin-menu-item @(currentUrl.IndexOf(emailSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 || currentUrl.IndexOf(emailConfigureUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@emailSettingsUrl" role="tab">
                                 <i class="su su-e-mail"></i>
-                                <span>[[[Email]]]</span>
+                                <span>@T["Email"]</span>
                             </a>
                         </li>
                     }
@@ -105,7 +105,7 @@
                     <li class="mobile-hidden">
                         <a id="user-settings-link" class="admin-menu-item @(currentUrl.IndexOf(userSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@userSettingsUrl" role="tab">
                             <i class="su su-user_settings_icon"></i>
-                            <span>[[[Accounts]]]</span>
+                            <span>@T["Accounts"]</span>
                         </a>
                     </li>
                 }
@@ -114,7 +114,7 @@
                     <li class="mobile-hidden">
                         <a id="active-directory-settings-link" class="admin-menu-item @(currentUrl.IndexOf(adSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@adSettingsUrl" role="tab">
                             <i class="su su-user-directory"></i>
-                            <span>[[[User Directories]]]</span>
+                            <span>@T["User Directories"]</span>
                         </a>
                     </li>
                 }
@@ -125,7 +125,7 @@
                 <li>
                     <a id="datasource-settings-link" class="admin-menu-item @(currentUrl.IndexOf(dataConnectorUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@dataConnectorUrl" role="tab">
                         <i class="su su-connector"><i class="su-connector path1" style="padding-right:0"></i></i>
-                        <span>[[[Connectors]]]</span>
+                        <span>@T["Connectors"]</span>
                     </a>
                 </li>
             }
@@ -136,7 +136,7 @@
                     <li class="mobile-hidden">
                         <a id="authentication-settings-link" class="admin-menu-item @(currentUrl.IndexOf(authenticationSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 || (!ServerAppConfig.IsSelfHosted && currentUrl.IndexOf(adSettingsUrl,StringComparison.CurrentCultureIgnoreCase) > -1) ? "active" : string.Empty)" href="@(ServerAppConfig.IsSelfHosted ? authenticationSettingsUrl : adSettingsUrl)" role="tab">
                             <i class="su su-lock"></i>
-                            <span>[[[Authentication]]]</span>
+                            <span>@T["Authentication"]</span>
                         </a>
                     </li>
                 }
@@ -146,7 +146,7 @@
                 <li class="mobile-hidden">
                     <a id="notification-settings-link" class="admin-menu-item @(currentUrl.IndexOf(notificationSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@notificationSettingsUrl" role="tab">
                         <i class="su su-notification-settings"></i>
-                        <span>[[[Notifications]]]</span>
+                        <span>@T["Notifications"]</span>
                     </a>
                 </li>
             }
@@ -158,7 +158,7 @@
                     <li class="mobile-hidden">
                         <a id="cors-settings-link" class="admin-menu-item @(currentUrl.IndexOf(corsSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@corsSettingsUrl">
                             <i class="su su-cors"></i>
-                            <span>[[[CORS Policy]]]</span>
+                            <span>@T["CORS Policy"]</span>
                         </a>
                     </li>
                 }
@@ -168,7 +168,7 @@
                     <li class="mobile-hidden">
                         <a id="cors-settings-link" class="admin-menu-item @(currentUrl.IndexOf(securitySettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@securitySettingsUrl">
                             <i class="su su-security"></i>
-                            <span>[[[Security]]]</span>
+                            <span>@T["Security"]</span>
                         </a>
                     </li>
                 }
@@ -179,7 +179,7 @@
                 <li class="mobile-hidden">
                     <a id="ai-settings-link" class="admin-menu-item @(currentUrl.IndexOf(aiSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@aiSettingsUrl">
                         <i class="su su-ai-model"></i>
-                        <span>[[[AI Settings]]]</span>
+                        <span>@T["AI Settings"]</span>
                     </a>
                 </li>
             }
@@ -191,7 +191,7 @@
                     <li>
                         <a id="notification-settings-link" class="admin-menu-item @(currentUrl.IndexOf(conciergeSupportUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@conciergeSupportUrl" role="tab">
                             <i class="su su-concierge-support"></i>
-                            <span>[[[Support Settings]]]</span>
+                            <span>@T["Support Settings"]</span>
                         </a>
                     </li>
                 }
@@ -205,7 +205,7 @@
                         <li class="mobile-hidden">
                             <a id="license-settings-link" class="admin-menu-item @(currentUrl.IndexOf(manageLicenseSettingsUrl, StringComparison.CurrentCultureIgnoreCase) > -1 ? "active" : string.Empty)" href="@manageLicenseSettingsUrl" role="tab">
                                 <i class="su su-license-settings"></i>
-                                <span>[[[Manage License]]]</span>
+                                <span>@T["Manage License"]</span>
                                 @if (!isValidLicense)
                                 {
                                     <span id="license-notification-indicator"></span>

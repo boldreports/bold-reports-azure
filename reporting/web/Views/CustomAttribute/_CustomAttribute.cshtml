@@ -19,30 +19,31 @@
         <div class="col-12 custom-attribute-div">
             <form class="col-12 no-padding" id="custom-attribute-form" autocomplete="off">
                 <div class="col-12 no-padding">
-                    <label class="custom-attribute-label">[[[Name]]]:</label>
-                    <input id="custom-attribute-name" name="custom-attribute-name" autocomplete="off" class="custom-attribute-input form-control" placeholder="[[[Enter the attribute name.]]]" maxlength="255" autofocus>
+                    <label class="custom-attribute-label">@T["Name"]:</label>
+                    <input id="custom-attribute-name" name="custom-attribute-name" autocomplete="off" class="custom-attribute-input form-control" placeholder="@T["Enter the attribute name."]" maxlength="255" autofocus>
                     <div class="validation-errors"></div>
                 </div>
                 <div class="col-12 no-padding">
-                    <label class="custom-attribute-label">[[[Value]]]:</label>
-                    <textarea id="custom-attribute-value" name="custom-attribute-value" autocomplete="off" class="form-control" placeholder="[[[Enter the attribute value.]]]" maxlength="4000"></textarea>
+                    <label class="custom-attribute-label">@T["Value"]:</label>
+                    <textarea id="custom-attribute-value" name="custom-attribute-value" autocomplete="off" class="form-control" placeholder="@T["Enter the attribute value."]" maxlength="4000"></textarea>
                     <div class="validation-errors"></div>
                 </div>
                 <div class="col-12 no-padding">
-                    <label class="custom-attribute-label">[[[Description]]]:</label>
-                    <textarea id="custom-attribute-descrition" autocomplete="off" class="form-control" placeholder="[[[Write a description about this attribute.]]]" maxlength="1024"> </textarea>
+                    <label class="custom-attribute-label">@T["Description"]:</label>
+                    <textarea id="custom-attribute-descrition" autocomplete="off" class="form-control" placeholder="@T["Write a description about this attribute."]" maxlength="1024"> </textarea>
                 </div>
                 <div class="entry-checkbox">
                     @Html.CheckBox("overwrite-custom-attribute", new { @class = "material-checkbox" })
                     @Html.Hidden("overwrite-custom-attribute")
-                    @Html.Label("overwrite-custom-attribute", "[[[Overwrite attribute]]]", new { @class = "toggle-space" })
+                    @Html.Label("overwrite-custom-attribute", T["Overwrite attribute"].Value, new { @class = "toggle-space" })
                 </div>
                 <div class="entry-checkbox">
                     @Html.CheckBox("encrypt-custom-attribute", new { @class = "material-checkbox" })
                     @Html.Hidden("encrypt-custom-attribute")
-                    @Html.Label("encrypt-custom-attribute", "[[[Encrypt this attribute]]]", new { @class = "toggle-space" })
+                    @Html.Label("encrypt-custom-attribute", T["Encrypt this attribute"].Value, new { @class = "toggle-space" })
                 </div>
             </form>
         </div>
     </div>
 </body>
+

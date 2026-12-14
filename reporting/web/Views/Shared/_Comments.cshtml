@@ -1,4 +1,4 @@
-﻿@using System.Configuration
+@using System.Configuration
 @using Syncfusion.Server.Base.Helpers
 
 @{
@@ -104,25 +104,25 @@
         <div class="header-section col-12 no-padding">
             <div id="header-pane" class="col-10 no-padding">
                 <span class="view-heading col-10 no-padding" id="view-heading" style="display: none">
-                    [[[COMMENTS]]]
+                    @T["COMMENTS"]
                 </span>
             </div>
             <div class="d-flex float-end no-padding" id="close-comment">
-                <a href="#" title="[[[Close]]]" class="PopupClose" style="display: none"><span class="su su-close prevent-default-action"></span></a>
+                <a href="#" title="@T["Close"]" class="PopupClose" style="display: none"><span class="su su-close prevent-default-action"></span></a>
             </div>
         </div>
         <div id="comment_action_area" class="col-12">
-            <input id="comment_action_slider" class="form-control" placeholder="[[[Write a comment]]]" type="text">
+            <input id="comment_action_slider" class="form-control" placeholder="@T["Write a comment"]" type="text">
         </div>
         <div id="comment_submit_container" class="comment-submit-container float-end" style="display: none;">
             <textarea id="rte-post" class="form-control comment-area" maxlength="4000"></textarea>
-            <span class='message'>*[[[4000 characters maximum]]]</span>
+            <span class='message'>*@T["4000 characters maximum"]</span>
             <span class="error-message"></span>
             <div class="post-watch col-12 no-right-padding no-left-padding">
 
                 <div class="col-12 col-md-6 no-right-padding float-end">
-                    <button class="secondary-button app-btn-secondary float-end header-comment-close">[[[Cancel]]]</button>
-                    <input id="post-comment" class="primary-button app-btn-primary float-end" value="[[[Post]]]" type="submit">
+                    <button class="secondary-button app-btn-secondary float-end header-comment-close">@T["Cancel"]</button>
+                    <input id="post-comment" class="primary-button app-btn-primary float-end" value="@T["Post"]" type="submit">
                 </div>
             </div>
         </div>
@@ -132,19 +132,19 @@
                 <div class="watch-txt-container">
                     @if (isItemWatched)
                     {
-                        <span id="watchItem" class="su su-notification-settings watch-action unwatch" title="[[[Unwatch]]]" data-html='false'  data-bs-toggle='tooltip'></span>
+                        <span id="watchItem" class="su su-notification-settings watch-action unwatch" title="@T["Unwatch"]" data-html='false'  data-bs-toggle='tooltip'></span>
                     }
                     else
                     {
-                        <span id="watchItem" class="su su-notification-settings watch-action watch" title="[[[Watch]]]" data-html='false'  data-bs-toggle='tooltip'></span>
+                        <span id="watchItem" class="su su-notification-settings watch-action watch" title="@T["Watch"]" data-html='false'  data-bs-toggle='tooltip'></span>
                     }
                 </div>
                 <span id="comment_count">0</span>
-                <span class="">[[[Comment(s)]]]</span>
+                <span class="">@T["Comment(s)"]</span>
             </div>
             <div id="commentSorting" class="col-6 no-padding">
-                <span class="col-3 sort-new sort-active no-padding">[[[Newest]]]</span>
-                <span class="col-3 sort-old sort-inactive no-padding">[[[Oldest]]]</span>
+                <span class="col-3 sort-new sort-active no-padding">@T["Newest"]</span>
+                <span class="col-3 sort-old sort-inactive no-padding">@T["Oldest"]</span>
             </div>
         </div>
         <div id="parent-scroll-element">

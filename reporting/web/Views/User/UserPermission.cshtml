@@ -1,9 +1,9 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
 
-    ViewBag.Title = "[[[My Permissions]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["My Permissions"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.HelpSiteUrl = GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.MyPermissions);
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
 }
@@ -21,8 +21,8 @@
     <div id="user-permissions-container" class="admin-page-container">
         <div class="admin-page-header col-12">
             <hgroup class="col-8 no-padding">
-                <h1 class="page-title">[[[MY PERMISSIONS]]]</h1>
-                <h5 class="no-padding page-description">[[[View the permissions for the resources you can access.]]]</h5>
+                <h1 class="page-title">@T["MY PERMISSIONS"]</h1>
+                <h5 class="no-padding page-description">@T["View the permissions for the resources you can access."]</h5>
             </hgroup>
         </div>
 

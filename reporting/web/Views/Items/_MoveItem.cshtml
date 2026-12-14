@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 @model string
 
 @{
@@ -46,11 +46,11 @@
         <div class="col-md-12 dialog-header">
             <div class="col-11 no-padding">
                 <span class="su su-move Head-icon"></span>
-                <span class="PopupTitle">[[[Move Report]]]</span>
+                <span class="PopupTitle">@T["Move Report"]</span>
                 <div class="report-name padding10 no-left-padding no-top-padding ellipsis" title="@ViewBag.FullItemName">@ViewBag.FullItemName</div>
             </div>
             <div class="col-1 no-padding">
-                <a href="#" title="[[[Close]]]" class="PopupClose close-dialog prevent-default-action"><span class="su su-close"></span></a>
+                <a href="#" title="@T["Close"]" class="PopupClose close-dialog prevent-default-action"><span class="su su-close"></span></a>
             </div>
         </div>
         @if (TempData["ErrorMessage"] == null)
@@ -58,7 +58,7 @@
             <form class="dialog-body col-12 no-padding copy-move-category" id="move_report_form">
                 <div class="copy-dropdown col-12 padding20 no-bottom-padding" id="item-name-division">
                     <div class="col-3 no-padding text-label">
-                        <div class="float-end">[[[Name]]]<span class="mandatory">*</span></div>
+                        <div class="float-end">@T["Name"]<span class="mandatory">*</span></div>
                     </div>
                     <div class="col-1 no-padding"></div>
                     <div class="col-8 no-padding">
@@ -67,7 +67,7 @@
                     </div>
                 </div>
                 <div class="copy-dropdown col-12 padding20 no-bottom-padding no-top-padding bottom-margin30" id="action-category-division">
-                    <div class="col-3 no-padding text-label"><div class="float-end">[[[Move to Category]]]</div></div>
+                    <div class="col-3 no-padding text-label"><div class="float-end">@T["Move to Category"]</div></div>
                     <div class="col-1 no-padding"></div>
                     @if (canCreateCategory)
                     {
@@ -75,7 +75,7 @@
                             <input id="CategoryList" style="width:230px; height:10px;" />
                             <div id="categorylist_validation" class="validation-message text"></div>
                             <span class="input-group-btn no-padding" id="add-new-category">
-                            <button class="btn btn-default" style="padding:4px 10px; width:38px;" type="button" title="[[[Add new Category]]]" data-bs-toggle="tooltip"><span class="su-add" style="font-size:12px;"></span></button>
+                            <button class="btn btn-default" style="padding:4px 10px; width:38px;" type="button" title="@T["Add new Category"]" data-bs-toggle="tooltip"><span class="su-add" style="font-size:12px;"></span></button>
                         </span>
                         </div>
                         
@@ -103,11 +103,11 @@
                     @{
                         if (ViewBag.Action == "Move")
                         {
-                            <input type="button" id="MoveButton" title="" class="app-button app-primary-button app-btn-primary" value="[[[Move]]]" />
+                            <input type="button" id="MoveButton" title="" class="app-button app-primary-button app-btn-primary" value="@T["Move"]" />
                         }
 
                     }
-                    <input type="button" id="CancelButton" title="" class="app-button app-secondary-button app-btn-secondary PopupClose" value="[[[Cancel]]]" />
+                    <input type="button" id="CancelButton" title="" class="app-button app-secondary-button app-btn-secondary PopupClose" value="@T["Cancel"]" />
                 </div>
             </div>
 
@@ -121,7 +121,7 @@
                 </div>
                 <div class="col-12 dialog-footer no-right-padding no-left-padding dialog-footer-position" id="action-button-division">
                     <div class="col-12 no-padding text-center">
-                        <input type="button" id="CancelButton" title="" class="app-button app-secondary-button app-btn-secondary" value="[[[OK]]]" />
+                        <input type="button" id="CancelButton" title="" class="app-button app-secondary-button app-btn-secondary" value="@T["OK"]" />
                     </div>
                 </div>
             </div>

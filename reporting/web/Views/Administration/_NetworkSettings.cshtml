@@ -44,9 +44,9 @@
                 $('[data-bs-toggle="tooltip"]').tooltip({ container: $('body') });
             },
             columns: [
-                { field: 'RuleName', headerText: '[[[Name]]]', width: 90, allowSorting: true, allowFiltering: false },
-                { field: 'IPAddress', headerText: '[[[IP Address]]]', width: 70, allowSorting: true, allowFiltering: false },
-                { field: 'IPAddressType', headerText: '[[[Type]]]', width: 60, allowSorting: true, allowFiltering: false },
+                { field: 'RuleName', headerText: '@T["Name"]', width: 90, allowSorting: true, allowFiltering: false },
+                { field: 'IPAddress', headerText: '@T["IP Address"]', width: 70, allowSorting: true, allowFiltering: false },
+                { field: 'IPAddressType', headerText: '@T["Type"]', width: 60, allowSorting: true, allowFiltering: false },
                 { headerText: '', width: 10, template: true, templateID: "#application-edit" },
                 { headerText: '', width: 15, template: true, templateID: "#application-delete" },
             ]
@@ -61,20 +61,20 @@
                 <div class="info-label">
                     @Html.CheckBox("restrict-ipwhitelist-enabled", (bool)@networkSettingsIsEnabled, new { @class = "material-checkbox" })
                     <label for="restrict-ipwhitelist-enabled" id="restrict-ipwhitelist-label">
-                        [[[Enable IP Allowlisting]]]
+                        @T["Enable IP Allowlisting"]
                     </label>
                 </div>
             </div>
             <div class="info-message">
-                <span>[[[Enabling this option will permit requests from allowlisted IP addresses. However, activating this feature won't immediately enforce the IP allowlist. Please specify the IP addresses to be allowlisted and then click <b>Save</b> to apply the changes.]]]</span>
+                <span>@T["Enabling this option will permit requests from allowlisted IP addresses. However, activating this feature won't immediately enforce the IP allowlist. Please specify the IP addresses to be allowlisted and then click <b>Save</b> to apply the changes."]</span>
             </div>
             <div class="whitelisting-info">
                 <div class="ipaddress-info float-start">
-                    <span>@string.Format("[[[Please add your current IP address, {0}, to the allowlist. After adding all required IP addresses, save these changes.]]]", currentUserIP)</span>
+                    <span>@string.Format(@T["Please add your current IP address, {0}, to the allowlist. After adding all required IP addresses, save these changes."].Value, currentUserIP)</span>
                 </div>
                 <div id="create-rule" class="float-end">
                     <button class="primary-button app-btn-primary float-end" data-bs-toggle="tooltip" id="add-rule-btn" data-bs-placement="top" title="Add new Rule">
-                        <span>[[[Add IP Address]]]</span>
+                        <span>@T["Add IP Address"]</span>
                     </button>
                 </div>
             </div>

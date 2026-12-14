@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     Layout = null;
@@ -13,6 +13,8 @@
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
     var isSandbox = ServerAppConfig.Sandbox.Reports.Enabled;
     var userreportsCount = itemsCount != null ? itemsCount.ContainsKey(ItemType.Report) ? itemsCount[ItemType.Report] : 0 : 0;
+    //// A user who can create reports only in their My Reports category gets just "Start from Scratch" and "Upload Report(s)".
+    var isMyReportsCreateOnly = ViewBag.IsMyReportsCreateOnly == true;
 }
 <script nonce="@Context.Items["ScriptNonce"]">
     var isDraftExistUrl = "@Url.Action("IsDraftExist", "items")";
@@ -36,11 +38,11 @@
                 <div class="create-dashboard-header-title">
                     @if (isItemPageRequested && itemPermissions != null && itemPermissions.ContainsKey(ItemType.Report) && itemPermissions[ItemType.Report] || (itemPermissions.ContainsKey(ItemType.Dataset) && (itemPermissions[ItemType.Dataset])) || (itemPermissions.ContainsKey(ItemType.Datasource) && (itemPermissions[ItemType.Datasource])) || (itemPermissions.ContainsKey(ItemType.Schedule) && (itemPermissions[ItemType.Schedule])))
                     {
-                        <label>[[[Create Report]]]</label>
+                        <label>@T["Create Report"]</label>
                     }
                     else
                     {
-                        <label>[[[Support Request]]]</label>
+                        <label>@T["Support Request"]</label>
                     }
                 </div>
             </div>
@@ -54,12 +56,12 @@
                                     <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/blank-dashboard.svg">
                                 </div>
                                 <div class="create-item-list-title">
-                                    <label>[[[Start from Scratch]]]</label><br>
-                                    <span>[[[Start with a new report.]]]</span>
+                                    <label>@T["Start from Scratch"]</label><br>
+                                    <span>@T["Start with a new report."]</span>
                                 </div>
                             </div>
                         </li>
-                        if (ServerAppConfig.EnableMultiTabbedReports)
+                        if (ServerAppConfig.EnableMultiTabbedReports && !isMyReportsCreateOnly)
                         {
                             <li id="create-multitab-dashboard">
                                 <div class="create-item-list-section">
@@ -67,13 +69,13 @@
                                         <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/create-multitab-dashboard.svg">
                                     </div>
                                     <div class="create-item-list-title">
-                                        <label>[[[Multi-Tabbed Report]]]</label><br>
-                                        <span>[[[Create a multi-tabbed report by adding two or more reports]]]</span>
+                                        <label>@T["Multi-Tabbed Report"]</label><br>
+                                        <span>@T["Create a multi-tabbed report by adding two or more reports"]</span>
                                     </div>
                                 </div>
                             </li>
                         }
-                        if (ServerAppConfig.IsSelfHosted && showImport)
+                        if (ServerAppConfig.IsSelfHosted && showImport && !isMyReportsCreateOnly)
                         {
                             if (!ServerAppConfig.IsHideSampleReports)
                             {
@@ -83,8 +85,8 @@
                                             <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/template-dashboard.svg">
                                         </div>
                                         <div class="create-item-list-title">
-                                            <label>[[[Sample Reports]]]</label><br>
-                                            <span>[[[Explore the sample reports gallery.]]]</span>
+                                            <label>@T["Sample Reports"]</label><br>
+                                            <span>@T["Explore the sample reports gallery."]</span>
                                         </div>
                                     </div>
                                 </li>
@@ -97,8 +99,8 @@
                                             <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/template-report-part.svg">
                                         </div>
                                         <div class="create-item-list-title">
-                                            <label>[[[Sample Report Parts]]]</label><br>
-                                            <span>[[[Explore the sample report parts gallery.]]]</span>
+                                            <label>@T["Sample Report Parts"]</label><br>
+                                            <span>@T["Explore the sample report parts gallery."]</span>
                                         </div>
                                     </div>
                                 </li>
@@ -113,8 +115,8 @@
                                         <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/upload-report.svg">
                                     </div>
                                     <div class="create-item-list-title">
-                                        <label>[[[Upload Report(s)]]]</label><br>
-                                        <span>[[[Upload your RDL file to the server.]]]</span>
+                                        <label>@T["Upload Report(s)"]</label><br>
+                                        <span>@T["Upload your RDL file to the server."]</span>
                                     </div>
                                 </div>
                             </li>
@@ -129,8 +131,8 @@
                                     <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/support.svg">
                                 </div>
                                 <div class="create-item-list-title">
-                                    <label>[[[Support]]]</label><br>
-                                    <span>[[[Having trouble? Contact our dedicated support team now]]]</span>
+                                    <label>@T["Support"]</label><br>
+                                    <span>@T["Having trouble? Contact our dedicated support team now"]</span>
                                 </div>
                             </a>
                         </li>
@@ -149,12 +151,12 @@
                             <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/create-category.svg">
                         </div>
                         <div class="create-item-list-title">
-                            <label>[[[Create Category]]]</label><br>
-                            <span>[[[Create a new category and categorize your reports.]]]</span>
+                            <label>@T["Create Category"]</label><br>
+                            <span>@T["Create a new category and categorize your reports."]</span>
                         </div>
                     </div>
                 </li>}
-                    @if (isItemPageRequested && itemPermissions != null && itemPermissions.ContainsKey(ItemType.Report) && itemPermissions[ItemType.Report])
+                    @if (isItemPageRequested && itemPermissions != null && itemPermissions.ContainsKey(ItemType.Report) && itemPermissions[ItemType.Report] && !isMyReportsCreateOnly)
                     {
                         <li id="create-report-part">
                             <div class="create-item-list-section">
@@ -162,8 +164,8 @@
                                     <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/create-report-part.svg">
                                 </div>
                                 <div class="create-item-list-title">
-                                    <label>[[[Create Report Part]]]</label><br>
-                                    <span>[[[Create a new report part.]]]</span>
+                                    <label>@T["Create Report Part"]</label><br>
+                                    <span>@T["Create a new report part."]</span>
                                 </div>
                             </div>
                         </li>
@@ -182,9 +184,9 @@
                                     <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/create-dataset.svg">
                                 </div>
                                 <div class="create-item-list-title">
-                                    <label>[[[Create Data Source]]]</label><br>
+                                    <label>@T["Create Data Source"]</label><br>
                                     <span>
-                                        [[[Create a new data source from connectors and build a report.]]]
+                                        @T["Create a new data source from connectors and build a report."]
                                     </span>
                                 </div>
                             </div>
@@ -198,9 +200,9 @@
                                     <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/create-dataset.svg">
                                 </div>
                                 <div class="create-item-list-title">
-                                    <label>[[[Create Dataset]]]</label><br>
+                                    <label>@T["Create Dataset"]</label><br>
                                     <span>
-                                        [[[Create a new dataset from connectors and build a report.]]]
+                                        @T["Create a new dataset from connectors and build a report."]
                                     </span>
                                 </div>
                             </div>
@@ -211,15 +213,15 @@
                                     <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/upload-dataset.svg">
                                 </div>
                                 <div class="create-item-list-title">
-                                    <label>[[[Upload Dataset]]]</label><br>
+                                    <label>@T["Upload Dataset"]</label><br>
                                     <span>
-                                        [[[Upload your existing RSD file to the server.]]]
+                                        @T["Upload your existing RSD file to the server."]
                                     </span>
                                 </div>
                             </div>
                         </li>
                     }
-                    @if (isItemPageRequested && itemPermissions != null && itemPermissions.ContainsKey(ItemType.Report) && itemPermissions[ItemType.Report])
+                    @if (isItemPageRequested && itemPermissions != null && itemPermissions.ContainsKey(ItemType.Report) && itemPermissions[ItemType.Report] && !isMyReportsCreateOnly)
                     {
                         <li id="upload-file" data-action="Upload">
                             <div class="create-item-list-section">
@@ -227,9 +229,9 @@
                                     <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/add-file.svg">
                                 </div>
                                 <div class="create-item-list-title">
-                                    <label>[[[Upload File]]]</label><br>
+                                    <label>@T["Upload File"]</label><br>
                                     <span>
-                                        [[[Upload your file to the server.]]]
+                                        @T["Upload your file to the server."]
                                     </span>
                                 </div>
                             </div>
@@ -243,9 +245,9 @@
                                     <img id="templates-img" class="smiley" src="@(GlobalAppSettings.CdnDomain)/static/sidebar/v1/create-schedule.svg">
                                 </div>
                                 <div class="create-item-list-title">
-                                    <label>[[[Schedule]]]</label><br>
+                                    <label>@T["Schedule"]</label><br>
                                     <span>
-                                        [[[Monitor your data in order to recognize emerging trends]]]
+                                        @T["Monitor your data in order to recognize emerging trends"]
                                     </span>
                                 </div>
                             </div>

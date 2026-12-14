@@ -1,4 +1,4 @@
-﻿@{
+@{
     var globalAppSettings = _globalAppSettings;
     var defaultGroupName = ViewBag.GroupName;
     var defaultGroupId = ViewBag.GroupId ?? 0;
@@ -10,10 +10,10 @@
                 <div class="col-md-12 modal-header">
                     <div class="col-8 no-padding">
                         <i class="su su-user-add head-icon"></i>
-                        <span class="modal-title">[[[Add User]]]</span>
+                        <span class="modal-title">@T["Add User"]</span>
                     </div>
                     <div class="col-4 no-padding">
-                        <a id="user-add-dialog-close-link" class="close" title="[[[Close]]]" href="#">
+                        <a id="user-add-dialog-close-link" class="close" title="@T["Close"]" href="#">
                             <i class="su su-close"></i>
                         </a>
                     </div>
@@ -23,18 +23,18 @@
                     @if (globalAppSettings.SystemSettings.IsEmailRequired)
                     {
                         <div class="col-12 form-padding">
-                            <label class="col-4 app-textbox-label text-right">[[[Email address]]]<span class="mandatory">*</span></label>
+                            <label class="col-4 app-textbox-label text-right">@T["Email address"]<span class="mandatory">*</span></label>
                             <div class="col-8 no-left-padding">
-                                <input type="text" id="mailid" maxlength="254" placeholder="[[[Email address]]]" class="form-control validation" name="email-address" data-name="email address" />
+                                <input type="text" id="mailid" maxlength="254" placeholder="@T["Email address"]" class="form-control validation" name="email-address" data-name="email address" />
                                 <span class="useradd-validation-messages" id="invalid-email"></span>
                             </div>
                         </div>
                         @if (ServerAppConfig.IsSelfHosted)
                         {
                             <div class="col-12 form-padding">
-                                <label class="col-4 app-textbox-label text-right">[[[Username]]]<span class="mandatory">*</span></label>
+                                <label class="col-4 app-textbox-label text-right">@T["Username"]<span class="mandatory">*</span></label>
                                 <div class="col-8 no-left-padding">
-                                    <input type="text" id="username" maxlength="254" placeholder="[[[User name]]]" class="form-control validation" name="user-name" data-name="user name" />
+                                    <input type="text" id="username" maxlength="254" placeholder="@T["User name"]" class="form-control validation" name="user-name" data-name="user name" />
                                     <span class="useradd-validation-messages" id="invalid-username"></span>
                                 </div>
                             </div>
@@ -45,16 +45,16 @@
                         @if (ServerAppConfig.IsSelfHosted)
                         {
                             <div class="col-12 form-padding">
-                                <label class="col-4 app-textbox-label text-right">[[[Username]]]<span class="mandatory">*</span></label>
+                                <label class="col-4 app-textbox-label text-right">@T["Username"]<span class="mandatory">*</span></label>
                                 <div class="col-8 no-left-padding">
-                                    <input type="text" id="username" maxlength="254" placeholder="[[[User name]]]" class="form-control validation" name="user-name" data-name="user name" />
+                                    <input type="text" id="username" maxlength="254" placeholder="@T["User name"]" class="form-control validation" name="user-name" data-name="user name" />
                                     <span class="useradd-validation-messages" id="invalid-username"></span>
                                 </div>
                             </div>
                             <div class="col-12 form-padding">
-                                <label class="col-4 app-textbox-label text-right">[[[Email address]]]</label>
+                                <label class="col-4 app-textbox-label text-right">@T["Email address"]</label>
                                 <div class="col-8 no-left-padding">
-                                    <input type="text" id="mailid" maxlength="254" placeholder="[[[Email address]]]" class="form-control validation" name="email-address" data-name="email address" />
+                                    <input type="text" id="mailid" maxlength="254" placeholder="@T["Email address"]" class="form-control validation" name="email-address" data-name="email address" />
                                     <span class="useradd-validation-messages" id="invalid-email"></span>
                                 </div>
                             </div>
@@ -62,35 +62,35 @@
                         else
                         {
                             <div class="col-12 form-padding">
-                                <label class="col-4 app-textbox-label text-right">[[[Email address]]]</label>
+                                <label class="col-4 app-textbox-label text-right">@T["Email address"]</label>
                                 <div class="col-8 no-left-padding">
-                                    <input type="text" id="mailid" maxlength="254" placeholder="[[[Email address]]]" class="form-control validation" name="email-address" data-name="email address" />
+                                    <input type="text" id="mailid" maxlength="254" placeholder="@T["Email address"]" class="form-control validation" name="email-address" data-name="email address" />
                                     <span class="useradd-validation-messages" id="invalid-email"></span>
                                 </div>
                             </div>
                         }
                     }
                     <div class="col-12 form-padding">
-                        <label class="col-4 app-textbox-label text-right">[[[First name]]]<span class="mandatory">*</span></label>
+                        <label class="col-4 app-textbox-label text-right">@T["First name"]<span class="mandatory">*</span></label>
                         <div class="col-8 no-left-padding">
-                            <input type="text" id="firstname" maxlength="254" class="form-control  validation" placeholder="[[[First name]]]" name="first-name" data-name="first name">
+                            <input type="text" id="firstname" maxlength="254" class="form-control  validation" placeholder="@T["First name"]" name="first-name" data-name="first name">
                             <span class="useradd-validation-messages" id="invalid-firstname"></span>
                         </div>
                     </div>
                     <div class="col-12 form-padding last-name">
-                        <label class="col-4 app-textbox-label text-right">[[[Last name]]]</label>
+                        <label class="col-4 app-textbox-label text-right">@T["Last name"]</label>
                         <div class="col-8 no-left-padding">
-                            <input type="text" id="lastname" maxlength="254" class="form-control  validation" placeholder="[[[Last name]]]" name="last-name" data-name="last name">
+                            <input type="text" id="lastname" maxlength="254" class="form-control  validation" placeholder="@T["Last name"]" name="last-name" data-name="last name">
                             <span class="useradd-validation-messages"></span>
                         </div>
                     </div>
                     @if (globalAppSettings.SystemSettings.ActivationType == ActivationType.AutomaticActivation)
                     {
                         <div class="col-12 form-padding password" id="user-password-field">
-                            <label class="col-4 app-textbox-label text-right">[[[Password]]]<span class="mandatory">*</span></label>
+                            <label class="col-4 app-textbox-label text-right">@T["Password"]<span class="mandatory">*</span></label>
                             <div class="col-8 no-left-padding">
                                 <i class="su su-eye view-green show-hide-password"> </i>
-                                <input type="password" id="user-password" maxlength="85" class="form-control validation" placeholder="[[[Password]]]" name="user-password" data-name="user-password">
+                                <input type="password" id="user-password" maxlength="85" class="form-control validation" placeholder="@T["Password"]" name="user-password" data-name="user-password">
                                 <span class="useradd-validation-messages"></span>
                             </div>
                         </div>
@@ -111,7 +111,7 @@
                                             <span class="su su-info" title=""></span>
                                         </span>
                                     <div class="dropdown-menu" role="menu">
-                                        [[[Based on the account settings, the user will be added to the default group - @defaultGroupName.]]]
+                                        @T["Based on the account settings, the user will be added to the default group"] - @defaultGroupName
                                     </div>
                                 </div>
                             </div>
@@ -124,8 +124,8 @@
                 <div class="col-12 modal-footer">
                     <div class="col-4"></div>
                     <div class="col-8 no-padding">
-                        <input type="button" id="add-user" class="primary-button app-btn-primary" value="[[[Add]]]" />
-                        <input type="button" id="cancel-user" class="secondary-button app-btn-secondary popup-close" value="[[[Cancel]]]" />
+                        <input type="button" id="add-user" class="primary-button app-btn-primary" value="@T["Add"]" />
+                        <input type="button" id="cancel-user" class="secondary-button app-btn-secondary popup-close" value="@T["Cancel"]" />
                     </div>
                 </div>
             </form>

@@ -1,5 +1,5 @@
 @using System.Globalization;
-﻿@using System.Runtime.InteropServices;
+@using System.Runtime.InteropServices;
 @using Syncfusion.Server.Base.Helpers
 
 @{
@@ -23,7 +23,7 @@
     var reportServiceUrl = designerServiceUrl + "/api/Designer";
     var reportServiceCdnLink = globalAppSettings.SystemSettings.ReportServiceCdnLink.TrimEnd('/');
     var cdnDomain = GlobalAppSettings.CdnDomain;
-    ViewBag.Title = "[[[Create Data Source]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Create Data Source"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     var isDesignerV2Enabled = ViewBag.IsDesignerV2Enabled;
     var faviconFallbackPath = reportServerResourceUrl + "/cdn/images/application/" + ServerAppConfig.AppSettings.AppBranding.Identifier + "/" + IconFileNames.Favicon;
 }

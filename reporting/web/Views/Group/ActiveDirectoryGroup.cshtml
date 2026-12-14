@@ -1,9 +1,9 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
 
-    ViewBag.Title = "[[[Synchronize Active Directory Groups]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Synchronize Active Directory Groups"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
     ViewBag.HelpSiteUrl = (ViewBag.AdSync > 0) ? GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.SyncADGroups) : ((ViewBag.AzureAdSync > 0) ? GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.SyncAzureAdGroups) : "");
 }
@@ -35,7 +35,7 @@
         <a class="item-name" title="{{:~renderDoubleQuotes(GroupName)}}" data-bs-toggle="tooltip" href="@Url.Action("viewgroup", "group")/{{:GroupId}}" data-groupid="{{:GroupId}}">{{:GroupName}}</a>
     </script>
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="item-name-header">
-        <div class="item-name">[[[Name]]]</div>
+        <div class="item-name">@T["Name"]</div>
     </script>
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="checkbox-row-template">
         <input type="checkbox" class="checkbox-row material-checkbox" name="checkbox-row" data-checked-id="{{:GroupId}}" id="row-check{{:GroupId}}" />
@@ -103,7 +103,7 @@
                         { headerTemplateID: "#checkbox-header-template", template: true, templateID: "#checkbox-row-template", textAlign: ej.TextAlign.Center, width: 20, allowFiltering: false },
                         {
                             allowSorting: true,
-                            headerText: "[[[Name]]]",
+                            headerText: "@T["Name"]",
                             width: 110,
                             headerTemplateID: "#item-name-header",
                             templateID: "#group-profile-template",
@@ -113,7 +113,7 @@
                         {
                             allowSorting: false,
                             allowFiltering: false,
-                            headerText: "[[[ADGroupId]]]",
+                            headerText: "@T["ADGroupId"]",
                             width: 10,
                             cssClass: "activedirectory-group-id",
                             field: "ActiveDirectoryGroupId",
@@ -123,7 +123,7 @@
                         {
                             allowSorting: false,
                             allowFiltering: false,
-                            headerText: "[[[GroupId]]]",
+                            headerText: "@T["GroupId"]",
                             width: 10,
                             cssClass: "group-id",
                             field: "GroupId",
@@ -132,7 +132,7 @@
                         },
                         {
                             field: "GroupDescription",
-                            headerText: "[[[Description]]]",
+                            headerText: "@T["Description"]",
                             allowSorting: true,
                             templateID: "#group-description-template",
                             allowFiltering: true,
@@ -143,7 +143,7 @@
                             allowSorting: false,
                             allowFiltering: false,
                             field: "UsersCount",
-                            headerText: "[[[Users]]]",
+                            headerText: "@T["Users"]",
                             type: "string",
                             width: 60
                         },
@@ -165,7 +165,7 @@
                 enableResize: false,
                 showHeader: false,
                 height: "290px",
-                title: "[[[Add New Group]]]",
+                title: "@T["Add New Group"]",
                 enableModal: true,
                 closeOnEscape: true,
                 close: ''
@@ -177,7 +177,7 @@
                 enableResize: false,
                 showHeader: false,
                 height: "201px",
-                title: "[[[Add New Group]]]",
+                title: "@T["Add New Group"]",
                 enableModal: true,
                 closeOnEscape: true,
                 close: ''
@@ -194,27 +194,27 @@
     @await Html.PartialAsync("../UserManagement/_UserMenu")
     <div class="col-12 sync-container admin-page-container @(ViewBag.ThirdPartyLogins ? string.Empty : "unlock-enterprise-features blur-content")">
         <div class="admin-page-header col-12">
-            <a href="@Url.Action("group","group")" data-bs-toggle="tooltip" data-bs-placement="top" title="[[[Groups]]]" class="back-button float-start">
+            <a href="@Url.Action("group","group")" data-bs-toggle="tooltip" data-bs-placement="top" title="@T["Groups"]" class="back-button float-start">
                 <i class="su su-arrow-back back-navigaion"> </i>
             </a>
             @if (ViewBag.AdSync > 0)
             {
-                <div class="col-7 page-title">[[[Active Directory Synchronization - GROUPS]]] (<span id="group-count">@ViewBag.groupCount</span>)</div>
+                <div class="col-7 page-title">@T["Active Directory Synchronization - GROUPS"] (<span id="group-count">@ViewBag.groupCount</span>)</div>
                 <div class="col-10 page-description">
-                    [[[Select groups to synchronize with Active Directory]]]
+                    @T["Select groups to synchronize with Active Directory"]
                 </div>
             }
             @if (ViewBag.AzureAdSync > 0)
             {
-                <div class="col-7 page-title">[[[Azure AD Synchronization - GROUPS]]] (<span id="group-count">@ViewBag.groupCount</span>)</div>
+                <div class="col-7 page-title">@T["Azure AD Synchronization - GROUPS"] (<span id="group-count">@ViewBag.groupCount</span>)</div>
                 <div class="col-10 page-description">
 
-                    [[[Select groups to synchronize with Azure AD]]]
+                    @T["Select groups to synchronize with Azure AD"]
                 </div>
             }
             <ul class="float-end">
                 <li id="sync-button" class="tab-invisible">
-                    <input type="button" name="SyncGroups" value="[[[Synchronize]]]" title="[[[Synchronize groups with Active Directory]]]" data-bs-toggle="tooltip" data-bs-placement="top" id="syncronize-group" class="primary-button app-btn-primary float-end" />
+                    <input type="button" name="SyncGroups" value="@T["Synchronize"]" title="@T["Synchronize groups with Active Directory"]" data-bs-toggle="tooltip" data-bs-placement="top" id="syncronize-group" class="primary-button app-btn-primary float-end" />
                 </li>
             </ul>
             <input type="hidden" name="GroupCount" id="group-count-text" value="@ViewBag.groupCount" />
@@ -224,14 +224,14 @@
             <div id="search-area" class="float-end">
                 @if (ViewBag.AdSync > 0)
                 {
-                    <input type="text" id="search-ad-groups" class="float-start no-margin" placeholder="[[[Search AD groups]]]" autocomplete="off" />
+                    <input type="text" id="search-ad-groups" class="float-start no-margin" placeholder="@T["Search AD groups"]" autocomplete="off" />
                 }
                 @if (ViewBag.AzureAdSync > 0)
                 {
-                    <input type="text" id="search-ad-groups" class="float-start no-margin" placeholder="[[[Search Azure AD groups]]]" autocomplete="off" />
+                    <input type="text" id="search-ad-groups" class="float-start no-margin" placeholder="@T["Search Azure AD groups"]" autocomplete="off" />
                 }
-                <span class="su close-icon su-inner-close float-end no-margin" id="clear-search" title="[[[Clear search]]]"></span>
-                <span class="su su-search search-icon float-end no-margin search-group" title="[[[Search]]]"></span>
+                <span class="su close-icon su-inner-close float-end no-margin" id="clear-search" title="@T["Clear search"]"></span>
+                <span class="su su-search search-icon float-end no-margin search-group" title="@T["Search"]"></span>
             </div>
 
             <div id="Grid" data-gridName="Group">

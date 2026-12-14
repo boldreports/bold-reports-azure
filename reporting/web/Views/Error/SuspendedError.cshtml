@@ -54,16 +54,16 @@
                     @if (ServerAppConfig.Sandbox.Reports.Enabled)
                     {
                         <div class="suspended-page-title">
-                            [[[Your Report Access is Inactive]]]
+                            @T["Your Report Access is Inactive"]
                         </div>
                         <div class="suspended-page-content">
-                            [[[Your subscription was paused due to inactivity. Do not worry, your data is safe and can be restored.]]]
+                            @T["Your subscription was paused due to inactivity. Do not worry, your data is safe and can be restored."]
                         </div>
                         <div class="suspended-page-content">
-                            [[[To continue using your report, simply reactivate below.]]]
+                            @T["To continue using your report, simply reactivate below."]
                         </div>
                         <div>
-                            <a href="@activateTenantUrl" class="e-control e-btn e-lib e-primary e-flat" id="activate-suspended-tenant">[[[Reactivate My Access]]]</a>
+                            <a href="@activateTenantUrl" class="e-control e-btn e-lib e-primary e-flat" id="activate-suspended-tenant">@T["Reactivate My Access"]</a>
                         </div>
                     }
                     else
@@ -72,16 +72,16 @@
                             Suspended
                         </div>
                         <div class="suspended-page-content">
-                            [[[Subscription to the reports have been suspended.]]]
+                            @T["Subscription to the reports have been suspended."]
                             @if (!ServerAppConfig.IsSelfHosted)
                             {
                                 <div>
-                                    <span>[[[If you are a subscription administrator for ]]]@(globalAppSettings.SystemSettings.OrganizationName)[[[, you can activate your suspended site ]]]<a href='@subscriptionLink' class='redirect-link' target='_blank'>[[[here.]]]</a></span>
+                                    <span>@T["If you are a subscription administrator for "]@(globalAppSettings.SystemSettings.OrganizationName)@T[", you can activate your suspended site "]<a href='@subscriptionLink' class='redirect-link' target='_blank'>@T["here."]</a></span>
                                 </div>
                             }
                             else
                             {
-                                <div>[[[Please contact your System Administrator for more details.]]]</div>
+                                <div>@T["Please contact your System Administrator for more details."]</div>
                             }
                         </div>
                     }

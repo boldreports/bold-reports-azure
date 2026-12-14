@@ -6,7 +6,7 @@
 }
 <!DOCTYPE html>
 <head>
-    <title>[[["Create Slideshow"]]]</title>
+    <title>@T["Create Slideshow"]</title>
     <script>
                 var checkSlideshowNameExistUrl = "@Url.Action("IsslideshowNameExist", "Slideshow")";
                 var createSlideShowUrl = "@Url.Action("AddSlideshow", "Slideshow")";
@@ -43,10 +43,10 @@
                 <div class="col-12 modal-header no-padding">
                     <div class="col-11 no-padding">
                         <span id="multitab-icon" class="su su-multi-tabbed"></span>
-                        <span class="modal-title popup-title slideshow-popup-title ellipsis col-10" data-container='presentation-container'>[[[Create Slideshow]]]</span>
+                        <span class="modal-title popup-title slideshow-popup-title ellipsis col-10" data-container='presentation-container'>@T["Create Slideshow"]</span>
                     </div>
                     <div class="col-1 no-padding float-end">
-                        <a href="#" title="[[[Close]]]" data-bs-toggle='tooltip' data-bs-placement="left" class="create-presentation-popup-close float-end popup-close">
+                        <a href="#" title="@T["Close"]" data-bs-toggle='tooltip' data-bs-placement="left" class="create-presentation-popup-close float-end popup-close">
                             <span class="su su-close"></span>
                         </a>
                     </div>
@@ -55,7 +55,7 @@
                     <div id="presentation-container" class="col-12 create-presentation-container no-padding">
                         <div class="col-5 slideshow-name form-row no-padding">
                             <span class="form-label col-12">
-                                [[[Name]]]
+                                @T["Name"]
                                 <span class="mandatory">*</span>
                             </span>
                             <span class="form-field col-12">
@@ -65,7 +65,7 @@
                         </div>
                         <div class="col-6 category-field form-row no-padding">
                             <span class="form-label col-12">
-                                [[[Category]]]
+                                @T["Category"]
                                 <span class="mandatory">*</span>
                             </span>
                             <span class="form-field col-12">
@@ -73,7 +73,7 @@
                                 @*@if (canCreateCategory)
                                 {
                                     <span class="input-group-btn no-padding" style="vertical-align: top" id="add-new-category">
-                                        <button class="btn btn-default" type="button" title="[[[Add new Category]]]" data-toggle="tooltip"><span class="su-add"></span></button>
+                                        <button class="btn btn-default" type="button" title="@T["Add new Category"]" data-toggle="tooltip"><span class="su-add"></span></button>
                                     </span>
                                 }*@
                                 <span id="multi-tab-category-validation-message" style="display:none" class="ErrorMessage"></span>
@@ -81,7 +81,7 @@
                         </div>
                         <div class="col-7 duration-field form-row no-padding">
                             <span class="form-label col-12">
-                                [[[Duration (Min: 5 & Max: 300 secs)]]]
+                                @T["Duration (Min: 5 & Max: 300 secs)"]
                                 <span class="mandatory">*</span>
                             </span>
                             <span class="form-field col-12">
@@ -95,45 +95,45 @@
                                     <div class="col-12 add-dashboard-widgets-button">
                                         <a class="add-button-content" href="#" tabindex="3">
                                             <span class="su su-add"></span>
-                                            <span class="add-btn-text">[[[Add Reports]]]</span>
+                                            <span class="add-btn-text">@T["Add Reports"]</span>
                                         </a>
                                     </div>
                                     <div class="item-dropdown-container col-12 no-padding" style="display: none">
                                         <div id="item-dropdowns" class="col-10 no-padding">
                                             <div class="form-field col-3 item-type-dropdown">
                                                 <select class="selectpicker" id="select_type" style="width: 100%; margin-bottom: 15px;">
-                                                    <option value="@((int)ItemType.Report)" selected="selected">[[[Dashboards]]]</option>
+                                                    <option value="@((int)ItemType.Report)" selected="selected">@T["Dashboards"]</option>
                                                 </select>
                                             </div>
                                             <div class="form-field col-4 slide-category-dropdown">
-                                                @* <select class="selectpicker" id="select_category" data-size="5" data-live-search="true" title="[[[Select category]]]" style="width: 100%; margin-bottom: 15px;" data-none-results-text="[[[No results match]]]">
-                                                    <option value="" selected="selected" class="hide-option" disabled="disabled">[[[Select category]]]</option>
+                                                @* <select class="selectpicker" id="select_category" data-size="5" data-live-search="true" title="@T["Select category"]" style="width: 100%; margin-bottom: 15px;" data-none-results-text="@T["No results match"]">
+                                                    <option value="" selected="selected" class="hide-option" disabled="disabled">@T["Select category"]</option>
                                                 </select> *@
                                                 <input id="select_category" style="width: 100%; margin-bottom: 15px;" />
                                             </div>
                                             <div class="form-field slide-dashboard-dropdown col-5" style="display: none">
-                                                <select class="selectpicker" id="select_dashboard" data-size="5" data-live-search="true" title="[[[Select report]]]" style="width: 100%; margin-bottom: 15px;" data-none-results-text="[[[No results match]]]">
-                                                    <option value="" selected="selected" class="hide-option" disabled="disabled">[[[Select report]]]</option>
+                                                <select class="selectpicker" id="select_dashboard" data-size="5" data-live-search="true" title="@T["Select report"]" style="width: 100%; margin-bottom: 15px;" data-none-results-text="@T["No results match"]">
+                                                    <option value="" selected="selected" class="hide-option" disabled="disabled">@T["Select report"]</option>
                                                 </select>
                                             </div>
                                             <div class="form-field slide-childdashboard-dropdown col-4" style="display: none">
-                                                <select id="select_childdashboard" data-live-search="true" title="[[[Select tab]]]" name="childdashboardId" class="selectpicker" data-size="5" data-none-results-text="[[[No results match]]]">
-                                                    <option value="" selected="selected" class="hide-option" disabled="disabled">[[[Select tab]]]</option>
+                                                <select id="select_childdashboard" data-live-search="true" title="@T["Select tab"]" name="childdashboardId" class="selectpicker" data-size="5" data-none-results-text="@T["No results match"]">
+                                                    <option value="" selected="selected" class="hide-option" disabled="disabled">@T["Select tab"]</option>
                                                 </select>
                                             </div>
                                             <div class="form-field slide-view-dropdown col-4" style="display: none">
-                                                <select id="select_view" data-live-search="true" title="[[[Select view]]]" name="childdashboardId" class="selectpicker" data-size="5" data-none-results-text="[[[No results match]]]">
-                                                    <option value="" selected="selected" class="hide-option" disabled="disabled">[[[Select view]]]</option>
+                                                <select id="select_view" data-live-search="true" title="@T["Select view"]" name="childdashboardId" class="selectpicker" data-size="5" data-none-results-text="@T["No results match"]">
+                                                    <option value="" selected="selected" class="hide-option" disabled="disabled">@T["Select view"]</option>
                                                 </select>
                                             </div>
                                             <div class="form-field slide-widget-dropdown col-5" style="display: none">
-                                                <select class="selectpicker" id="select_widget" data-size="5" data-live-search="true" title="[[[Select widget]]]" style="width: 100%; margin-bottom: 15px;" data-none-results-text="[[[No results match]]]">
-                                                    <option value="" selected="selected" class="hide-option" disabled="disabled">[[[Select Widget]]]</option>
+                                                <select class="selectpicker" id="select_widget" data-size="5" data-live-search="true" title="@T["Select widget"]" style="width: 100%; margin-bottom: 15px;" data-none-results-text="@T["No results match"]">
+                                                    <option value="" selected="selected" class="hide-option" disabled="disabled">@T["Select Widget"]</option>
                                                 </select>
                                             </div>
                                         </div>
                                         <div class="form-field col-1" id="add-slide-button-container">
-                                            <input type="button" id="add-slide-button" title="[[[Add]]]" class="primary-button float-end" disabled value="Add" />
+                                            <input type="button" id="add-slide-button" title="@T["Add"]" class="primary-button float-end" disabled value="Add" />
                                         </div>
                                         <div class="col-12 no-padding">
                                             <span id="duplicate-item-validation-message" style="display:none" class="ErrorMessage"></span>
@@ -142,6 +142,7 @@
                                 </div>
                                 <div id="show-content" class="col-12 no-padding"></div>
                                 <ul id="sortable" class="col-12 display-dashboard-container no-padding"></ul>
+                                <span id="multitab-size-validation-message" style="display:none" class="ErrorMessage"></span>
                             </div>
                         </div>
                     </div>

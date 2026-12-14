@@ -286,7 +286,7 @@ destination:
 plugins:
   extractors:
     - name: Oracle
-      # Thin Mode only suppported. 
+      # Thin Mode only supported. 
       connectorname: Oracle
       config:
         host: hostname
@@ -656,6 +656,25 @@ plugins:
         username: username
         password: password
         security_token: <>
+      select:
+        - tablename
+      ]]>
+    </yaml>
+  </extractor>
+  <extractor>
+    <name>Salesforce OAuth</name>
+    <yaml>
+      <![CDATA[
+version: 1.0.1
+destination:
+plugins:
+  extractors:
+    - name: Salesforce
+      connectorname: Salesforce
+      config:
+        client_id: {0}
+        client_secret: {1}
+        type: oauth
       select:
         - tablename
       ]]>
@@ -1597,7 +1616,7 @@ plugins:
 	  properties:
         type: reports
 		report: 
-		# atleast one dimensional column should be included
+		# at least one dimensional column should be included
 		columns: 
 		aggregation: 'Daily'
         PredefinedTime: 'LastSevenDays',
@@ -1626,7 +1645,7 @@ plugins:
       properties:
         type: reports
 		report: 
-		# atleast one dimensional column should be included
+		# at least one dimensional column should be included
 		columns: 
 		aggregation: 'Daily'
         PredefinedTime: 'LastSevenDays',

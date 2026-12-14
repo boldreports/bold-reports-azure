@@ -60,7 +60,7 @@
 </head>
 <body>
     <div class="col-12 float-start data-security-container no-padding">
-        <div class="isolation-part @(ViewBag.IsBoldBIMultiTenant ? "" : "d-none")">
+        <div class="isolation-part">
             <h5>@T["Isolation Code"]</h5>
             <div class="data-security-description">
                 @T["Configure row-level security applied to all dashboards in the site. Here, you can set the filter value in a specific column of the data source."]
@@ -140,14 +140,7 @@
         </script>
         <div class="notes-container">
             <h5>@T["Note"]:</h5>
-            @if (ViewBag.IsBoldBIMultiTenant)
-            {
-                <p class="data-security-note">@T["You can configure the isolation code and attribute for this site later."]</p>
-            }
-            else
-            {
-                <p class="data-security-note">@T["You can configure attribute for this site later."]</p>
-            }
+            <p class="data-security-note">@T["You can configure the isolation code and attribute for this site later."]</p>
         </div>
     </div>
     @await Html.PartialAsync("_AddCustomAttribue")

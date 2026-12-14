@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     ViewBag.Title = "_SaveView";
@@ -46,8 +46,8 @@
     <div id="save-view-container" class="dialog">
         <div class="col-md-12 dialog-header">
             <span class="su su-view Head-icon"></span>
-            <span class="PopupTitle">[[[Save View]]]</span>
-            <a href="#" title="[[[Close]]]" class="PopupClose" onclick="closeSaveViewPopup()"><span class="su su-close"></span></a>
+            <span class="PopupTitle">@T["Save View"]</span>
+            <a href="#" title="@T["Close"]" class="PopupClose" onclick="closeSaveViewPopup()"><span class="su su-close"></span></a>
         </div>
         <span id="user-name" type="hidden" value="@ViewBag.userName"></span>
         <span id="user-id" type="hidden" value="@ViewBag.userId"></span>
@@ -55,7 +55,7 @@
             <div>
                 <div class="col-12 padding20 no-bottom-padding" id="item-name-division">
                     <div class="col-4 no-padding text-label">
-                        <div class="float-end">[[[Name]]]<span class="mandatory">*</span></div>
+                        <div class="float-end">@T["Name"]<span class="mandatory">*</span></div>
                     </div>
                     <div class="col-1 no-padding"></div>
                     <div class="col-7 no-padding">
@@ -67,8 +67,8 @@
         </form>
         <div class="col-12 dialog-footer no-right-padding no-left-padding" id="action-button-division">
             <div class="rightAlign">
-                <input type="button" title="" id="save-button" class="btn primary-button app-btn-primary" value=[[[Save]]] />
-                <input type="button" id="cancel-button" title="" class="btn secondary-button app-btn-secondary" value="[[[Cancel]]]" onclick="closeSaveViewPopup()" />
+                <input type="button" title="" id="save-button" class="btn primary-button app-btn-primary" value=@T["Save"] />
+                <input type="button" id="cancel-button" title="" class="btn secondary-button app-btn-secondary" value="@T["Cancel"]" onclick="closeSaveViewPopup()" />
             </div>
         </div>
     </div>

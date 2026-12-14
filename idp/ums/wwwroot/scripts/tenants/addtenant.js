@@ -500,11 +500,6 @@ $(document).ready(function () {
                                 $(this).removeAttr("disabled");
                             }
 
-                            if (isBoldReportsTenantType()) {
-                                $(".isolation-part").removeClass("d-block").addClass("d-none");
-                            } else {
-                                $(".isolation-part").removeClass("d-none").addClass("d-block");
-                            }
                             if ($("#txt-password-db").is(":text")) {
                                 $("#txt-password-db").parent().find(".show-hide-password").click();
                                 $("#txt-password-db").parent().find(".tooltip").css("display", "none");

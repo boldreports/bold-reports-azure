@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @model List<ItemDetail>
 @{
@@ -11,7 +11,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0">
     <title>
-        [[[Select Dataset]]]
+        @T["Select Dataset"]
     </title>
     <script nonce="@Context.Items["ScriptNonce"]">
         var addDatasetUrl = "@Url.Action("AddSharedDataset", "DataSets")";
@@ -49,17 +49,17 @@
     <div id="PopupContainer" class="col-lg-12 no-padding dialog">
         <div class="col-12 dialog-header">
             <span class="su su-dataset Head-icon"></span>
-            <span class="PopupTitle">[[[Select Dataset -]]]</span>
+            <span class="PopupTitle">@T["Select Dataset -"]</span>
             <span class="rdl-dataset-name">@ViewData["sourceName"]</span>
-            <a href="#" title="[[[Close]]]" data-bs-toggle="tooltip" data-bs-placement="bottom" class="PopupClose close-new-dataset-popup"><span class="su su-close"></span></a>
+            <a href="#" title="@T["Close"]" data-bs-toggle="tooltip" data-bs-placement="bottom" class="PopupClose close-new-dataset-popup"><span class="su su-close"></span></a>
 </div>
         <div id="dataset_popup_module" class="dialog-body col-12 no-padding">
             <div class='col-md-12 no-padding no-top-margin' id='new_datasetrsd_tab_content'>
                 <div class='new-dataset-popup-btns dataset-btns'>
                     <div id="dataset_validation" style="color: #A94442; display: none; height: 0;"></div>
                     <div class='create-dataset-btns float-end'>
-                        <input type='button' value='[[[Select]]]' id='publish_dataset' class='btn primary-button app-btn-primary right-margin10' data-mapid="@ViewData["sourceName"]" tabindex="15">
-                        <input type='button' value='[[[Cancel]]]' id="cancel-new-dataset-popup" class='btn secondary-button app-btn-secondary NoStyleCloseClick' tabindex="16">
+                        <input type='button' value='@T["Select"]' id='publish_dataset' class='btn primary-button app-btn-primary right-margin10' data-mapid="@ViewData["sourceName"]" tabindex="15">
+                        <input type='button' value='@T["Cancel"]' id="cancel-new-dataset-popup" class='btn secondary-button app-btn-secondary NoStyleCloseClick' tabindex="16">
                     </div>
                 </div>
             </div>
@@ -68,7 +68,7 @@
             {
                 <div class='col-md-12 share-popup-header no-top-margin'>
                     <div id="dataset_tabs" class="col-md-12">
-                        <span class="dataset-tab-active heading" id="avl_dataset_tab">[[[Available]]]</span>
+                        <span class="dataset-tab-active heading" id="avl_dataset_tab">@T["Available"]</span>
                         <div id="rdl_new_tab_arrow" class="downArrow"></div>
                     </div>
                 </div>
@@ -77,8 +77,8 @@
             <div id='avl_dataset_tab_content' class='col-md-12 no-top-margin rdl-dataset-tab-contents'>
                 <div class='col-md-12 no-top-margin new-dataset-content-holder'>
                     <div id='available_dataset_table_header' class='col-md-12'>
-                        <div class='col-md-10 no-padding no-margin heading'>[[[Dataset]]]</div>
-                        <div class='col-md-2 no-padding no-margin heading'>[[[Created By]]]</div>
+                        <div class='col-md-10 no-padding no-margin heading'>@T["Dataset"]</div>
+                        <div class='col-md-2 no-padding no-margin heading'>@T["Created By"]</div>
                     </div>
                     <div class='col-md-12 no-padding no-margin' id='available_dataset_table_holder'>
                         <table id='available_dataset_table'>

@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <head>
     <script nonce="@Context.Items["ScriptNonce"]">
@@ -17,7 +17,7 @@
                             <span class="modal-title popup-title schedule-popup-title ellipsis col-lg-10 col-10 col-sm-10 col-md-10 no-padding" data-bs-toggle="tooltip" data-bs-placement="bottom" data-container="body" style="font-size:16px;"></span>
                         </div>
                         <div class="col-lg-1 col-1 col-sm-1 col-md-1 no-padding">
-                            <a href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-container="body" title="[[[Close]]]" class="popup-close float-end prevent-default-action"><span class="su su-close"></span></a>
+                            <a href="#" data-bs-toggle="tooltip" data-bs-placement="left" data-container="body" title="@T["Close"]" class="popup-close float-end prevent-default-action"><span class="su su-close"></span></a>
                         </div>
                     </div>
                     <div class="modal-body col-lg-12">
@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-lg-12 modal-footer">
                         <div class="col-12 no-padding">
-                            <input type="button" id="close-button" title="[[[Close]]]" class="app-button app-secondary-button app-btn-secondary float-end popup-close" value="[[[Close]]]" tabindex="-1" />
+                            <input type="button" id="close-button" title="@T["Close"]" class="app-button app-secondary-button app-btn-secondary float-end popup-close" value="@T["Close"]" tabindex="-1" />
                         </div>
                     </div>
                 </div>
@@ -43,8 +43,8 @@
         <div class="fluent-popup-header col-12 no-padding">
             <h4 class="popup-title">
                 <span class="su su-info"></span>
-                <span id="info-dialog-header">[[[Failure Info]]]</span>
-                <button id="close-info-dialog" type="button" title="[[[Close]]]" data-bs-toggle="tool-tip" data-container="body" class="btn-close popup-close close-failure-info float-end" aria-label="Close">
+                <span id="info-dialog-header">@T["Failure Info"]</span>
+                <button id="close-info-dialog" type="button" title="@T["Close"]" data-bs-toggle="tool-tip" data-container="body" class="btn-close popup-close close-failure-info float-end" aria-label="Close">
                     <span class="su su-close"></span>
                 </button>
             </h4>
@@ -54,7 +54,7 @@
         </div>
         <div class="fluent-popup-footer col-12">
             <div class="col-12 no-padding">
-                <button class="app-button app-secondary-button app-btn-secondary close-failure-info" title="Close">[[[Close]]]</button>
+                <button class="app-button app-secondary-button app-btn-secondary close-failure-info" title="Close">@T["Close"]</button>
             </div>
         </div>
     </div>
@@ -64,8 +64,8 @@
         <div class="fluent-popup-header col-12 no-padding">
             <h4 class="popup-title">
                 <span class="su su-info"></span>
-                <span>[[[Row Execution Details]]]</span>
-                <button type="button" title="[[[Close]]]" class="btn-close popup-close close-row-details float-end" aria-label="Close">
+                <span>@T["Row Execution Details"]</span>
+                <button type="button" title="@T["Close"]" class="btn-close popup-close close-row-details float-end" aria-label="Close">
                     <span class="su su-close"></span>
                 </button>
             </h4>
@@ -74,10 +74,10 @@
             <table class="table table-sm" id="row-details-table">
                 <thead>
                     <tr>
-                        <th>[[[Row]]]</th>
-                        <th>[[[Row ID]]]</th>
-                        <th>[[[Status]]]</th>
-                        <th>[[[Message]]]</th>
+                        <th>@T["Row"]</th>
+                        <th>@T["Row ID"]</th>
+                        <th>@T["Status"]</th>
+                        <th>@T["Message"]</th>
                     </tr>
                 </thead>
                 <tbody id="row-details-body"></tbody>
@@ -85,7 +85,7 @@
         </div>
         <div class="fluent-popup-footer col-12">
             <div class="col-12 no-padding">
-                <button class="app-button app-secondary-button app-btn-secondary close-row-details" title="[[[Close]]]">[[[Close]]]</button>
+                <button class="app-button app-secondary-button app-btn-secondary close-row-details" title="@T["Close"]">@T["Close"]</button>
             </div>
         </div>
     </div>
@@ -94,9 +94,9 @@
     <div class="grid-content" title="{{:ExecutionType}}" data-bs-toggle="tooltip">{{:ExecutionType}}</div>
 </script>
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="schedule_status">
-    {{if Status == "Failed"}}
+    {{if Status.toLowerCase() == "@T["Failed"]".toLowerCase()}}
     <span><a id="on-failure-status" class="grid-content schedule-status-link" href="#">{{:Status}}</a></span>
-    {{else Status == "[[[Partially Completed]]]" || Status == "Partially Completed"}}
+    {{else Status == "@T["Partially Completed"]" || Status == "Partially Completed"}}
     <span><a id="on-partial-status" class="grid-content schedule-status-link schedule-partial-status" href="#">{{:Status}}</a></span>
     {{else}}
     <div class="grid-content" title="{{:Status}}" data-bs-toggle="tooltip">{{:Status}}</div>
@@ -134,21 +134,21 @@
                 {
                     template: true,
                     templateID: "#execution_type",
-                    headerText: "[[[Execution Type]]]",
+                    headerText: "@T["Execution Type"]",
                     width: 40,
                     field: "ExecutionType"
                 },
                 {
                     template: true,
                     templateID: "#schedule_status",
-                    headerText: "[[[Status]]]",
+                    headerText: "@T["Status"]",
                     width: 25,
                     field: "Status"
                 },
                 {
                     template: true,
                     templateID: "#executed_date",
-                    headerText: "[[[Execution Date]]]",
+                    headerText: "@T["Execution Date"]",
                     width: 40,
                     field: "ExecutedDateString"
                 },

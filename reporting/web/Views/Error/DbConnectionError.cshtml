@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     Layout = null;
@@ -23,7 +23,7 @@
     <environment exclude="Development,CloudDevelopment">
         <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/connection-error.min.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/connection-error.min.css")" crossorigin="anonymous" />
     </environment>
-    <title>[[[Database Error]]]</title>
+    <title>@T["Database Error"]</title>
     <style>
         #message {
             font-family: RobotoRegular;
@@ -46,12 +46,12 @@
 </head>
 <body>
     <div id="message">
-        <h2>[[[Error establishing a connection to the Report Server application database.]]]</h2>
-        <h3>[[[Possible causes:]]]</h3>
+        <h2>@T["Error establishing a connection to the Report Server application database."]</h2>
+        <h3>@T["Possible causes:"]</h3>
         <ul>
-            <li>[[[The database server may be down.]]]</li>
-            <li>[[[The login credentials for the database might have been changed.]]]</li>
-            <li>[[[The database might have been corrupted.]]]</li>
+            <li>@T["The database server may be down."]</li>
+            <li>@T["The login credentials for the database might have been changed."]</li>
+            <li>@T["The database might have been corrupted."]</li>
         </ul>
     </div>
 </body>

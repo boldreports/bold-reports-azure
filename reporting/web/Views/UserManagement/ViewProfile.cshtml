@@ -15,7 +15,7 @@
     var showActiveUser = (userDetail.Status.ToString() == "Active" && ViewBag.IsAdUser) ? "d-block" : "d-none";
     var showInactive = (showDropdown == "hide" && showActive == "hide" && showActiveUser == "hide") ? "d-block" : "d-none";
     var groupList = ViewBag.GroupList;
-    ViewBag.Title = " [[[User Profile]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["User Profile"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     var idpreferenceId = Context.Session.GetString("idpReferenceId") != null ? Context.Session.GetString("idpReferenceId").ToString() : string.Empty;
     var idPUrl = ServerAppConfig.GetClientServiceUrl(globalAppSettings.SystemSettings.IDPUrl, Context);
     var isProfileTab = ViewBag.ActiveTab == null || ViewBag.ActiveTab == "profile" ? "active" : string.Empty;
@@ -135,11 +135,11 @@
                     $('[data-bs-toggle="tooltip"]').tooltip();
                 },
                 columns: [
-                    { field: 'Name', templateID: "#attribute-name-template", headerText: '[[[Name]]]', width: 40, allowSorting: true, allowFiltering: true },
-                    { field: 'Value', templateID: "#attribute-value-template", headerText: '[[[Value]]]', width: 60, allowSorting: true, allowFiltering: true },
-                    { field: 'Description', templateID: "#attribute-description-template", headerText: '[[[Description]]]', width: 50, allowSorting: true, allowFiltering: true },
-                    { field: 'ModifiedDateString', headerText: '[[[Last Modified]]]', width: 40, allowSorting: true, allowFiltering: false },
-                    { field: 'InheritedFrom', headerText: '[[[Inherited From]]]', templateID: "#inherited", width: 40, allowSorting: true, allowFiltering: false },
+                    { field: 'Name', templateID: "#attribute-name-template", headerText: '@T["Name"]', width: 40, allowSorting: true, allowFiltering: true },
+                    { field: 'Value', templateID: "#attribute-value-template", headerText: '@T["Value"]', width: 60, allowSorting: true, allowFiltering: true },
+                    { field: 'Description', templateID: "#attribute-description-template", headerText: '@T["Description"]', width: 50, allowSorting: true, allowFiltering: true },
+                    { field: 'ModifiedDateString', headerText: '@T["Last Modified"]', width: 40, allowSorting: true, allowFiltering: false },
+                    { field: 'InheritedFrom', headerText: '@T["Inherited From"]', templateID: "#inherited", width: 40, allowSorting: true, allowFiltering: false },
                     { field: 'Options', headerText: '', templateID: "#options", width: 20, allowSorting: false, allowFiltering: false }
                 ]
             });
@@ -188,7 +188,7 @@
                            href="@Url.Action("Index","UserManagement")"
                            data-bs-toggle="tooltip"
                            data-bs-placement="top"
-                           title="[[[Users]]]"
+                           title="@T["Users"]"
                            data-container="body">
                             <i class="su su-arrow-back back-navigaion img-size"> </i>
                         </a>
@@ -203,7 +203,7 @@
                         @if (!isSystemUser && !isSandboxAdmin && hasPermission) 
                         {
                             <a href="@Url.Action("userpermission", "permission")?userId=@userDetail.UserId" title="">
-                                <input type="button" class="link-button app-btn-link" value="[[[Manage Permissions]]]">
+                                <input type="button" class="link-button app-btn-link" value="@T["Manage Permissions"]">
                             </a>
                         }
 
@@ -211,7 +211,7 @@
                                class="primary-button app-btn-primary"
                                id="add-custom-attribute"
                                title=""
-                               value="[[[Add Attribute]]]"
+                               value="@T["Add Attribute"]"
                                data-id="@userDetail.UserId" />
 
                         @if (userDetail.Email.ToLower() != ViewBag.LoggedUser.ToLower() && (isAdmin || (!isAdmin && !userDetail.IsAdmin && permissions[PermissionEntity.UsersandGroups])))
@@ -227,25 +227,25 @@
                                         {
                                             <li id="deactivate-user" class="deactivate-user-option dropdown-submenu @showDeactivateButton">
                                                 <a class="dropdown-option">
-                                                    <span>[[[Deactivate User]]]</span>
+                                                    <span>@T["Deactivate User"]</span>
                                                 </a>
                                             </li>
                                             <li id="activate-user" class="activate-user-option dropdown-submenu @showActivationButton">
                                                 <a class="dropdown-option">
-                                                    <span>[[[Activate User]]]</span>
+                                                    <span>@T["Activate User"]</span>
                                                 </a>
                                             </li>
                                         }
                                         <li id="resend-activation" class="dropdown-submenu @showResendButton">
                                             <a class="dropdown-option">
-                                                <span>[[[Resend Activation Code]]]</span>
+                                                <span>@T["Resend Activation Code"]</span>
                                             </a>
                                         </li>
                                          @if (!userMenu.RestrictManageProfile)
                                          {
                                             <li id="delete-user" class="dropdown-submenu">
                                                 <a class="dropdown-option">
-                                                    <span>[[[Delete User]]]</span>
+                                                    <span>@T["Delete User"]</span>
                                                 </a>
                                             </li>
                                          }
@@ -258,10 +258,10 @@
                 <nav>
                     <ul id="ad-tab-nav" class="nav nav-tabs" role="tablist">
                         <li id="profile-tab" role="presentation" class="nav-item">
-                            <a href="#user-profile-tab" id="user-profile" class="nav-link active" aria-controls="user-profile-tab" role="tab" data-bs-toggle="tab">[[[Profile]]]</a>
+                            <a href="#user-profile-tab" id="user-profile" class="nav-link active" aria-controls="user-profile-tab" role="tab" data-bs-toggle="tab">@T["Profile"]</a>
                         </li>
                         <li id="attribute-tab" role="presentation" class="nav-item">
-                            <a href="#user-attribute-tab" id="user-attribute" class="nav-link" aria-controls="user-attribute-tab" role="tab" data-bs-toggle="tab">[[[Attributes]]]</a>
+                            <a href="#user-attribute-tab" id="user-attribute" class="nav-link" aria-controls="user-attribute-tab" role="tab" data-bs-toggle="tab">@T["Attributes"]</a>
                         </li>
                     </ul>
                 </nav>
@@ -276,35 +276,35 @@
                                     @if (ServerAppConfig.IsSelfHosted)
                                     {
                                         <div class="form-group no-padding line-spacing">
-                                            <label class="label-panel text-end app-textbox-label">[[[Username]]]<span class="mandatory">*</span></label>
+                                            <label class="label-panel text-end app-textbox-label">@T["Username"]<span class="mandatory">*</span></label>
                                             <div class="col-sm-5 col-12 group-list">
-                                                @Html.TextBox("user-username", userDetail.Username, new { id = "user-username", placeholder = "[[[Please enter username]]]", @class = "form-control content-size edit-user-profile-field disable-content", disabled = "disabled", maxlength = "254", minlength = "3" })
+                                                @Html.TextBox("user-username", userDetail.Username, new { id = "user-username", placeholder = @T["Please enter username"].Value, @class = "form-control content-size edit-user-profile-field disable-content", disabled = "disabled", maxlength = "254", minlength = "3" })
                                                 <span id="user-name-validation" class="alert-messages validation-message"></span>
                                             </div>
                                         </div>
                                     }
                                     <div class="form-group no-padding line-spacing">
-                                        <label class="label-panel text-end app-textbox-label">[[[First Name]]]<span class="mandatory">*</span></label>
+                                        <label class="label-panel text-end app-textbox-label">@T["First Name"]<span class="mandatory">*</span></label>
                                         <div class="col-sm-5 col-12 group-list">
-                                            @Html.TextBox("user-firstname", userDetail.FirstName, new { id = "user-firstname", placeholder = "[[[Please enter first name]]]", @class = "form-control content-size edit-user-profile-field disable-content", disabled = "disabled" })
+                                            @Html.TextBox("user-firstname", userDetail.FirstName, new { id = "user-firstname", placeholder = @T["Please enter first name"].Value, @class = "form-control content-size edit-user-profile-field disable-content", disabled = "disabled" })
                                             <span id="first-name-validation" class="alert-messages validation-message"></span>
                                         </div>
                                     </div>
                                     <div class="form-group no-padding line-spacing">
                                         <label class="label-panel text-end app-textbox-label">
-                                            [[[Last Name]]]
+                                            @T["Last Name"]
                                         </label>
                                         <div class="col-sm-5 col-12 group-list">
-                                            @Html.TextBox("user-lastname", userDetail.LastName, new { id = "user-lastname", placeholder = "[[[Please enter last name]]]", @class = "form-control content-size edit-user-profile-field disable-content", disabled = "disabled" })
+                                            @Html.TextBox("user-lastname", userDetail.LastName, new { id = "user-lastname", placeholder = @T["Please enter last name"].Value, @class = "form-control content-size edit-user-profile-field disable-content", disabled = "disabled" })
                                             <span id="last-name-validation" class="alert-messages validation-message"></span>
                                         </div>
                                     </div>
                                     <div class="form-group no-padding line-spacing">
-                                        <label class="label-panel text-end app-textbox-label">[[[Email]]]</label>
+                                        <label class="label-panel text-end app-textbox-label">@T["Email"]</label>
                                         <div class="col-sm-5 col-12 group-list">
                                             @if (ServerAppConfig.IsSelfHosted)
                                             {
-                                                @Html.TextBox("user-email", userDetail.CanShowEmail ? userDetail.Email : string.Empty, new { id = "user-email", placeholder = "[[[Please enter email address]]]", @class = "form-control content-size edit-user-profile-field disable-content", disabled = "disabled", style = "margin-top:0" })
+                                                @Html.TextBox("user-email", userDetail.CanShowEmail ? userDetail.Email : string.Empty, new { id = "user-email", placeholder = @T["Please enter email address"].Value, @class = "form-control content-size edit-user-profile-field disable-content", disabled = "disabled", style = "margin-top:0" })
                                             }
                                             else
                                             {
@@ -314,14 +314,14 @@
                                         </div>
                                     </div>
                                     <div class="form-group no-padding line-spacing">
-                                        <label class="label-panel text-end app-textbox-label">[[[Phone]]]</label>
+                                        <label class="label-panel text-end app-textbox-label">@T["Phone"]</label>
                                         <div class="col-sm-5 col-12 group-list">
-                                            @Html.TextBox("user-phonenumber", userDetail.ContactNumber, new { id = "user-phonenumber", placeholder = "[[[Please enter phone number]]]", @class = "form-control content-size edit-user-profile-field disable-content", disabled = "disabled" })
+                                            @Html.TextBox("user-phonenumber", userDetail.ContactNumber, new { id = "user-phonenumber", placeholder = @T["Please enter phone number"].Value, @class = "form-control content-size edit-user-profile-field disable-content", disabled = "disabled" })
                                             <span id="contact-validation" class="alert-messages validation-message"></span>
                                         </div>
                                     </div>
                                     <div class="form-group no-padding margin-top20" id="group-div">
-                                        <label class="label-panel text-end app-textbox-label" id="groups">[[[Groups]]]</label>
+                                        <label class="label-panel text-end app-textbox-label" id="groups">@T["Groups"]</label>
                                         <div class="col-sm-5 col-12 group-list groups">
                                             @{
                                                 for (var i = 0; i < ViewBag.GroupList.Count; i++)
@@ -334,23 +334,23 @@
                                         </div>
                                     </div>
                                     <div class="form-group no-padding margin-top10" id="activation-status-div">
-                                        <label class="label-panel text-end app-textbox-label">[[[Email Verification]]]</label>
+                                        <label class="label-panel text-end app-textbox-label">@T["Email Verification"]</label>
                                         @if (userDetail.IsActivated)
                                         {
                                             <div id="completed-status" class="col-sm-5 col-12 group-list">
-                                                <span class="badge bg-success">[[[Completed]]]</span>
+                                                <span class="badge bg-success">@T["Completed"]</span>
                                             </div>
                                         }
                                         else
                                         {
                                             <div id="pending-status" class="col-sm-5 col-12 group-list">
-                                                <span class="badge bg-warning">[[[Pending]]]</span>
+                                                <span class="badge bg-warning">@T["Pending"]</span>
                                             </div>
                                         }
                                     </div>
 
                                     <div class="mb-3 margin-top10" id="status-div">
-                                        <label class="label-panel text-end app-textbox-label">[[[Status]]]</label>
+                                        <label class="label-panel text-end app-textbox-label">@T["Status"]</label>
                                         <div id="status-show" class="col-sm-5 col-12 group-list">
                                             @Html.TextBox("status-user", "", new { id = "status-user", @class = "content-size status", @readonly = "readonly" })
                                         </div>
@@ -362,15 +362,15 @@
                                 @if (ServerAppConfig.IsSelfHosted && userDetail.DirectoryType == DirectoryType.Local && (isAdmin || (!isAdmin && !userDetail.IsAdmin)))
                                 {
                                     <div id="edit-button">
-                                        <input type="button" class="secondary-button app-btn-secondary float-end" id="edit" title="" value="[[[Edit Profile]]]">
-                                        <input type="button" class="secondary-button app-btn-secondary float-end popup-close" title="" id="cancel-button" value="[[[Cancel]]]">
-                                        <input type="button" class="primary-button app-btn-primary float-end inactive-content" id="save-button" title="" value="[[[Save]]]">
+                                        <input type="button" class="secondary-button app-btn-secondary float-end" id="edit" title="" value="@T["Edit Profile"]">
+                                        <input type="button" class="secondary-button app-btn-secondary float-end popup-close" title="" id="cancel-button" value="@T["Cancel"]">
+                                        <input type="button" class="primary-button app-btn-primary float-end inactive-content" id="save-button" title="" value="@T["Save"]">
                                     </div>
                                 }
                                 else if (ServerAppConfig.IsSelfHosted && !isAdmin && userDetail.IsAdmin)
                                 {
-                                    <div id="edit-button" class="disabled-edit-button" title="[[[You do not have the privilege to edit the admin user’s profile.]]]" data-bs-toggle="tooltip">
-                                        <input type="button" class="secondary-button float-end diasbled-edit-button-hover" id="edit" value="[[[Edit Profile]]]" disabled="disabled">
+                                    <div id="edit-button" class="disabled-edit-button" title="@T["You do not have the privilege to edit the admin user’s profile."]" data-bs-toggle="tooltip">
+                                        <input type="button" class="secondary-button float-end diasbled-edit-button-hover" id="edit" value="@T["Edit Profile"]" disabled="disabled">
                                     </div>
                                 }
                             }
@@ -383,10 +383,10 @@
                         {
                             if (ServerAppConfig.IsSelfHosted)
                             {
-                                <div id="azure-user-info" class="col-12 no-padding">* [[[Profile editing is not currently supported for Azure Active Directory, Windows Active Directory, Office 365, database, JWT SSO, OAuth and OpenID Connect accounts.]]]</div> }
+                                <div id="azure-user-info" class="col-12 no-padding">* @T["Profile editing is not currently supported for Azure Active Directory, Windows Active Directory, Office 365, database, JWT SSO, OAuth and OpenID Connect accounts."]</div> }
                             else
                             {
-                                <div id="azure-user-info" class="col-12 no-padding">* [[[Profile editing is not currently supported for]]] Azure Active Directory, Office 365, LinkedIn [[[and]]] database [[[accounts.]]]</div>}
+                                <div id="azure-user-info" class="col-12 no-padding">* @T["Profile editing is not currently supported for"] Azure Active Directory, Office 365, LinkedIn @T["and"] database @T["accounts."]</div>}
                         }
                     </div>
                     <div id="user-attribute-tab" role="tabpanel" class="tab-pane @isAttributeTab">
@@ -397,17 +397,17 @@
                         <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="options">
                             <div class="user-hover-options">
                                 {{if AttributeType ==  @((int)AttributeType.User)}}
-                                <a href="#" title="[[[Edit]]]" id="edit-user-attribute" data-bs-toggle="tooltip" data-bs-trigger="hover" data-id="{{:Id}}" data-name="user">
+                                <a href="#" title="@T["Edit"]" id="edit-user-attribute" data-bs-toggle="tooltip" data-bs-trigger="hover" data-id="{{:Id}}" data-name="user">
                                     <i class="su su-edit"></i>
                                 </a>
-                                <a class="delete-class" href="#" title="[[[Remove]]]" id="remove-user-attribute" data-bs-toggle="tooltip" data-bs-trigger="hover" data-id="{{:Id}}" data-name="user">
+                                <a class="delete-class" href="#" title="@T["Remove"]" id="remove-user-attribute" data-bs-toggle="tooltip" data-bs-trigger="hover" data-id="{{:Id}}" data-name="user">
                                     <i class="su su-delete"></i>
                                 </a>
                                 {{else}}
-                                <a class="prevent-default-action" href="#" title="[[[Edit]]]" data-bs-toggle="tooltip" data-bs-trigger="hover" data-content="{{:Id}}">
+                                <a class="prevent-default-action" href="#" title="@T["Edit"]" data-bs-toggle="tooltip" data-bs-trigger="hover" data-content="{{:Id}}">
                                     <i class="su su-edit disabled-icon-color"></i>
                                 </a>
-                                <a class="delete-class prevent-default-action" href="#" title="[[[Remove]]]" data-bs-toggle="tooltip" data-bs-trigger="hover" data-content="{{:Id}}">
+                                <a class="delete-class prevent-default-action" href="#" title="@T["Remove"]" data-bs-toggle="tooltip" data-bs-trigger="hover" data-content="{{:Id}}">
                                     <i class="su su-delete disabled-icon-color"></i>
                                 </a>
                                 {{/if}}
@@ -442,7 +442,7 @@
                             <div class="user-profile-table" cellpadding="20">
                                 <div class="col-12 col-sm-12 col-md-12 col-lg-12 no-padding password-div">
                                     <div class="col-12 col-sm-5 col-md-5 col-lg-4 no-padding label-section text-right">
-                                        @Html.Label("new-password", "[[[New Password]]]", new { @class = "password-label" })
+                                        @Html.Label("new-password", T["New Password"].Value, new { @class = "password-label" })
                                         <span class="mandatory">*</span>
                                     </div>
                                     <div class="col-11 col-sm-6 col-md-4 col-lg-3 password-section">
@@ -454,7 +454,7 @@
                                 </div>
                                 <div id="confirm-password-section" class="col-12 col-sm-12 col-md-12 col-lg-12 no-padding password-div">
                                     <div class="col-12 col-sm-5 col-md-5 col-lg-4 no-padding confirm-section label-section text-right">
-                                        @Html.Label("confirm-password", "[[[Confirm Password]]]", new { @class = "password-label" })
+                                        @Html.Label("confirm-password", T["Confirm Password"].Value, new { @class = "password-label" })
                                         <span class="mandatory">*</span>
                                     </div>
                                     <div class="col-11 col-sm-6 col-md-4 col-lg-3 confirm-section password-section">
@@ -466,7 +466,7 @@
                             </div>
                         </form>
                         <div class="col-1 no-padding button-section">
-                            <input type="button" class="primary-button app-btn-primary password-save-button profile-save-button float-end" value="[[[Update]]]" onclick="onUserChangePasswordClick()">
+                            <input type="button" class="primary-button app-btn-primary password-save-button profile-save-button float-end" value="@T["Update"]" onclick="onUserChangePasswordClick()">
                         </div>
                         <div class="col-12 col-sm-3 col-md-2 col-lg-2 no-padding validation">
                             <h5 id="password-validation" class="password-validate-holder"></h5>
@@ -480,7 +480,7 @@
             <div class="col-md-12 modal-header">
                 <div class="col-8 no-padding">
                     <span class="su su-delete head-icon"></span>
-                    <span class="modal-title">[[[Delete User]]]</span>
+                    <span class="modal-title">@T["Delete User"]</span>
                 </div>
                 <div class="col-4 no-padding">
                     <a href="#" id="delete-dialog-close-link" class="popup-close float-end">
@@ -491,13 +491,13 @@
             </div>
             <div class="modal-body col-12 no-padding">
                 <div class="col-12 no-left-padding no-bottom-padding no-right-padding">
-                    <div class="delete-msg">[[[Are you sure you want to delete the User?]]]</div>
+                    <div class="delete-msg">@T["Are you sure you want to delete the User?"]</div>
                 </div>
             </div>
             <div class="col-12 modal-footer">
                 <div class="col-12 no-padding margin-top float-end">
-                    <input type="button" id="delete-item" class="critical-action-button app-btn-danger margin-right" value="[[[Yes]]]" tabindex="1" autofocus />
-                    <input type="button" id="delete-dialog-close-button" class="secondary-button app-btn-secondary popup-close" value="[[[No]]]" tabindex="2" />
+                    <input type="button" id="delete-item" class="critical-action-button app-btn-danger margin-right" value="@T["Yes"]" tabindex="1" autofocus />
+                    <input type="button" id="delete-dialog-close-button" class="secondary-button app-btn-secondary popup-close" value="@T["No"]" tabindex="2" />
                 </div>
             </div>
         </div>
@@ -509,3 +509,4 @@
     @await Html.PartialAsync("../UserManagement/_LimitUserCreation")
     @await Html.PartialAsync("../CustomAttribute/_CustomAttribute")
 }
+

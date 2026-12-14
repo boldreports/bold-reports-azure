@@ -1,4 +1,4 @@
-﻿@inject ServerPrincipal _identityResponse
+@inject ServerPrincipal _identityResponse
 @{
     var globalAppSettings = _globalAppSettings;
     var userId = _identityResponse.User.UserId;
@@ -32,7 +32,7 @@
     var hideUpdate = iscustomUIProfile && (hideMenusAndOptions || customUI.Profiles[0].Reports.HideUpdate || !(schemes?.Update ?? true));
     var hideEditAsXml = iscustomUIProfile && (hideMenusAndOptions || customUI.Profiles[0].Reports.HideEditAsXml || !(schemes?.EditAsXml ?? true));
     var hideDelete = iscustomUIProfile && (hideMenusAndOptions || customUI.Profiles[0].Reports.HideDelete || !(schemes?.Delete ?? true));
-    var hideExport = iscustomUIProfile && (hideMenusAndOptions || customUI.Profiles[0].Reports.HideExport || !(schemes?.Export ?? true));
+    var hideExport = ServerAppConfig.IsHideExportOption || (iscustomUIProfile && (hideMenusAndOptions || customUI.Profiles[0].Reports.HideExport || !(schemes?.Export ?? true)));
     var hideShare = iscustomUIProfile && (hideMenusAndOptions || customUI.Profiles[0].Reports.HideShare || !(schemes?.Share ?? true));
     var hideOpen = iscustomUIProfile && (hideMenusAndOptions || customUI.Profiles[0].Reports.HideOpen || !(schemes?.Open ?? true));
     var hidePublish = iscustomUIProfile && (hideMenusAndOptions || customUI.Profiles[0].Reports.HidePublish || !(schemes?.Publish ?? true));
@@ -59,7 +59,7 @@
 </script>
 
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="favorite">
-    <span title='{{:IsFavorite ? "[[[Remove from Favorites]]]" : "[[[Add to Favorites]]]"}}' data-is-favorite="{{:IsFavorite}}" data-item-id="{{:Id}}" class='{{:IsFavorite ? "su-favorite" : "su-dis-favorite"}}' id="toggle-favorite-report"></span>
+    <span title='{{:IsFavorite ? "@T["Remove from Favorites"]" : "@T["Add to Favorites"]"}}' data-is-favorite="{{:IsFavorite}}" data-item-id="{{:Id}}" class='{{:IsFavorite ? "su-favorite" : "su-dis-favorite"}}' id="toggle-favorite-report"></span>
 </script>
 
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="description">
@@ -86,31 +86,36 @@
     <div class="grid-hover" data-bs-toggle="tooltip" data-bs-placement="top">
         {{if !IsDraft && @(Convert.ToBoolean(hideOpen).ToString().ToLower()) == false }}
         {{if @(Convert.ToBoolean(isHideGuidInUrl).ToString().ToLower()) == true }}
-            <a class="dashboard-open grid-hover-options " title="[[[Open]]]" href="@dashboardUrl/{{:CategoryName}}/{{:Name}}?showmyreports=1" target="_blank">
+            <a class="dashboard-open grid-hover-options " title="@T["Open"]" href="@dashboardUrl/{{:CategoryName}}/{{:Name}}?showmyreports=1" target="_blank">
                 <i class="su su-external-link"></i>
             </a>
         {{else}}
-            <a class="dashboard-open grid-hover-options " title="[[[Open]]]" href="@dashboardUrl/{{:Id}}/{{:CategoryName}}/{{:Name}}?showmyreports=1" target="_blank">
+            <a class="dashboard-open grid-hover-options " title="@T["Open"]" href="@dashboardUrl/{{:Id}}/{{:CategoryName}}/{{:Name}}?showmyreports=1" target="_blank">
                 <i class="su su-external-link"></i>
             </a>
         {{/if}}
         {{/if}}
        {{if (CanWrite || @(Convert.ToBoolean(isAdmin).ToString().ToLower()) == true) && !IsDraft && @(Convert.ToBoolean(hideEdit).ToString().ToLower()) == false }}
-           <span class="grid-hover-options" title="[[[Edit]]]" data-item-id="{{:Id}}" data-item-name="{{:Name}}" data-category-name="{{:CategoryName}}" data-is-multi-tab-dashboard="{{:IsMultiDashboard}}" id="edit-report">
+           <span class="grid-hover-options" title="@T["Edit"]" data-item-id="{{:Id}}" data-item-name="{{:Name}}" data-category-name="{{:CategoryName}}" data-is-multi-tab-dashboard="{{:IsMultiDashboard}}" id="edit-report">
              <i class="su su-edit"></i>
            </span>
        {{/if}}
        {{if ((CreatedById == @(userId) || @(Convert.ToBoolean(isAdmin).ToString().ToLower()) == true) && ~checkTablet() && IsDraft) && @(Convert.ToBoolean(hideEdit).ToString().ToLower()) == false }}
-           <span class="grid-hover-options" title="[[[Edit]]]" data-item-id="{{:Id}}" data-item-name="{{:Name}}" id="edit-draft-report">
+           <span class="grid-hover-options" title="@T["Edit"]" data-item-id="{{:Id}}" data-item-name="{{:Name}}" id="edit-draft-report">
              <i class="su su-edit"></i>
            </span>
        {{/if}}
        {{if !IsDraft && @(Convert.ToBoolean(hideShare).ToString().ToLower()) == false }}
        {{if @(Convert.ToBoolean(isHideIconBasedOnDnsName).ToString().ToLower()) == false && (@(Convert.ToBoolean(isAdmin).ToString().ToLower()) == true || hasDashboardSharePermission || CreatedById == @(userId))}}
-           <span class="item-permissions grid-hover-options" title="[[[Share]]]" data-created-by-id="{{:CreatedById}}" data-extension="{{:Extension}}" data-is-public="{{:IsPublic}}" data-item-id="{{:Id}}" data-item-name="{{:Name}}" data-category-name="{{:CategoryName}}" data-item-type="{{:ItemType}}" id="share-report-permission">
+           <span class="item-permissions grid-hover-options" title="@T["Share"]" data-created-by-id="{{:CreatedById}}" data-extension="{{:Extension}}" data-is-public="{{:IsPublic}}" data-item-id="{{:Id}}" data-item-name="{{:Name}}" data-category-name="{{:CategoryName}}" data-item-type="{{:ItemType}}" id="share-report-permission">
                 <i class="su su-share"></i>
            </span>
        {{/if}}
+       {{/if}}
+       {{if @(Convert.ToBoolean(hideExport).ToString().ToLower()) == false && !IsMultiDashboard}}
+           <span class="grid-hover-options" title="@T["Export"]" data-item-id="{{:Id}}" data-item-name="{{:Name}}" data-category-id="{{:Id}}" data-category-name="{{:CategoryName}}" id="export-report">
+                <i class="su su-upload"></i>
+           </span>
        {{/if}}  
     </div>
 </script>
@@ -137,7 +142,7 @@
                     {{>Name}}
                 </span>
                 {{if  (IsMultiDashboard)}}
-                    <span class="badge badge-secondary1">[[[Multi-Tab]]]</span>
+                    <span class="badge badge-secondary1">@T["Multi-Tab"]</span>
                 {{/if}}
             </a>
         {{else}}
@@ -157,7 +162,7 @@
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="options">
     <div class="dropdown context-menu">
         {{if @(Convert.ToBoolean(hideContextMenu).ToString().ToLower()) == false }}
-        <span class="dropdown-toggle option-icon" title="[[[Actions]]]" data-bs-toggle="dropdown">
+        <span class="dropdown-toggle option-icon" title="@T["Actions"]" data-bs-toggle="dropdown">
             <i class="su su-options"></i>
         </span>
         {{/if}}
@@ -168,23 +173,23 @@
             <li>
                 <a href="#" ispublic="{{:IsPublic}}" data-item-type="{{:ItemType}}" data-item-name="{{:Name}}" data-item-id="{{:Id}}" class="remove-public option-click" id="remove-public-grid">
                 <i class="su su-remove-public"><span class="su-remove-public path1"></span><span class="su-remove-public path2"></span><span class="su-remove-public path3"></span></i>
-                <span>[[[Make Private]]]</span>
+                <span>@T["Make Private"]</span>
                 </a>
             </li>
             {{/if}}
             {{if @(Convert.ToBoolean(ServerAppConfig.IsSelfHosted).ToString().ToLower()) == false || @(Convert.ToBoolean(ServerAppConfig.EnablePublic).ToString().ToLower()) == true}}
-            {{if @(Convert.ToBoolean(hideMakePublic).ToString().ToLower()) == false || @(Convert.ToBoolean(hideMakePrivate).ToString().ToLower()) == false }}
+            {{if (!IsPublic && @(Convert.ToBoolean(hideMakePublic).ToString().ToLower()) == false) || (IsPublic && @(Convert.ToBoolean(hideMakePrivate).ToString().ToLower()) == false) }}
             <li>
                 {{if !IsPublic && @(Convert.ToBoolean(hideMakePublic).ToString().ToLower()) == false }}
                 <a href="#" ispublic="{{:IsPublic}}" data-item-type="{{:ItemType}}" data-item-name="{{:Name}}" data-item-id="{{:Id}}" data-category-name="{{:CategoryName}}" data-url="{{:~fileUrlEncode(Id)}}" class="make-public option-click" id="make-public-grid">
                     <i class="su su-public"></i>
-                    <span>[[[Make Public]]]</span>
+                    <span>@T["Make Public"]</span>
                 </a>
                 {{/if}}
                 {{if IsPublic && @(Convert.ToBoolean(hideMakePrivate).ToString().ToLower()) == false }}
                 <a href="#" ispublic="{{:IsPublic}}" data-item-type="{{:ItemType}}" data-item-name="{{:Name}}" data-item-id="{{:Id}}" class="remove-public option-click" id="remove-public-grid">
                 <i class="su su-remove-public"><span class="su-remove-public path1"></span><span class="su-remove-public path2"></span><span class="su-remove-public path3"></span></i>
-                <span>[[[Make Private]]]</span>
+                <span>@T["Make Private"]</span>
                 </a>
                 {{/if}}
             </li>
@@ -195,7 +200,7 @@
             <li>
                 <a href="#" data-item-type="{{:ItemType}}" data-item-id="{{:Id}}" data-name="{{:Name}}" data-category="{{:CategoryName}}" class="option-click" id="get-item-link">
                     <i class="su su-link"></i>
-                    <span>[[[Get Link]]]</span>
+                    <span>@T["Get Link"]</span>
                 </a>
             </li>
             {{/if}}
@@ -203,7 +208,7 @@
             <li>
                 <a href="@downloadReportUrl/{{:ItemType}}/{{:Id}}/{{:CategoryName}}/{{:Name}}" id="download-report">
                     <i class="su su-download"></i>
-                    <span>[[[Download Report]]]</span>
+                    <span>@T["Download Report"]</span>
                 </a>
             </li>
             {{/if}}
@@ -212,12 +217,12 @@
                 <li class="dropdown dashboard-views" data-load="true" >
                     <a href="#" data-item-id="{{:Id}}" child-dashboard="{{:IsChildDashboard}}"  category-id="{{:CategoryId}}" parent-category-name="{{:ParentCategoryName}}" category-name="{{:CategoryName}}" data-item-name="{{:Name}}" class="dropdown-toggle views" data-bs-toggle="dropdown" id="report-views">
                         <i class="su su-filter"></i>
-                        <span>[[[Views]]]</span>
+                        <span>@T["Views"]</span>
                     </a>
                     <ul class="dropdown-menu item-views no-padding" role="menu">
                         <li>
                             <span class="view-name" href="#">
-                                [[[Loading...]]]
+                                @T["Loading..."]
                             </span>
                         </li>
                     </ul>
@@ -228,7 +233,7 @@
                 <li>
                     <a class="view-scheduless option-click" href="@Url.Action("Schedules", "Scheduler")?report={{:Name}}" data-item-name="{{:Name}}" target="_blank" id="view-schedules">
                         <i class="su su-nav-schedule"></i>
-                        <span>[[[View Schedules]]]</span>
+                        <span>@T["View Schedules"]</span>
                     </a>
                 </li>
                 {{/if}}
@@ -238,7 +243,7 @@
             <li>
                 <a href="#" class="openInfo option-click" data-item-name="{{:Name}}" data-description="{{:~renderDoubleQuotes(Description)}}" data-item-id="{{:Id}}" data-createdByDisplayName="{{:CreatedByDisplayName}}" data-createdDate="{{:CreatedDate}}" data-modifiedByFullName="{{:ModifiedByFullName}}" data-modifiedDate="{{:ModifiedDate}}" data-categoryName="{{:CategoryName}}" data-isDraft="{{:IsDraft}}" data-itemType="{{:ItemType}}">
                     <i class="su su-info"></i>
-                    <span>[[[Info]]]</span>
+                    <span>@T["Info"]</span>
                 </a>
             </li>
             {{/if}}
@@ -247,7 +252,7 @@
             <li>
                 <a href="#" class="option-click report-security-grid" data-item-id="{{:Id}}" data-item-name="{{:Name}}" data-item-type="{{:ItemType}}" data-category-name="{{:CategoryName}}" id="report-security">
                     <i class="su su-shield"></i>
-                    <span>[[[Security]]]</span>
+                    <span>@T["Security"]</span>
                 </a>
             </li>
             {{/if}}
@@ -257,7 +262,7 @@
             <li>
                 <a href="#" class="ProcessOption option-click" data-item-id="{{:Id}}" data-name="{{:Name}}" data-category="{{:CategoryName}}" id="report-processing-option">
                     <i class="su su-cache_3"></i>
-                    <span>[[[Processing Options]]]</span>
+                    <span>@T["Processing Options"]</span>
                 </a>
             </li>
             {{/if}}
@@ -269,7 +274,7 @@
             <li>
                 <a href="#" data-item-id="{{:Id}}" data-action="Move" class="option-click" id="move-report">
                     <i class="su su-move"></i>
-                    <span>[[[Move]]]</span>
+                    <span>@T["Move"]</span>
                 </a>
             </li>
             {{/if}}
@@ -277,7 +282,7 @@
             <li>
                 <a href="#" data-item-id="{{:Id}}" data-action="Copy" class="option-click" id="copy-report">
                     <i class="su su-copy"></i>
-                    <span>[[[Copy]]]</span>
+                    <span>@T["Copy"]</span>
                 </a>
             </li>
             {{/if}}
@@ -285,19 +290,19 @@
             <li>
                 <a href="#" data-item-id="{{:Id}}" data-action="Clone" class="option-click" id="clone-report">
                     <i class="su su-clone"></i>
-                    <span>[[[Clone]]]</span>
+                    <span>@T["Clone"]</span>
                 </a>
             </li>
             {{/if}}
             {{if @(Convert.ToBoolean(isMasterTenant).ToString().ToLower()) == true && @(Convert.ToBoolean(hidePublish).ToString().ToLower()) == false && !IsMultiDashboard}}
             {{if @(Convert.ToBoolean(ServerAppConfig.IsSelfHosted).ToString().ToLower()) == true }}
             {{if ~checkTablet() }}
-            {{if (CreatedById == @(userId) || @(Convert.ToBoolean(isAdmin).ToString().ToLower()) == true)}}
+            {{if (CanPublish || @(Convert.ToBoolean(isAdmin).ToString().ToLower()) == true)}}
             {{if !IsMultiDashboard }}
             <li>
                 <a href="#" class="option-click" data-action="Publish" data-item-id="{{:Id}}" data-item-name="{{:Name}}" id="tenant-publish-report">
                     <i class="su su-publish"></i>
-                    <span>[[[Publish]]]</span>
+                    <span>@T["Publish"]</span>
                 </a>
             </li>
             {{/if}}
@@ -312,7 +317,7 @@
             <li>
                 <a href="#" data-item-name="{{:Name}}" data-item-id="{{:Id}}" data-category-id="{{:Id}}" data-category-name="{{:CategoryName}}" data-IsMulti-Dashboard="{{:IsMultiDashboard}}" class="option-click" id="create-report-schedule">
                     <i class="su su-nav-schedule"></i>
-                    <span>[[[Create Schedule]]]</span>
+                    <span>@T["Create Schedule"]</span>
                 </a>
             </li>
             {{/if}}
@@ -321,18 +326,18 @@
             <li>
                 <a href="#" class="version" data-item-name="{{:Name}}" data-item-id="{{:Id}}" id="report-version-history">
                     <i class="su su-versions"></i>
-                    <span>[[[Version History]]]</span>
+                    <span>@T["Version History"]</span>
                 </a>
             </li>
             {{/if}}
             {{if ((CanWrite || CanDelete || @(Convert.ToBoolean(isAdmin).ToString().ToLower())) && ~checkTablet()) && @(Convert.ToBoolean(hideEditBlockSeparator).ToString().ToLower()) == false }}
             <li role="separator" class="divider"></li>
             {{/if}}
-            {{if (CanWrite || @(Convert.ToBoolean(isAdmin).ToString().ToLower())) && ~checkTablet() && !IsDraft && @(Convert.ToBoolean(hideEditAsXml).ToString().ToLower()) == false && !IsMultiDashboard}}
+            {{if (CanWrite || @(Convert.ToBoolean(isAdmin).ToString().ToLower())) && ~checkTablet() && !IsDraft && !IsLocked && @(Convert.ToBoolean(hideEditAsXml).ToString().ToLower()) == false && !IsMultiDashboard}}
             <li>
                 <a class="option-click" title="" data-category-name="{{:CategoryName}}" data-item-name="{{:Name}}" data-item-id="{{:Id}}" id="edit-report-as-xml">
                     <i class="su su-embed"></i>
-                    <span>[[[Edit as XML]]]</span>
+                    <span>@T["Edit as XML"]</span>
                 </a>
             </li>
             {{/if}}
@@ -340,7 +345,7 @@
             <li>
                 <a href="#" data-item-id="{{:Id}}" id="update-report">
                     <i class="su su-edit"></i>
-                    <span>[[[Update]]]</span>
+                    <span>@T["Update"]</span>
                 </a>
             </li>
             {{/if}}
@@ -348,15 +353,33 @@
             <li>
                 <a href="#" data-item-type="{{:ItemType}}" data-item-id="{{:Id}}" data-item-name="{{:Name}}" class="delete-report">
                     <i class="su su-delete"></i>
-                    <span>[[[Delete]]]</span>
+                    <span>@T["Delete"]</span>
                 </a>
             </li>
             {{/if}}
-            {{if @(Convert.ToBoolean(hideExport).ToString().ToLower()) == false && !IsMultiDashboard}}
-            <li>
+            {{if !IsMultiDashboard}}
+            <li class="display-none">
                 <a class="option-click" data-item-id="{{:Id}}" data-item-name="{{:Name}}" data-category-id="{{:Id}}" data-category-name="{{:CategoryName}}" id="export-report">
                     <i class="su su-upload"></i>
-                    <span>[[[Export]]]</span>
+                    <span>@T["Export"]</span>
+                </a>
+            </li>
+            {{/if}}
+            {{else}}
+            {{if !IsDraft && IsMultiDashboard}}
+            {{if @(Convert.ToBoolean(hideInfo).ToString().ToLower()) == false }}
+            <li>
+                <a href="#" class="openInfo option-click" data-item-name="{{:Name}}" data-description="{{:~renderDoubleQuotes(Description)}}" data-item-id="{{:Id}}" data-createdByDisplayName="{{:CreatedByDisplayName}}" data-createdDate="{{:CreatedDate}}" data-modifiedByFullName="{{:ModifiedByFullName}}" data-modifiedDate="{{:ModifiedDate}}" data-categoryName="{{:CategoryName}}" data-isDraft="{{:IsDraft}}" data-itemType="{{:ItemType}}">
+                    <i class="su su-info"></i>
+                    <span>@T["Info"]</span>
+                </a>
+            </li>
+            {{/if}}
+            {{if (CanDelete || @(Convert.ToBoolean(isAdmin).ToString().ToLower()) == true) && @(Convert.ToBoolean(hideDelete).ToString().ToLower()) == false }}
+            <li>
+                <a href="#" data-item-type="{{:ItemType}}" data-item-id="{{:Id}}" data-item-name="{{:Name}}" class="delete-report">
+                    <i class="su su-delete"></i>
+                    <span>@T["Delete"]</span>
                 </a>
             </li>
             {{/if}}
@@ -366,7 +389,7 @@
             <li>
                 <a href="#" class="openInfo option-click" data-item-name="{{:Name}}" data-description="{{:~renderDoubleQuotes(Description)}}" data-item-id="{{:Id}}" data-createdByDisplayName="{{:CreatedByDisplayName}}" data-createdDate="{{:CreatedDate}}" data-modifiedByFullName="{{:ModifiedByFullName}}" data-modifiedDate="{{:ModifiedDate}}" data-categoryName="{{:CategoryName}}" data-isDraft="{{:IsDraft}}" data-itemType="{{:ItemType}}">
                     <i class="su su-info"></i>
-                    <span>[[[Info]]]</span>
+                    <span>@T["Info"]</span>
                 </a>
             </li>
             {{/if}}
@@ -374,9 +397,10 @@
             <li>
                 <a href="#" data-item-type="{{:ItemType}}" data-item-id="{{:Id}}" data-item-name="{{:Name}}" class="delete-report">
                     <i class="su su-delete"></i>
-                    <span>[[[Delete]]]</span>
+                    <span>@T["Delete"]</span>
                 </a>
             </li>
+            {{/if}}
             {{/if}}
             {{/if}}
             {{/if}}
@@ -481,7 +505,7 @@
                     template: true,
                     templateID: "#checkbox-row-template",
                     textAlign: ej.TextAlign.Center,
-                    width: 10,
+                    width: 20,
                     allowFiltering: false,
                     visible: (filter.displayCategory != displayCategory.DraftItems)
                 },
@@ -494,7 +518,7 @@
                     visible: (filter.displayCategory != displayCategory.DraftItems && !hideFavorite)
                 },
                 {
-                    headerText: "[[[Name]]]",
+                    headerText: "@T["Name"]",
                     template: true,
                     headerTemplateID: "#itemnameheader",
                     templateID: "#itemname",
@@ -504,7 +528,7 @@
                     allowFiltering: true
                 },
                 {
-                    headerText: "[[[Description]]]",
+                    headerText: "@T["Description"]",
                     width: (window.innerWidth > 1200) ? 55 : 80,
                     template: true,
                     headerTemplateID: "#descriptionheader",
@@ -515,7 +539,7 @@
                     visible: ("@isMobile.ToString().ToLower()" == "false" && (window.innerWidth > 1040) && filter.displayCategory != displayCategory.DraftItems && !hideDescription)
                 },
                 {
-                    headerText: "[[[Category]]]",
+                    headerText: "@T["Category"]",
                     width: (window.innerWidth > 1200) ? 40 : 50,
                     field: "CategoryName",
                     headerTemplateID: "#categoryheader",
@@ -526,7 +550,7 @@
                     type: "string"
                 },
                 {
-                    headerText: "[[[Owner]]]",
+                    headerText: "@T["Owner"]",
                     width: (window.innerWidth > 1200) ? 40 : 50,
                     headerTemplateID: "#ownerheader",
                     field: "CreatedByDisplayName",
@@ -681,7 +705,8 @@
             } else {
                 $(".download-icon").hide();
             }
-            $(".copy-icon").show();
+            // Copy needs copy permission on at least one selected report, like the per-report menu.
+            $(".copy-icon").toggle(!hideCopy && objectSelected.some(function (r) { return r.CanCopy || isAdmin; }));
         } else {
             $(".download-icon").hide();
             $(".copy-icon").hide();

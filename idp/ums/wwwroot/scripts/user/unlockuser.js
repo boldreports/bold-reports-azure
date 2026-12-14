@@ -4,8 +4,8 @@
         content: document.getElementById("unlock-user-confirmation-dialog-content"),
         showCloseIcon: true,
         buttons: [
-            { click: unLockUser, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } },
-            { click: onUserUnlockDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton } }
+            { click: onUserUnlockDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton } },
+            { click: unLockUser, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } }
         ],
         width: "472px",
         height: "auto",

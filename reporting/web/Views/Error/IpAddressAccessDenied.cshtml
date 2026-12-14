@@ -11,7 +11,7 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    <title>[[["Access Denied"]]]</title>
+    <title>"@T["Access Denied"]"</title>
     <environment include="Development,CloudDevelopment">
         <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/layout.css" />
         <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/error-page-new.css" />
@@ -54,12 +54,12 @@
                 <div class="error-image-center-2">
                     <img src="@GlobalAppSettings.CdnDomain/static/error-pages/v1/access-denied.svg" class="error-image-2">
                 </div>
-                <div class="error-type">[[[Access Denied]]]</div>
+                <div class="error-type">@T["Access Denied"]</div>
                 <div class="error-text">
                 @{
                 #pragma warning disable SCS0029
                 }
-                @Html.Raw(string.Format("[[[Sorry, you do not have permission to access this website from your current IP address, {0}. Only authorized IP addresses are allowed.]]]", $"<b>{ipAddress}</b>"))
+                @Html.Raw(string.Format(T["Sorry, you do not have permission to access this website from your current IP address, {0}. Only authorized IP addresses are allowed."].Value, $"<b>{ipAddress}</b>"))
                 @{
                 #pragma warning restore SCS0029
                 }
