@@ -1,11 +1,11 @@
-﻿@addTagHelper *, Microsoft.FeatureManagement.AspNetCore
+@addTagHelper *, Microsoft.FeatureManagement.AspNetCore
 @using System.Runtime.InteropServices;
 @using Syncfusion.Server.Base.Helpers
 @using System.Web;
 
 @{
     var globalAppSettings = _globalAppSettings;
-    ViewBag.Title = "[[[Authentication Settings]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Authentication Settings"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     var ldapRegEx = @"/(?:ldap|http)s?:\/\/(?:(?!.*\d[\/?:])[a-z0-9\-._~%]+|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\[[a-z0-9\-._~%!$&'()*+,;=:]+\])(?::\d+)?(?:[\/?][\-A-Z0-9+&@#\/%?=~_|$!:,.;]*)?$/i";
     var oauthRegEx = @"/(?:^|[ \t])((https?:\/\/)?(?:localhost|[\w-]+(?:\.[\w-]+)+)(:\d+)?(\/\S*)?)/";
     string GetBackgroundImageStyle(string logoUrl)
@@ -46,6 +46,12 @@
     var oAuthCustomMailContent = ViewBag.OAuthdIdentityProviderInfo != null ? ViewBag.OAuthdIdentityProviderInfo.EmailContent : string.Empty;
     var openIdSubject = ViewBag.OpendIdentityProviderInfo != null ? ViewBag.OpendIdentityProviderInfo.Subject : string.Empty;
     var oAuthSubject = ViewBag.OAuthdIdentityProviderInfo != null ? ViewBag.OAuthdIdentityProviderInfo.Subject : string.Empty;
+    var openIdAuthSettings = ViewBag.OpenIDSettings?.OIDCAuthSettings;
+    var isOpenIdConfigured = openIdAuthSettings != null &&
+        (!string.IsNullOrWhiteSpace(openIdAuthSettings.ProviderName as string) ||
+        !string.IsNullOrWhiteSpace(openIdAuthSettings.Authority as string) ||
+        !string.IsNullOrWhiteSpace(openIdAuthSettings.ClientId as string));
+    bool enableOpenIdTokenStorageByDefault = openIdAuthSettings == null || !isOpenIdConfigured || openIdAuthSettings.EnableTokenStorage;
     var helpSiteBaseUrl = ServerAppConfig.AppSettings.Documentation.BaseUri;
     var authenticationGeneralHelpSiteUrl = helpSiteBaseUrl + GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.AuthenticationSettings);
     var authenticationControlHelpSiteUrl = helpSiteBaseUrl + GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.AuthenticationSettings);
@@ -114,6 +120,8 @@
         var openIdEnableRemoveExistGroupMapping = @Html.Raw(Json.Serialize(ViewBag.OpenIDSettings?.OIDCAuthSettings?.GroupClaimsSettings != null ? ViewBag.OpenIDSettings.OIDCAuthSettings.GroupClaimsSettings.RemoveExistGroupMapping : false));
         var oauthEnableGroupClaim = @Html.Raw(Json.Serialize(ViewBag.OAuthSettings?.OAuthAuthSettings?.GroupClaimsSettings != null ? ViewBag.OAuthSettings.OAuthAuthSettings.GroupClaimsSettings.EnableGroupClaims : false));
         var oauthEnableRemoveExistGroupMapping = @Html.Raw(Json.Serialize(ViewBag.OAuthSettings?.OAuthAuthSettings?.GroupClaimsSettings != null ? ViewBag.OAuthSettings.OAuthAuthSettings.GroupClaimsSettings.RemoveExistGroupMapping : false));
+        var openIdEnableTokenStorage = @Html.Raw(Json.Serialize(enableOpenIdTokenStorageByDefault));
+        var openIdUsePkce = @Html.Raw(Json.Serialize(ViewBag.OpenIDSettings?.OIDCAuthSettings != null ? ViewBag.OpenIDSettings.OIDCAuthSettings.UsePkce : false));
     </script>
     <script nonce="@Context.Items["ScriptNonce"]" type="text/javascript">
 
@@ -201,8 +209,8 @@
     <div id="active-directory-container" role="tabpanel" class="col-12 admin-page-container @(ViewBag.ThirdPartyLogins ? string.Empty : "unlock-enterprise-features blur-content")" aria-labelledby="active-directory-settings-link">
         <div class="col-md-12 import-area admin-page-header">
             <hgroup class="col-md-6 col-sm-6 no-padding">
-                <h1 class="h2 page-title">[[[AUTHENTICATION SETTINGS]]]</h1>
-                <h5 class="page-description">[[[Configure authentication/authorization providers’ information.]]]</h5>
+                <h1 class="h2 page-title">@T["AUTHENTICATION SETTINGS"]</h1>
+                <h5 class="page-description">@T["Configure authentication/authorization providers’ information."]</h5>
             </hgroup>
         </div>
 
@@ -211,25 +219,25 @@
                 @if (ServerAppConfig.IsSelfHosted && isAdmin || (model != null && (model[SettingsScopes.All] || model[SettingsScopes.AuthenticationSettings])))
                 {
                     <li role="presentation" class="nav-item">
-                        <a href="#default-authentication-settings-tab" id="default-authentication-settings" class="nav-link active" aria-controls="default-authentication-settings" role="tab" data-bs-toggle="tab">[[[General]]]</a>
+                        <a href="#default-authentication-settings-tab" id="default-authentication-settings" class="nav-link active" aria-controls="default-authentication-settings" role="tab" data-bs-toggle="tab">@T["General"]</a>
                     </li>
                 }
                 @if (isAdmin || (model != null && (model[SettingsScopes.All] || model[SettingsScopes.AuthenticationSettings])))
                 {
                     <li role="presentation" class="nav-item">
-                        <a href="#auth-control-tab" id="auth-control" class="nav-link" aria-controls="auth-control-tab" role="tab" data-bs-toggle="tab">[[[Authentication Control]]]</a>
+                        <a href="#auth-control-tab" id="auth-control" class="nav-link" aria-controls="auth-control-tab" role="tab" data-bs-toggle="tab">@T["Authentication Control"]</a>
                     </li>
                 }
                 @if (ServerAppConfig.IsSelfHosted && isAdmin || (model != null && (model[SettingsScopes.All] || model[SettingsScopes.AuthenticationSettings])))
                 {
                     <li role="presentation" class="nav-item">
-                        <a href="#oauth-settings-tab" id="oauth-settings" class="nav-link" aria-controls="oauth-settings-tab" role="tab" data-bs-toggle="tab">[[[OAuth 2.0]]]</a>
+                        <a href="#oauth-settings-tab" id="oauth-settings" class="nav-link" aria-controls="oauth-settings-tab" role="tab" data-bs-toggle="tab">@T["OAuth 2.0"]</a>
                     </li>
                     <li role="presentation" class="nav-item">
-                        <a href="#openid-settings-tab" id="openid-settings" class="nav-link" aria-controls="openid-settings-tab" role="tab" data-bs-toggle="tab">[[[OpenID Connect]]]</a>
+                        <a href="#openid-settings-tab" id="openid-settings" class="nav-link" aria-controls="openid-settings-tab" role="tab" data-bs-toggle="tab">@T["OpenID Connect"]</a>
                     </li>
                     <li role="presentation" class="nav-item">
-                        <a href="#jwt-settings-tab" id="jwt-settings" class="nav-link" aria-controls="jwt-settings-tab" role="tab" data-bs-toggle="tab">[[[JWT]]]</a>
+                        <a href="#jwt-settings-tab" id="jwt-settings" class="nav-link" aria-controls="jwt-settings-tab" role="tab" data-bs-toggle="tab">@T["JWT"]</a>
                     </li>
                 }
             </ul>
@@ -247,13 +255,27 @@
                         <div role="tabpanel" class="tab-pane" id="auth-control-tab">
                             <div id="auth-control-body" class="col-lg-12 col-md-12 col-sm-12 admin-page-body no-padding">
                                 <form id="auth-control-form" name="authControlForm" class="auth-control-form col-lg-12 col-md-12 col-sm-12 no-padding" method="post" enctype="multipart/form-data" autocomplete="off">
+                                    @{
+                                        bool globalDefaultEnabled = false;
+                                        bool globalOAuthEnabled = false;
+                                        bool globalOpenIdEnabled = false;
+                                        if (authControl != null)
+                                        {
+                                            var defaultAuthCtrl = authControl.FirstOrDefault(x => x.AuthType == AuthType.DefaultAuth);
+                                            var oauthAuthCtrl = authControl.FirstOrDefault(x => x.AuthType == AuthType.OAuth);
+                                            var openIdAuthCtrl = authControl.FirstOrDefault(x => x.AuthType == AuthType.OIDC);
+                                            if (defaultAuthCtrl != null) { globalDefaultEnabled = defaultAuthCtrl.IsEnabled; }
+                                            if (oauthAuthCtrl != null) { globalOAuthEnabled = oauthAuthCtrl.IsEnabled; }
+                                            if (openIdAuthCtrl != null) { globalOpenIdEnabled = openIdAuthCtrl.IsEnabled; }
+                                        }
+                                    }
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-12 no-padding no-margin enable-global-default-label">
-                                            @Html.Label("enable-global-default", "[[[Enable Global Default Authentication]]]", new { @class = "app-textbox-label col-md-4 no-margin" })
+                                            @Html.Label("enable-global-default", T["Enable Global Default Authentication"].Value, new { @class = "app-textbox-label col-md-4 no-margin" })
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     <input type="hidden" id="default-control-type" value="@AuthType.DefaultAuth">
-                                                    <input type="checkbox" id="enable-global-default" name="enableGlobalDefault"/>
+                                                    <input type="checkbox" id="enable-global-default" name="enableGlobalDefault" @(globalDefaultEnabled ? "checked" : "") />
                                                     <label for="enable-global-default" class="label-primary"></label>
                                                 </span>
                                             </div>
@@ -261,11 +283,11 @@
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-12 no-padding no-margin enable-global-oauth-label">
-                                            @Html.Label("enable-global-oauth", "[[[Enable Global OAuth Settings]]]", new { @class = "app-textbox-label col-md-4 no-margin" })
+                                            @Html.Label("enable-global-oauth", T["Enable Global OAuth Settings"].Value, new { @class = "app-textbox-label col-md-4 no-margin" })
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     <input type="hidden" id="oauth-control-type" value="@AuthType.OAuth">
-                                                    <input type="checkbox" id="enable-global-oauth" name="enableGlobalOauth"/>
+                                                    <input type="checkbox" id="enable-global-oauth" name="enableGlobalOauth" @(globalOAuthEnabled ? "checked" : "") />
                                                     <label for="enable-global-oauth" class="label-primary"></label>
                                                 </span>
                                             </div>
@@ -273,11 +295,11 @@
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-12 no-padding no-margin enable-global-openid-label">
-                                            @Html.Label("enable-global-openid", "[[[Enable Global OpendID Connect Settings]]]", new { @class = "app-textbox-label col-md-4 no-margin" })
+                                            @Html.Label("enable-global-openid", T["Enable Global OpendID Connect Settings"].Value, new { @class = "app-textbox-label col-md-4 no-margin" })
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     <input type="hidden" id="openid-control-type" value="@AuthType.OIDC">
-                                                    <input type="checkbox" id="enable-global-openid" name="enableGlobalOpenid"/>
+                                                    <input type="checkbox" id="enable-global-openid" name="enableGlobalOpenid" @(globalOpenIdEnabled ? "checked" : "") />
                                                     <label for="enable-global-openid" class="label-primary"></label>
                                                 </span>
                                             </div>
@@ -294,7 +316,7 @@
                                     <input type="hidden" name="oauthLogo" value="@ViewBag.OAuthSettings.OAuthAuthSettings.Logo">
                                     <div class="col-12 form-group">
                                         <div class="col-md-6 no-padding no-margin enable-openid-label">
-                                            @Html.Label("enable-oauth", "[[[Enable OAuth 2.0]]]", new { @class = "app-textbox-label col-md-4 no-margin" })
+                                            @Html.Label("enable-oauth", T["Enable OAuth 2.0"].Value, new { @class = "app-textbox-label col-md-4 no-margin" })
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     <input type="checkbox" id="enable-oauth" name="oauthIsEnabled" @(ViewBag.OAuthSettings.IsEnabled ? "checked" : "") />
@@ -306,38 +328,38 @@
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Provider Name]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Provider Name"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control no-margin" name="oauthProviderName" placeholder="[[[Provider Name]]]" value="@providerName" id="oauth-provider-name" required pattern="^[a-zA-Z0-9\s\-_]+$" />
-                                                <span id="oauth-provider-name-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" title="" data-bs-content="[[[Name of the authentication provider to be displayed in the login page.]]]" tabindex="0"></span>
+                                                <input type="text" class="form-control no-margin" name="oauthProviderName" placeholder="@T["Provider Name"]" value="@providerName" id="oauth-provider-name" required pattern="^[a-zA-Z0-9\s\-_]+$" />
+                                                <span id="oauth-provider-name-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" title="" data-bs-content="@T["Name of the authentication provider to be displayed in the login page."]" tabindex="0"></span>
                                                 <span id="oauth-provider-name-validation" class="validation-message d-none">Please enter the OAuth provider name.</span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Provider Logo]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Provider Logo"]</label>
                                             <div class="col-md-8 logo-container float-end">
                                                 <div id="oauth-image-upload-box" class="auth-image-upload-box" data-oauth-enabled="@(ViewBag.OAuthSettings.IsEnabled ? "true" : "false")">
                                                     <div class="js-image-preview" style="background-image:@ViewBag.OAuthSettings.LogoUrl"></div>
                                                     <div class="upload-options">
                                                         <label>
-                                                            <span>[[[Change logo]]]</span>
+                                                            <span>@T["Change logo"]</span>
                                                             <input type="file" class="image-upload" accept="image/png,image/jpeg,image/svg+xml" name="oauthLogoUrl" id="oauth-logo-url" @(ViewBag.OAuthSettings.IsEnabled ? "" : "disabled") />
                                                         </label>
                                                     </div>
                                                 </div>
-                                                <span id="oauth-logo-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title= "" data-bs-content="[[[Logo of the authentication provider to be displayed in the login page.]]]" tabindex="0"></span>
+                                                <span id="oauth-logo-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title= "" data-bs-content="@T["Logo of the authentication provider to be displayed in the login page."]" tabindex="0"></span>
                                             </div>
                                             <span id="oauth-logo-validation" class="validation-message d-none">Please select a provider logo.</span>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Authorization Endpoint]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Authorization Endpoint"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" name="oauthAuthorizationEP" value="@authorizationEndPoint" placeholder="[[[Authorization Endpoint]]]" id="oauth-authorization-endpoint" required />
-                                                <span id="oauth-auth-endpoint-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="[[[An authorization URL where the resource owner grants authorization to the OAuth client to access protected resources.]]]" tabindex="0"> </span>
+                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" name="oauthAuthorizationEP" value="@authorizationEndPoint" placeholder="@T["Authorization Endpoint"]" id="oauth-authorization-endpoint" required />
+                                                <span id="oauth-auth-endpoint-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="@T["An authorization URL where the resource owner grants authorization to the OAuth client to access protected resources."]" tabindex="0"> </span>
                                                 <span id="oauth-authorization-required-validation" class="validation-message d-none">Please enter the authorization endpoint.</span>
                                                 <span id="oauth-authorization-pattern-validation" class="validation-message d-none">Please enter a valid authorization endpoint.</span>
                                             </div>
@@ -345,24 +367,24 @@
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Token Endpoint]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Token Endpoint"]</label>
 
                                             <div class="col-md-8 no-margin form-input-field float-end">
                                                 <select id="token-method-type" class="selectpicker method-type">
                                                     @if (ViewBag.OAuthSettings.OAuthAuthSettings.TokenEndPointMethod == "POST")
                                                     {
-                                                        <option class="no-margin-dropdown-ul" value="POST" selected>[[[POST]]]</option>
-                                                        <option class="no-margin-dropdown-ul" value="GET">[[[GET]]]</option>
+                                                        <option class="no-margin-dropdown-ul" value="POST" selected>@T["POST"]</option>
+                                                        <option class="no-margin-dropdown-ul" value="GET">@T["GET"]</option>
                                                     }
                                                     else
                                                     {
-                                                        <option class="no-margin-dropdown-ul" value="POST">[[[POST]]]</option>
-                                                        <option class="no-margin-dropdown-ul" value="GET" selected>[[[GET]]]</option>
+                                                        <option class="no-margin-dropdown-ul" value="POST">@T["POST"]</option>
+                                                        <option class="no-margin-dropdown-ul" value="GET" selected>@T["GET"]</option>
                                                     }
                                                 </select>
                                                 <div class="input-with-icon">
-                                                    <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@tokenEndPoint" name="oauthTokenEP" placeholder="[[[Token Endpoint]]]" id="oauth-token-endpoint" required />
-                                                    <span id="oauth-token-endpoint-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="[[[A token request URL where the OAuth client exchanges an authorization grant for an access token.]]]" tabindex="0"></span>
+                                                    <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@tokenEndPoint" name="oauthTokenEP" placeholder="@T["Token Endpoint"]" id="oauth-token-endpoint" required />
+                                                    <span id="oauth-token-endpoint-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="@T["A token request URL where the OAuth client exchanges an authorization grant for an access token."]" tabindex="0"></span>
                                                 </div>
                                                 <span id="oauth-token-required-validation" class="validation-message d-none">Please enter a token endpoint.</span>
                                                 <span id="oauth-token-pattern-validation" class="validation-message d-none">Please enter a valid token endpoint.</span>
@@ -371,24 +393,24 @@
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[User Information Endpoint]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["User Information Endpoint"]</label>
 
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
                                                 <select id="user-info-method-type" class="selectpicker method-type">
                                                     @if (ViewBag.OAuthSettings.OAuthAuthSettings.UserInfoEndPointMethod == "GET")
                                                     {
-                                                        <option class="no-margin-dropdown-ul" value="GET" selected>[[[GET]]]</option>
-                                                        <option class="no-margin-dropdown-ul" value="POST">[[[POST]]]</option>
+                                                        <option class="no-margin-dropdown-ul" value="GET" selected>@T["GET"]</option>
+                                                        <option class="no-margin-dropdown-ul" value="POST">@T["POST"]</option>
                                                     }
                                                     else
                                                     {
-                                                        <option class="no-margin-dropdown-ul" value="GET">[[[GET]]]</option>
-                                                        <option class="no-margin-dropdown-ul" value="POST" selected>[[[POST]]]</option>
+                                                        <option class="no-margin-dropdown-ul" value="GET">@T["GET"]</option>
+                                                        <option class="no-margin-dropdown-ul" value="POST" selected>@T["POST"]</option>
                                                     }
                                                 </select>
                                                 <div class="input-with-icon">
-                                                    <input type="text"  class="form-control oauth-dependent col-md-6 no-margin" value="@userInfoEndPoint" name="oauthUserInfoEP" placeholder="[[[User Information Endpoint]]]" id="oauth-userinfo-endpoint" required />
-                                                    <span id="oauth-user-info-endpoint-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="[[[URL to retrieve the user information based on the token.]]]" tabindex="0"></span>
+                                                    <input type="text"  class="form-control oauth-dependent col-md-6 no-margin" value="@userInfoEndPoint" name="oauthUserInfoEP" placeholder="@T["User Information Endpoint"]" id="oauth-userinfo-endpoint" required />
+                                                    <span id="oauth-user-info-endpoint-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="@T["URL to retrieve the user information based on the token."]" tabindex="0"></span>
                                                 </div>
                                                 <span id="oauth-userinfo-required-validation" class="validation-message d-none">Please enter the user information endpoint.</span>
                                                 <span id="oauth-userinfo-pattern-validation" class="validation-message d-none">Please enter a valid user information endpoint.</span>
@@ -397,9 +419,9 @@
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Client ID]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Client ID"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="password" class="form-control oauth-dependent col-md-6 no-margin" value="@clientId" name="oauthClientId" placeholder="[[[Client ID]]]" id="oauth-client-id" required />
+                                                <input type="password" class="form-control oauth-dependent col-md-6 no-margin" value="@clientId" name="oauthClientId" placeholder="@T["Client ID"]" id="oauth-client-id" required />
                                                 <div class="show-hide-password su su-eye"></div>
                                                                                             <span id="oauth-client-id-validation" class="validation-message d-none">Please enter the client ID.</span>
                                             </div>
@@ -407,9 +429,9 @@
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Client Secret]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Client Secret"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="password" class="form-control oauth-dependent col-md-6 no-margin" name="oauthClientSecret" placeholder="[[[Client Secret]]]" id="oauth-client-secret" required />
+                                                <input type="password" class="form-control oauth-dependent col-md-6 no-margin" name="oauthClientSecret" placeholder="@T["Client Secret"]" id="oauth-client-secret" required />
                                                 <div class="show-hide-password su su-eye"></div>
                                                                                             <span id="oauth-client-secret-validation" class="validation-message d-none">Please enter the client secret.</span>
                                             </div>
@@ -417,36 +439,37 @@
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Scopes]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Scopes"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@ViewBag.OAuthSettings.OAuthAuthSettings.Scopes" name="oauthScopes" placeholder="[[[Comma separated scopes]]]" id="oauth-scopes" required />
-                                                <span id="oauth-scopes-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title=""  data-bs-content="[[[Scope is a mechanism in OAuth 2.0 to limit an application's access to a user's account. An application can request one or more scopes. This information is then presented to the user in the consent screen, and the access token issued to the application will be limited to the scopes granted.]]]" tabindex="0"></span>
+                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@ViewBag.OAuthSettings.OAuthAuthSettings.Scopes" name="oauthScopes" placeholder="@T["Comma separated scopes"]" id="oauth-scopes" required />
+                                                <span id="oauth-scopes-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title=""  data-bs-content="@T["Scope is a mechanism in OAuth 2.0 to limit an application's access to a user's account. An application can request one or more scopes. This information is then presented to the user in the consent screen, and the access token issued to the application will be limited to the scopes granted."]" tabindex="0"></span>
                                                 <span id="oauth-scopes-validation" class="validation-message d-none">Please enter comma separated scopes.</span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Logout URI]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Logout URI"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@logoutEndPoint" name="oauthLogoutEndpoint" placeholder="[[[Logout Endpoint (Optional)]]]" id="oauth-logout-endpoint" />
-                                                <span id="oauth-logoutendpoint-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="[[[We support logout endpoints that have static request parameters.]]]" tabindex="0"></span>
+                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@logoutEndPoint" name="oauthLogoutEndpoint" placeholder="@T["Logout Endpoint (Optional)"]" id="oauth-logout-endpoint" />
+                                                <span id="oauth-logoutendpoint-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="@T["We support logout endpoints that have static request parameters."]" tabindex="0"></span>
                                                 <span id="oauth-logout-pattern-validation" class="validation-message d-none">Please enter a valid logout endpoint.</span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Redirect URI]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Redirect URI"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end">
                                                 <input id="oauth-callback-link" value="@(globalAppSettings.SystemSettings.IDPUrl + AuthenticationConfig.OAuthCallabckUrl)" class="form-control col-md-6 no-margin" readonly />
-                                                                                                <div class="form-control su su-copy text focus" id="oauth-callback-link-copy" readonly="" data-original-title="[[[Click to copy]]]"></div>
+                                                                                                <div class="form-control su su-copy text focus" id="oauth-callback-link-copy" readonly="" data-original-title="@T["Click to copy"]"></div>
                                             </div>
                                         </div>
                                     </div>
+
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            @Html.Label("oauth-enable-create-account", "[[[Enable User Account Creation]]]", new { @class = "app-textbox-label col-md-4 no-margin" })
+                                            @Html.Label("oauth-enable-create-account", T["Enable User Account Creation"].Value, new { @class = "app-textbox-label col-md-4 no-margin" })
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     @if ((bool)ViewBag.OAuthSettings.OAuthAuthSettings.CanCreateAccount)
@@ -459,13 +482,13 @@
                                                     }
                                                     <label for="oauth-enable-create-account" class="label-primary"></label>
                                                 </span>
-                                                <span id="user-account-creation-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" data-bs-content="[[[Create a new user account during login if it does not already exist.]]]" tabindex="0"></span>
+                                                <span id="user-account-creation-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" data-bs-content="@T["Create a new user account during login if it does not already exist."]" tabindex="0"></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin" for="add-oauth-user-to-default-group">[[[Add User to default group]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin" for="add-oauth-user-to-default-group">@T["Add User to default group"]</label>
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     @if (ViewBag.OAuthSettings?.OAuthAuthSettings?.AddUserToDefaultGroup ?? false)
@@ -478,24 +501,24 @@
                                                     }
                                                     <label for="add-oauth-user-to-default-group" class="label-primary"></label>
                                                 </span>
-                                                <span id="oauth-add-user-default-group-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-html="true" title="" data-bs-content="[[[Automatically add newly authenticated users to the default group.]]]" tabindex="0" style="margin-left: 12px;"></span>
+                                                <span id="oauth-add-user-default-group-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-html="true" title="" data-bs-content="@T["Automatically add newly authenticated users to the default group."]" tabindex="0" style="margin-left: 12px;"></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="no-padding no-margin">
-                                            <label class="section-title col-md-4 no-margin">[[[Group Claim Settings]]]</label>
+                                            <label class="section-title col-md-4 no-margin">@T["Group Claim Settings"]</label>
                                             <div class="col-md-6 section-info-message-container">
                                                 <span class="su su-info"></span>
                                                 <div class="section-info-message">
-                                                    [[[Once passed the group or equivalent claim in the authentication token this settings allow automatic user and group mapping based on the received claim value. The claims are normally represented by a JSON object that contains a collection of name and value pairs for each claim. Fill JSON keys with respect to the required details to identify the exact values.]]]
+                                                    @T["Once passed the group or equivalent claim in the authentication token this settings allow automatic user and group mapping based on the received claim value. The claims are normally represented by a JSON object that contains a collection of name and value pairs for each claim. Fill JSON keys with respect to the required details to identify the exact values."]
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin" for="enable-oauth-group-claim">[[[Enable User and Group mapping]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin" for="enable-oauth-group-claim">@T["Enable User and Group mapping"]</label>
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     @if (oauthEnableGroupClaim)
@@ -509,14 +532,14 @@
                                                     <label for="enable-oauth-group-claim" class="label-primary"></label>
                                                 </span>
                                                 <span id="oauth-enable-group-claims-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-html="true" title=""
-                                                      data-bs-content="[[[Fetch group claim value and process the user and multi-group mapping dynamically during login.]]]" tabindex="0" style="margin-left: 12px;">
+                                                      data-bs-content="@T["Fetch group claim value and process the user and multi-group mapping dynamically during login."]" tabindex="0" style="margin-left: 12px;">
                                                 </span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin" for="enable-oauth-remove-group-mapping">[[[Un-map Existing Groups of User and map to new group]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin" for="enable-oauth-remove-group-mapping">@T["Un-map Existing Groups of User and map to new group"]</label>
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     @if (oauthEnableRemoveExistGroupMapping)
@@ -531,7 +554,7 @@
                                                 </span>
                                                 <span id="oauth-enable-remove-group-mapping-info" class="su su-info info-popup"
                                                       data-bs-toggle="popover" data-bs-placement="right" data-html="true"
-                                                      data-bs-content="[[[When enabled, this option clears all previously assigned groups for the user and map to the group which is received in claim.]]]" tabindex="0" style="margin-left: 12px;">
+                                                      data-bs-content="@T["When enabled, this option clears all previously assigned groups for the user and map to the group which is received in claim."]" tabindex="0" style="margin-left: 12px;">
                                                 </span>
                                             </div>
                                         </div>
@@ -539,45 +562,34 @@
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
                                             <label class="app-textbox-label col-md-4 no-margin" for="oauth-group-claim-name">
-                                                [[[Group Claim Name]]]
+                                                @T["Group Claim Name"]
                                             </label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control no-margin" name="oauthgroupclaimname" id="oauth-group-claim-name" placeholder="[[[Group claim name (Optional)]]]" value="@((ViewBag.OAuthSettings?.OAuthAuthSettings?.GroupClaimsSettings?.GroupClaimName ?? "").ToString())" />
-                                                <span id="oauth-group-claim-name-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-html="true" data-bs-content="[[[Specify the claim name that contains group identifiers. User and group will be mapped only if the same group name exists in the site.]]]" tabindex="0"></span>
+                                                <input type="text" class="form-control no-margin" name="oauthgroupclaimname" id="oauth-group-claim-name" placeholder="@T["Group claim name (Optional)"]" value="@((ViewBag.OAuthSettings?.OAuthAuthSettings?.GroupClaimsSettings?.GroupClaimName ?? "").ToString())" />
+                                                <span id="oauth-group-claim-name-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-html="true" data-bs-content="@T["Specify the claim name that contains group identifiers. User and group will be mapped only if the same group name exists in the site."]" tabindex="0"></span>
                                             </div>
-                                            <span id="oauth-group-claim-name-validation" class="validation-message d-none">[[[Please enter a valid group claim name.]]]</span>
+                                            <span id="oauth-group-claim-name-validation" class="validation-message d-none">@T["Please enter a valid group claim name."]</span>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="section-title">
-                                            <span>[[[User data]]]</span>
+                                            <span>@T["User data"]</span>
                                         </div>
                                         <div class="col-md-6 section-info-message-container">
                                             <span class="su su-info"></span>
                                             <div class="section-info-message">
-                                                [[[The user information endpoint returns claims about the authenticated user. These claims are normally represented by a JSON object that contains a collection of name and value pairs for each claim. Fill JSON keys with respect to the required details to identify the exact values.]]]
+                                                @T["The user information endpoint returns claims about the authenticated user. These claims are normally represented by a JSON object that contains a collection of name and value pairs for each claim. Fill JSON keys with respect to the required details to identify the exact values."]
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
                                             <label class="app-textbox-label col-md-4 no-margin">
-                                                [[[Email]]]
+                                                @T["Email"]
                                             </label>
                                             <div class="col-md-8 no-margin form-input-field float-end">
-                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@userInfoEmail" name="userInfoEmail" placeholder="[[[Email]]]" id="user-info-email" required />
-                                                <span id="user-info-email-validation" class="validation-message d-none">[[[Please enter the value for email.]]]</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-12 form-group">
-                                        <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">
-                                                [[[First Name]]]
-                                            </label>
-                                            <div class="col-md-8 no-margin form-input-field float-end">
-                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@userInfoFirstname" name="userInfoFirstname" placeholder="[[[First Name]]]" id="user-info-firstname" />
+                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@userInfoEmail" name="userInfoEmail" placeholder="@T["Email"]" id="user-info-email" required />
+                                                <span id="user-info-email-validation" class="validation-message d-none">@T["Please enter the value for email."]</span>
                                             </div>
                                         </div>
                                     </div>
@@ -585,10 +597,21 @@
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
                                             <label class="app-textbox-label col-md-4 no-margin">
-                                                [[[Last Name]]]
+                                                @T["First Name"]
                                             </label>
                                             <div class="col-md-8 no-margin form-input-field float-end">
-                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@userInfoLastname" name="userInfoLastname" placeholder="[[[Last Name]]]" id="user-info-lastname" />
+                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@userInfoFirstname" name="userInfoFirstname" placeholder="@T["First Name"]" id="user-info-firstname" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12 form-group">
+                                        <div class="col-md-6 no-padding no-margin">
+                                            <label class="app-textbox-label col-md-4 no-margin">
+                                                @T["Last Name"]
+                                            </label>
+                                            <div class="col-md-8 no-margin form-input-field float-end">
+                                                <input type="text" class="form-control oauth-dependent col-md-6 no-margin" value="@userInfoLastname" name="userInfoLastname" placeholder="@T["Last Name"]" id="user-info-lastname" />
                                             </div>
                                         </div>
                                     </div>
@@ -604,26 +627,26 @@
                                                     <input type="checkbox" class="material-checkbox" id="configure-oauth-identity-provider-info" name="oauthIdentityProviderInfoIsEnabled" ng-model="oauthIdentityProviderInfoIsEnabled" ng-init="oauthIdentityProviderInfoIsEnabled=false" />
                                                 }
                                                 @Html.Hidden("configure-oauth-identity-provider-info")
-                                                @Html.Label("configure-oauth-identity-provider-info", "[[[Configure identity provider info to add users]]]")
+                                                @Html.Label("configure-oauth-identity-provider-info", T["Configure identity provider info to add users"].Value)
                                             </div>
                                         </div>
                                     </div>
                                     <div id="oauth-identity-provider-info-section" ng-if="oauthIdentityProviderInfoIsEnabled">
                                         <div class="col-md-12 form-group">
                                             <div class="col-md-6 no-padding no-margin">
-                                                <label class="app-textbox-label col-md-4 no-margin">[[[Provider Name]]]</label>
+                                                <label class="app-textbox-label col-md-4 no-margin">@T["Provider Name"]</label>
                                                 <div class="col-md-8 no-margin form-input-field" id="oauth-identity-provider-name" ng-class="(oauthSettingsForm.oauthIdentityProviderName.$dirty && oauthSettingsForm.oauthIdentityProviderName.$invalid) ? 'has-error' : ''">
-                                                    <input type="text" class="form-control col-md-6 no-margin" placeholder="[[[Provider Name]]]" name="oauthIdentityProviderName" ng-model="oauthIdentityProviderName" ng-init="oauthIdentityProviderName='@oAuthIdentityProviderName'" data-ng-disabled="!oauthIsEnabled" required />
-                                                    <span class="validation-message" id="oauthIPN-validation-message" ng-show="oauthSettingsForm.oauthIdentityProviderName.$error.required && oauthSettingsForm.oauthIdentityProviderName.$dirty && oauthIsEnabled">[[[Please enter the identity provider name.]]]</span>
+                                                    <input type="text" class="form-control col-md-6 no-margin" placeholder="@T["Provider Name"]" name="oauthIdentityProviderName" ng-model="oauthIdentityProviderName" ng-init="oauthIdentityProviderName='@oAuthIdentityProviderName'" data-ng-disabled="!oauthIsEnabled" required />
+                                                    <span class="validation-message" id="oauthIPN-validation-message" ng-show="oauthSettingsForm.oauthIdentityProviderName.$error.required && oauthSettingsForm.oauthIdentityProviderName.$dirty && oauthIsEnabled">@T["Please enter the identity provider name."]</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-md-12 form-group">
                                             <div class="col-md-6 no-padding no-margin">
-                                                <label class="app-textbox-label col-md-4 no-margin">[[[Provider URL]]]</label>
+                                                <label class="app-textbox-label col-md-4 no-margin">@T["Provider URL"]</label>
                                                 <div class="col-md-8 no-margin form-input-field" id="oauth-identity-provider-url" ng-class="(oauthSettingsForm.oauthIdentityProviderUrl.$dirty && oauthSettingsForm.oauthIdentityProviderUrl.$invalid) ? 'has-error' : ''">
-                                                    <input type="text" class="form-control col-md-6 no-margin" placeholder="[[[Provider URL]]]" name="oauthIdentityProviderUrl" ng-model="oauthIdentityProviderUrl" ng-init="oauthIdentityProviderUrl='@oAuthIdentityProviderURL'" data-ng-disabled="!oauthIsEnabled" required />
-                                                    <span class="validation-message" id="oauthIPU-validation-message" ng-show="oauthSettingsForm.oauthIdentityProviderUrl.$error.required && oauthSettingsForm.oauthIdentityProviderUrl.$dirty && oauthIsEnabled">[[[Please enter the identity provider URL.]]]</span>
+                                                    <input type="text" class="form-control col-md-6 no-margin" placeholder="@T["Provider URL"]" name="oauthIdentityProviderUrl" ng-model="oauthIdentityProviderUrl" ng-init="oauthIdentityProviderUrl='@oAuthIdentityProviderURL'" data-ng-disabled="!oauthIsEnabled" required />
+                                                    <span class="validation-message" id="oauthIPU-validation-message" ng-show="oauthSettingsForm.oauthIdentityProviderUrl.$error.required && oauthSettingsForm.oauthIdentityProviderUrl.$dirty && oauthIsEnabled">@T["Please enter the identity provider URL."]</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -640,23 +663,23 @@
                                                     <input type="checkbox" class="material-checkbox" id="configure-oauth-custom-mail-content" name="oauthCustomMailContentIsEnabled" ng-model="oauthCustomMailContentIsEnabled" ng-init="oauthCustomMailContentIsEnabled=false" />
                                                 }
                                                 @Html.Hidden("configure-oauth-custom-mail-content")
-                                                @Html.Label("configure-oauth-custom-mail-content", "[[[Configure custom invite mail]]]")
+                                                @Html.Label("configure-oauth-custom-mail-content", T["Configure custom invite mail"].Value)
                                             </div>
                                         </div>
                                     </div>
                                     <div id="oauth-custom-mail-content-section" ng-if="oauthCustomMailContentIsEnabled">
                                         <div class="col-md-12 form-group">
                                             <div class="col-md-6 no-padding no-margin">
-                                                <label class="app-textbox-label col-md-4 no-margin">[[[Subject]]]</label>
+                                                <label class="app-textbox-label col-md-4 no-margin">@T["Subject"]</label>
                                                 <div class="col-md-8 no-margin form-input-field" id="oauth-identity-provider-url" ng-class="(oauthSettingsForm.oauthMailSubject.$dirty && oauthSettingsForm.oauthMailSubject.$invalid) ? 'has-error' : ''">
-                                                    <input type="text" class="form-control col-md-6 no-margin" placeholder="[[[Subject]]]" name="oauthMailSubject" ng-model="oauthMailSubject" ng-init="oauthMailSubject='@oAuthSubject'" data-ng-disabled="!oauthIsEnabled" required />
-                                                    <span class="validation-message" id="oauthIPU-validation-message" ng-show="oauthSettingsForm.oauthMailSubject.$error.required && oauthSettingsForm.oauthMailSubject.$dirty && oauthIsEnabled">[[[Please enter a subject.]]]</span>
+                                                    <input type="text" class="form-control col-md-6 no-margin" placeholder="@T["Subject"]" name="oauthMailSubject" ng-model="oauthMailSubject" ng-init="oauthMailSubject='@oAuthSubject'" data-ng-disabled="!oauthIsEnabled" required />
+                                                    <span class="validation-message" id="oauthIPU-validation-message" ng-show="oauthSettingsForm.oauthMailSubject.$error.required && oauthSettingsForm.oauthMailSubject.$dirty && oauthIsEnabled">@T["Please enter a subject."]</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-md-12 form-group oauth-custom-mail-content">
                                             <div class="col-md-6 no-padding no-margin">
-                                                <label class="app-textbox-label col-md-4 no-margin">[[[Custom invite mail content]]]</label>
+                                                <label class="app-textbox-label col-md-4 no-margin">@T["Custom invite mail content"]</label>
                                                 <div class="col-md-8 no-margin form-input-field" id="oauth-email-editor">
                                                     <textarea class="col-sm-12 col-12 no-padding" id="oauth-custom-mail-content"></textarea>
                                                 </div>
@@ -674,7 +697,7 @@
                                     <input type="hidden" name="openidLogo" value="@ViewBag.OpenIDSettings.OIDCAuthSettings.Logo">
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin enable-openid-label">
-                                            @Html.Label("enable-openid", "[[[Enable OpenID Connect]]]", new { @class = "app-textbox-label col-md-4 no-margin" })
+                                            @Html.Label("enable-openid", T["Enable OpenID Connect"].Value, new { @class = "app-textbox-label col-md-4 no-margin" })
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     @if ((bool)ViewBag.OpenIDSettings.IsEnabled)
@@ -693,106 +716,106 @@
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Provider Name]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Provider Name"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control no-margin" name="openidProviderName" placeholder="[[[Provider Name]]]" value="@OpenIDProviderName" id="openid-provider-name" required />
-                                                <span id="openid-provider-name-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="[[[Name of the authentication provider to be displayed in the login page.]]]" tabindex="0"></span>
+                                                <input type="text" class="form-control no-margin" name="openidProviderName" placeholder="@T["Provider Name"]" value="@OpenIDProviderName" id="openid-provider-name" required />
+                                                <span id="openid-provider-name-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="@T["Name of the authentication provider to be displayed in the login page."]" tabindex="0"></span>
+                                                <span id="openid-provider-name-validation" class="validation-message d-none">@T["Please enter the OpenID provider name."]</span>
                                             </div>
-                                            <span id="openid-provider-name-validation" class="validation-message d-none">[[[Please enter the OpenID provider name.]]]</span>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Provider Logo]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Provider Logo"]</label>
                                             <div class="col-md-8 logo-container float-end">
                                                 <div id="openid-image-upload-box" class="auth-image-upload-box">
                                                     <div class="js-image-preview" style="background-image:@ViewBag.OpenIDSettings.LogoUrl"></div>
                                                     <div class="upload-options">
                                                         <label>
-                                                            <span>[[[Change logo]]]</span>
+                                                            <span>@T["Change logo"]</span>
                                                             <input type="file" class="image-upload" accept="image/png,image/jpeg,image/svg+xml" name="openidLogoUrl" required />
                                                         </label>
                                                     </div>
                                                 </div>
-                                                <span id="openid-logo-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="[[[Logo of the authentication provider to be displayed in the login page.]]]" tabindex="0"></span>
+                                                <span id="openid-logo-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="@T["Logo of the authentication provider to be displayed in the login page."]" tabindex="0"></span>
                                                 <span id="openid-logo-validation" class="validation-message d-none"></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Authority]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Authority"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control no-margin" name="openidAuthority" placeholder="[[[Authority]]]" value="@authority" id="openid-authority" required />
-                                                <span id="openid-authority-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="[[[Endpoint to authenticate the user and grant access to the protected resource. It returns the claims about the authenticated user.]]]" tabindex="0"></span>
-                                                <span id="openid-authority-required-validation" class="validation-message d-none">[[[Please enter the Authority URL.]]]</span>
-                                                <span id="openid-authority-pattern-validation" class="validation-message d-none">[[[Please enter a valid Authority URL.]]]</span>
+                                                <input type="text" class="form-control no-margin" name="openidAuthority" placeholder="@T["Authority"]" value="@authority" id="openid-authority" required />
+                                                <span id="openid-authority-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="@T["Endpoint to authenticate the user and grant access to the protected resource. It returns the claims about the authenticated user."]" tabindex="0"></span>
+                                                <span id="openid-authority-required-validation" class="validation-message d-none">@T["Please enter the Authority URL."]</span>
+                                                <span id="openid-authority-pattern-validation" class="validation-message d-none">@T["Please enter a valid Authority URL."]</span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Client ID]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Client ID"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end">
-                                                <input type="password" class="form-control col-md-6 no-margin" value="@openIDClientId" name="openidClientId" placeholder="[[[Client ID]]]" id="openid-client-id" required />
+                                                <input type="password" class="form-control col-md-6 no-margin" value="@openIDClientId" name="openidClientId" placeholder="@T["Client ID"]" id="openid-client-id" required />
                                                 <div class="show-hide-password su su-eye"></div>
-                                                <span id="openid-client-id-validation" class="validation-message d-none">[[[Please enter the Client ID.]]]</span>
+                                                <span id="openid-client-id-validation" class="validation-message d-none">@T["Please enter the Client ID."]</span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Client Secret]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Client Secret"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end">
-                                                <input type="password" class="form-control col-md-6 no-margin" name="openidClientSecret" id="openid-client-secret" placeholder="[[[Client Secret]]]" required />
+                                                <input type="password" class="form-control col-md-6 no-margin" name="openidClientSecret" id="openid-client-secret" placeholder="@T["Client Secret"]" required />
                                                 <div class="show-hide-password su su-eye"></div>
-                                                <span id="openid-client-secret-validation" class="validation-message d-none">[[[Please enter the client secret.]]]</span>
+                                                <span id="openid-client-secret-validation" class="validation-message d-none">@T["Please enter the client secret."]</span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Identifier]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Identifier"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control no-margin" name="openidIdentifier" placeholder="[[[Identifier]]]" value="@identifier" id="openid-identifier" required />
-                                                <span id="openid-identifier-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="[[[These claims are normally represented by a JSON object that contains a collection of name and value pairs for each claim. Provide the JSON key to identify the unique identity (email) of the user.]]]" tabindex="0"></span>
-                                                <span id="openid-identifier-validation" class="validation-message d-none">[[[Please enter the Identifier.]]]</span>
+                                                <input type="text" class="form-control no-margin" name="openidIdentifier" placeholder="@T["Identifier"]" value="@identifier" id="openid-identifier" required />
+                                                <span id="openid-identifier-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="@T["These claims are normally represented by a JSON object that contains a collection of name and value pairs for each claim. Provide the JSON key to identify the unique identity (email) of the user."]" tabindex="0"></span>
+                                                <span id="openid-identifier-validation" class="validation-message d-none">@T["Please enter the Identifier."]</span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Response Type]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Response Type"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end">
                                                 <select id="response-type-dropdown" class="selectpicker form-control">
-                                                    <option class="no-margin-dropdown-ul" value="id_token" selected="@(ViewBag.OpenIDSettings.OIDCAuthSettings.ResponseType == "id_token")">[[[id_token]]]</option>
-                                                    <option class="no-margin-dropdown-ul" value="code" selected="@(ViewBag.OpenIDSettings.OIDCAuthSettings.ResponseType == "code")">[[[code]]]</option>
+                                                    <option class="no-margin-dropdown-ul" value="id_token" selected="@(ViewBag.OpenIDSettings.OIDCAuthSettings.ResponseType == "id_token")">@T["id_token"]</option>
+                                                    <option class="no-margin-dropdown-ul" value="code" selected="@(ViewBag.OpenIDSettings.OIDCAuthSettings.ResponseType == "code")">@T["code"]</option>
                                                 </select>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Logout Endpoint]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Logout Endpoint"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control no-margin" name="openidLogoutUrl" placeholder="[[[Logout Endpoint (Optional)]]]" value="@logoutUrl" id="openid-logout-url" />
-                                                <span id="openid-logouturl-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="[[[We support logout endpoints that have static request parameters.]]]" tabindex="0"></span>
-                                                <span id="openid-logout-url-validation" class="validation-message d-none">[[[Please enter a valid logout endpoint.]]]</span>
+                                                <input type="text" class="form-control no-margin" name="openidLogoutUrl" placeholder="@T["Logout Endpoint (Optional)"]" value="@logoutUrl" id="openid-logout-url" />
+                                                <span id="openid-logouturl-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="@T["We support logout endpoints that have static request parameters."]" tabindex="0"></span>
+                                                <span id="openid-logout-url-validation" class="validation-message d-none">@T["Please enter a valid Logout Endpoint URL."]</span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Redirect URI]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Redirect URI"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end">
                                                 <input id="openid-callback-link" value="@(globalAppSettings.SystemSettings.IDPUrl + AuthenticationConfig.OidcCallabckUrl)" class="form-control col-md-6 no-margin" readonly />
-                                                <div class="form-control su su-copy text focus" id="openid-callback-link-copy" readonly="" data-original-title="[[[Click to copy]]]"></div>
+                                                <div class="form-control su su-copy text focus" id="openid-callback-link-copy" readonly="" data-original-title="@T["Click to copy"]"></div>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            @Html.Label("openid-enable-create-account", "[[[Enable User Account Creation]]]", new { @class = "app-textbox-label col-md-4 no-margin" })
+                                            @Html.Label("openid-enable-create-account", T["Enable User Account Creation"].Value, new { @class = "app-textbox-label col-md-4 no-margin" })
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     @if ((bool)ViewBag.OpenIDSettings.OIDCAuthSettings.CanCreateAccount)
@@ -805,13 +828,13 @@
                                                     }
                                                     <label for="openid-enable-create-account" class="label-primary"></label>
                                                 </span>
-                                                <span id="user-account-creation-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" data-bs-content="[[[Create a new user account during login if it does not already exist.]]]" tabindex="0"></span>
+                                                <span id="user-account-creation-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" data-bs-content="@T["Create a new user account during login if it does not already exist."]" tabindex="0"></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin" for="add-openid-user-to-default-group">[[[Add User to default group]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin" for="add-openid-user-to-default-group">@T["Add User to default group"]</label>
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     @if (ViewBag.OpenIDSettings?.OIDCAuthSettings?.AddUserToDefaultGroup ?? false)
@@ -824,24 +847,89 @@
                                                     }
                                                     <label for="add-openid-user-to-default-group" class="label-primary"></label>
                                                 </span>
-                                                <span id="openid-add-user-default-group-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-html="true" title="" data-bs-content="[[[Automatically add newly authenticated users to the default group.]]]" tabindex="0" style="margin-left: 12px;"></span>
+                                                <span id="openid-add-user-default-group-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-html="true" title="" data-bs-content="@T["Automatically add newly authenticated users to the default group."]" tabindex="0" style="margin-left: 12px;"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Enable Token Storage -->
+                                    <div class="col-md-12 form-group">
+                                        <div class="col-md-6 no-padding no-margin">
+                                            <label for="openIdEnableTokenStorage"
+                                                   class="app-textbox-label col-md-4 no-margin">
+                                                @T["Enable Token Storage"]
+                                            </label>
+
+                                            <div class="col-md-8 form-input-field float-end switch-align">
+                                                <span class="material-switch text-left">
+                                                    @Html.CheckBox(
+                                                        "openIdEnableTokenStorage",
+                                                        enableOpenIdTokenStorageByDefault,
+                                                        new
+                                                        {
+                                                            ng_model = "openIdEnableTokenStorage",
+                                                            ng_disabled = "!openidIsEnabled"
+                                                        })
+                                                    <label for="openIdEnableTokenStorage" class="label-primary"></label>
+                                                </span>
+
+                                                <span id="openid-token-storage-info"
+                                                      class="su su-info info-popup"
+                                                      data-bs-toggle="popover"
+                                                      data-bs-placement="bottom"
+                                                      data-bs-html="true"
+                                                      data-bs-content="@T["When enabled, access and refresh tokens returned by the OpenID Connect provider are stored securely on the server (encrypted at rest and access-restricted). Tokens are used exclusively by server-side components for authentication continuity and refresh operations and are never exposed to client-side code or data source connectors."]"
+                                                      tabindex="0">
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Use PKCE -->
+                                    <div class="col-md-12 form-group">
+                                        <div class="col-md-6 no-padding no-margin">
+                                            <label for="openIdUsePkce"
+                                                   class="app-textbox-label col-md-4 no-margin">
+                                                @T["Use PKCE"]
+                                            </label>
+
+                                            <div class="col-md-8 form-input-field float-end switch-align">
+                                                <span class="material-switch text-left">
+                                                    @Html.CheckBox(
+                                                        "openIdUsePkce",
+                                                        (ViewBag.OpenIDSettings?.OIDCAuthSettings != null &&
+                                                         ViewBag.OpenIDSettings.OIDCAuthSettings.UsePkce),
+                                                        new
+                                                        {
+                                                            ng_model = "openIdUsePkce",
+                                                            ng_disabled = "!openidIsEnabled || !openIdEnableTokenStorage"
+                                                        })
+                                                    <label for="openIdUsePkce" class="label-primary"></label>
+                                                </span>
+
+                                                <span id="openid-pkce-info"
+                                                      class="su su-info info-popup"
+                                                      data-bs-toggle="popover"
+                                                      data-bs-placement="bottom"
+                                                      data-bs-html="true"
+                                                      data-bs-content="@T["Enables Proof Key for Code Exchange (PKCE) to protect the authorization code flow from interception attacks. This option is available only when Token Storage is enabled and Keycloak is used as the OpenID Connect provider. Strongly recommended for enhanced security, especially when tokens are stored on the server."]"
+                                                      tabindex="0">
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-8 no-padding no-margin">
-                                            <label class="section-title col-md-4 no-margin">[[[Group Claim Settings]]]</label>
+                                            <label class="section-title col-md-4 no-margin">@T["Group Claim Settings"]</label>
                                             <div class="section-info-message-container">
                                                 <span class="su su-info"></span>
                                                 <div class="section-info-message">
-                                                    [[[Once passed the group or equivalent claim in the authentication token this settings allow automatic user and group mapping based on the received claim value. The claims are normally represented by a JSON object that contains a collection of name and value pairs for each claim. Fill JSON keys with respect to the required details to identify the exact values.]]]
+                                                    @T["Once passed the group or equivalent claim in the authentication token this settings allow automatic user and group mapping based on the received claim value. The claims are normally represented by a JSON object that contains a collection of name and value pairs for each claim. Fill JSON keys with respect to the required details to identify the exact values."]
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin" for="enable-openid-group-claim">[[[Enable User and Group mapping]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin" for="enable-openid-group-claim">@T["Enable User and Group mapping"]</label>
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     <input type="checkbox" id="enable-openid-group-claim" name="openIdEnableGroupClaim" @(openIdEnableGroupClaim ? "checked" : "") />
@@ -849,31 +937,31 @@
                                                 </span>
                                                 <span id="openid-enable-group-claims-info" class="su su-info info-popup"
                                                       data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true"
-                                                      data-bs-content="[[[Fetch group claim value and process the user and multi-group mapping dynamically during login.]]]" style="margin-left: 12px;">
+                                                      data-bs-content="@T["Fetch group claim value and process the user and multi-group mapping dynamically during login."]" style="margin-left: 12px;">
                                                 </span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin" for="enable-openid-remove-group-mapping">[[[Un-map Existing Groups of User and map to new group]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin" for="enable-openid-remove-group-mapping">@T["Un-map Existing Groups of User and map to new group"]</label>
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     <input type="checkbox" id="enable-openid-remove-group-mapping" name="openIdEnableRemoveExistGroupMapping" @(openIdEnableRemoveExistGroupMapping ? "checked" : "") />
                                                     <label for="enable-openid-remove-group-mapping" class="label-primary"></label>
                                                 </span>
                                                 <span id="openid-enable-remove-group-mapping-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true"
-                                                      data-bs-content="[[[When enabled, this option clears all previously assigned groups for the user and map to the group which is received in claim.]]]" style="margin-left: 12px;">
+                                                      data-bs-content="@T["When enabled, this option clears all previously assigned groups for the user and map to the group which is received in claim."]" style="margin-left: 12px;">
                                                 </span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin" for="openid-group-claim-name">[[[Group Claim Name]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin" for="openid-group-claim-name">@T["Group Claim Name"]</label>
                                             <div class="col-md-8 form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control col-md-6 no-margin" name="openidgroupclaimname" placeholder="[[[Group claim name (Optional)]]]" value="@((ViewBag.OpenIDSettings?.OIDCAuthSettings?.GroupClaimsSettings?.GroupClaimName ?? "").ToString())" id="openid-group-claim-name" />
-                                                <span id="openid-group-claim-name-info" class="su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" data-bs-content="[[[Specify the claim name that contains group identifiers. User and group will be mapped only if the same group name exists in the site.]]]">
+                                                <input type="text" class="form-control col-md-6 no-margin" name="openidgroupclaimname" placeholder="@T["Group claim name (Optional)"]" value="@((ViewBag.OpenIDSettings?.OIDCAuthSettings?.GroupClaimsSettings?.GroupClaimName ?? "").ToString())" id="openid-group-claim-name" />
+                                                <span id="openid-group-claim-name-info" class="su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-bs-html="true" data-bs-content="@T["Specify the claim name that contains group identifiers. User and group will be mapped only if the same group name exists in the site."]">
                                                 </span>
                                             </div>
                                         </div>
@@ -890,26 +978,26 @@
                                                     <input type="checkbox" class="material-checkbox" id="configure-openid-identity-provider-info" name="identityproviderInfoiseEnbled" ng-model="openIdIdentityProviderInfoIsEnabled" ng-init="openIdIdentityProviderInfoIsEnabled=false" />
                                                 }
                                                 @Html.Hidden("configure-openid-identity-provider-info")
-                                                @Html.Label("configure-openid-identity-provider-info", "[[[Configure identity provider info to add users]]]")
+                                                @Html.Label("configure-openid-identity-provider-info", T["Configure identity provider info to add users"].Value)
                                             </div>
                                         </div>
                                     </div>
                                     <div id="openid-identity-provider-info-section" ng-if="openIdIdentityProviderInfoIsEnabled">
                                         <div class="col-md-12 form-group">
                                             <div class="col-md-6 no-padding no-margin">
-                                                <label class="app-textbox-label col-md-4 no-margin">[[[Provider Name]]]</label>
+                                                <label class="app-textbox-label col-md-4 no-margin">@T["Provider Name"]</label>
                                                 <div class="col-md-8 no-margin form-input-field" ng-class="(openidSettingsForm.openIdIdentityProviderName.$dirty && openidSettingsForm.openIdIdentityProviderName.$invalid) ? 'has-error' : ''">
-                                                    <input type="text" class="form-control col-md-6 no-margin" name="openIdIdentityProviderName" ng-model="openIdIdentityProviderName" ng-init="openIdIdentityProviderName='@openIdIdentityProviderName'" placeholder="[[[Provider Name]]]" data-ng-disabled="!openidIsEnabled" required />
-                                                    <span class="validation-message" id="opendidIPN-validation-message" ng-show="openidSettingsForm.openIdIdentityProviderName.$error.required && openidSettingsForm.openIdIdentityProviderName.$dirty && openidIsEnabled">[[[Please enter the identity provider name.]]]</span>
+                                                    <input type="text" class="form-control col-md-6 no-margin" name="openIdIdentityProviderName" ng-model="openIdIdentityProviderName" ng-init="openIdIdentityProviderName='@openIdIdentityProviderName'" placeholder="@T["Provider Name"]" data-ng-disabled="!openidIsEnabled" required />
+                                                    <span class="validation-message" id="opendidIPN-validation-message" ng-show="openidSettingsForm.openIdIdentityProviderName.$error.required && openidSettingsForm.openIdIdentityProviderName.$dirty && openidIsEnabled">@T["Please enter the identity provider name."]</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-md-12 form-group">
                                             <div class="col-md-6 no-padding no-margin">
-                                                <label class="app-textbox-label col-md-4 no-margin">[[[Provider URL]]]</label>
+                                                <label class="app-textbox-label col-md-4 no-margin">@T["Provider URL"]</label>
                                                 <div class="col-md-8 no-margin form-input-field" ng-class="(openidSettingsForm.openIdIdentityProviderURL.$dirty && openidSettingsForm.openIdIdentityProviderURL.$invalid) ? 'has-error' : ''">
-                                                    <input type="text" class="form-control col-md-6 no-margin" name="openIdIdentityProviderURL" ng-model="openIdIdentityProviderURL" ng-init="openIdIdentityProviderURL='@openIdIdentityProviderURL'" placeholder="[[[Provider URL]]]" data-ng-disabled="!openidIsEnabled" required />
-                                                    <span class="validation-message" id="opendidIPU-validation-message" ng-show="openidSettingsForm.openIdIdentityProviderURL.$error.required && openidSettingsForm.openIdIdentityProviderURL.$dirty && openidIsEnabled">[[[Please enter the identity provider URL.]]]</span>
+                                                    <input type="text" class="form-control col-md-6 no-margin" name="openIdIdentityProviderURL" ng-model="openIdIdentityProviderURL" ng-init="openIdIdentityProviderURL='@openIdIdentityProviderURL'" placeholder="@T["Provider URL"]" data-ng-disabled="!openidIsEnabled" required />
+                                                    <span class="validation-message" id="opendidIPU-validation-message" ng-show="openidSettingsForm.openIdIdentityProviderURL.$error.required && openidSettingsForm.openIdIdentityProviderURL.$dirty && openidIsEnabled">@T["Please enter the identity provider URL."]</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -926,23 +1014,23 @@
                                                     <input type="checkbox" class="material-checkbox" id="configure-openid-custom-mail-content" name="customMailContentiseEnbled" ng-model="openIdCustomMailContentIsEnabled" ng-init="openIdCustomMailContentIsEnabled=false" />
                                                 }
                                                 @Html.Hidden("configure-openid-custom-mail-content")
-                                                @Html.Label("configure-openid-custom-mail-content", "[[[Configure custom invite mail]]]")
+                                                @Html.Label("configure-openid-custom-mail-content", T["Configure custom invite mail"].Value)
                                             </div>
                                         </div>
                                     </div>
                                     <div id="openid-custom-invite-mail-content-section" ng-if="openIdCustomMailContentIsEnabled">
                                         <div class="col-md-12 form-group">
                                             <div class="col-md-6 no-padding no-margin">
-                                                <label class="app-textbox-label col-md-4 no-margin">[[[Subject]]]</label>
+                                                <label class="app-textbox-label col-md-4 no-margin">@T["Subject"]</label>
                                                 <div class="col-md-8 no-margin form-input-field" ng-class="(openidSettingsForm.openidMailSubject.$dirty && openidSettingsForm.openidMailSubject.$invalid) ? 'has-error' : ''">
-                                                    <input type="text" class="form-control col-md-6 no-margin" name="openidMailSubject" ng-model="openidMailSubject" ng-init="openidMailSubject='@openIdSubject'" placeholder="[[[Subject]]]" data-ng-disabled="!openidIsEnabled" required />
-                                                    <span class="validation-message" id="opendidIPU-validation-message" ng-show="openidSettingsForm.openidMailSubject.$error.required && openidSettingsForm.openidMailSubject.$dirty && openidIsEnabled">[[[Please enter a subject.]]]</span>
+                                                    <input type="text" class="form-control col-md-6 no-margin" name="openidMailSubject" ng-model="openidMailSubject" ng-init="openidMailSubject='@openIdSubject'" placeholder="@T["Subject"]" data-ng-disabled="!openidIsEnabled" required />
+                                                    <span class="validation-message" id="opendidIPU-validation-message" ng-show="openidSettingsForm.openidMailSubject.$error.required && openidSettingsForm.openidMailSubject.$dirty && openidIsEnabled">@T["Please enter a subject."]</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-md-12 form-group">
                                             <div class="col-md-6 no-padding no-margin">
-                                                <label class="app-textbox-label col-md-4 no-margin">[[[Custom invite mail content]]]</label>
+                                                <label class="app-textbox-label col-md-4 no-margin">@T["Custom invite mail content"]</label>
                                                 <div class="col-md-8 no-margin form-input-field" id="openid-email-editor">
                                                     <textarea class="col-sm-12 col-12 no-padding" id="openid-custom-mail-content"></textarea>
                                                 </div>
@@ -961,7 +1049,7 @@
                                     <!--Enable JWT Login -->
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin enable-jwt-label">
-                                            @Html.Label("enable-jwt", "[[[Enable JWT Login]]]", new { @class = "app-textbox-label col-md-4 col-form-label pe-0" })
+                                            @Html.Label("enable-jwt", T["Enable JWT Login"].Value, new { @class = "app-textbox-label col-md-4 col-form-label pe-0" })
                                             <div class="col-md-8 form-input-field float-end switch-align" style="top: 8px">
                                                 <span class="material-switch text-left">
                                                     <input type="checkbox" id="enable-jwt" name="jwtIsEnabled" @(ViewBag.JwtSettings.IsEnabled ? "checked" : "") />
@@ -974,31 +1062,31 @@
                                     <!-- Provider Name -->
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Provider Name]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Provider Name"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control no-margin" name="jwtProviderName" placeholder="[[[Provider Name]]]" value="@jwtProviderName" id="jwt-provider-name" required />
-                                                <span id="jwt-provider-name-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" title="" data-bs-content="[[[Name of the authentication provider to be displayed on the login page.]]]" tabindex="0"></span>
-                                                <span id="jwt-provider-name-validation" class="validation-message d-none">[[[Please enter the JWT provider name.]]] </span>
+                                                <input type="text" class="form-control no-margin" name="jwtProviderName" placeholder="@T["Provider Name"]" value="@jwtProviderName" id="jwt-provider-name" required />
+                                                <span id="jwt-provider-name-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" title="" data-bs-content="@T["Name of the authentication provider to be displayed on the login page."]" tabindex="0"></span>
+                                                <span id="jwt-provider-name-validation" class="validation-message d-none">@T["Please enter the JWT provider name."] </span>
                                             </div>
                                         </div>
                                     </div>
                                     <!-- Provider Logo -->
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin">[[[Provider Logo]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin">@T["Provider Logo"]</label>
                                             <div class="col-md-8 logo-container float-end">
                                                 <div id="jwt-image-upload-box" class="auth-image-upload-box">
                                                     <div class="js-image-preview" style="background-image: @ViewBag.JwtSettings.LogoUrl"></div>
                                                     <div class="upload-options">
                                                         <label>
-                                                            <span>[[[Change logo]]]</span>
+                                                            <span>@T["Change logo"]</span>
                                                             <input type="file" class="image-upload" name="jwtLogoUrl" accept="image/png,image/jpeg,image/svg+xml" required />
                                                         </label>
                                                     </div>
                                                 </div>
-                                                <span id="jwt-settings-tab" class="su su-info info-popup" tabindex="0" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="[[[Logo of the authentication provider to be displayed on the login page.]]]"></span>
+                                                <span id="jwt-settings-tab" class="su su-info info-popup" tabindex="0" data-bs-toggle="popover" data-bs-placement="bottom" data-html="true" title="" data-bs-content="@T["Logo of the authentication provider to be displayed on the login page."]"></span>
                                                 <span id="jwt-logo-validation" class="validation-message d-none">
-                                                    [[[Please select JWT provider logo]]]
+                                                    @T["Please select JWT provider logo"]
                                                 </span>
                                             </div>
                                         </div>
@@ -1006,44 +1094,44 @@
                                     <!-- Remote Login URL -->
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label for="jwt-login-url" class="app-textbox-label col-md-4 no-margin">[[[Remote Login URL]]]</label>
+                                            <label for="jwt-login-url" class="app-textbox-label col-md-4 no-margin">@T["Remote Login URL"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control col-md-6 no-margin" id="jwt-login-url" name="jwtLoginUrl" placeholder="[[[Remote Login URL]]]" value="@(ViewBag.JwtSettings?.JWTSettings?.LoginUrl ?? "")" required />
-                                                <span class="su su-info info-popup" tabindex="0" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" title="" data-bs-content="[[[A remote login URL where the resource owner grants authorization to the client to access protected resources.]]]"></span>
-                                                <span id="jwt-login-url-required-validation" class="validation-message d-none">[[[Please enter the login URL.]]]</span>
-                                                <span id="jwt-login-url-pattern-validation" class="validation-message d-none">[[[Please enter a valid login URL.]]]</span>
+                                                <input type="text" class="form-control col-md-6 no-margin" id="jwt-login-url" name="jwtLoginUrl" placeholder="@T["Remote Login URL"]" value="@(ViewBag.JwtSettings?.JWTSettings?.LoginUrl ?? "")" required />
+                                                <span class="su su-info info-popup" tabindex="0" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" title="" data-bs-content="@T["A remote login URL where the resource owner grants authorization to the client to access protected resources."]"></span>
+                                                <span id="jwt-login-url-required-validation" class="validation-message d-none">@T["Please enter the login URL."]</span>
+                                                <span id="jwt-login-url-pattern-validation" class="validation-message d-none">@T["Please enter a valid login URL."]</span>
                                             </div>
                                         </div>
                                     </div>
                                     <!-- Remote Logout URL -->
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label for="jwt-logout-url" class="app-textbox-label col-md-4 col-form-label">[[[Remote Logout URL]]]</label>
+                                            <label for="jwt-logout-url" class="app-textbox-label col-md-4 col-form-label">@T["Remote Logout URL"]</label>
                                             <div class="col-md-8 no-margin form-input-field float-end input-with-icon">
-                                                <input type="text" class="form-control col-md-6 no-margin" id="jwt-logout-url" name="jwtLogoutUrl" placeholder="[[[Remote Logout URL]]]" value="@(ViewBag.JwtSettings?.JWTSettings?.LogOutUrl ?? "")" required />
-                                                <span class="su su-info info-popup" tabindex="0" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" title="" data-bs-content="[[[We support logout endpoints that have static request parameters.]]]"></span>
-                                                <span id="jwt-logout-url-required-validation" class="validation-message d-none">[[[Please enter the logout URL.]]]</span>
-                                                <span id="jwt-logout-url-pattern-validation" class="validation-message d-none">[[[Please enter a valid logout URL.]]]</span>
+                                                <input type="text" class="form-control col-md-6 no-margin" id="jwt-logout-url" name="jwtLogoutUrl" placeholder="@T["Remote Logout URL"]" value="@(ViewBag.JwtSettings?.JWTSettings?.LogOutUrl ?? "")" required />
+                                                <span class="su su-info info-popup" tabindex="0" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true" title="" data-bs-content="@T["We support logout endpoints that have static request parameters."]"></span>
+                                                <span id="jwt-logout-url-required-validation" class="validation-message d-none">@T["Please enter the logout URL."]</span>
+                                                <span id="jwt-logout-url-pattern-validation" class="validation-message d-none">@T["Please enter a valid logout URL."]</span>
                                             </div>
                                         </div>
                                     </div>
                                     <!-- Signing Key -->
                                     <div class="col-md-12 form-group">
                                         <div class="row col-md-6 no-padding no-margin">
-                                            <label for="jwt-signing-key" class="app-textbox-label col-md-4 col-form-label">[[[Signing Key]]]</label>
+                                            <label for="jwt-signing-key" class="app-textbox-label col-md-4 col-form-label">@T["Signing Key"]</label>
                                             <div class="col-md-8 no-margin form-input-field input-with-icon">
                                                 <input type="password" id="jwt-signing-key" readonly class="form-control txt-holder validation-padding signing-key-values @(!enableSigningKeyOptions ? "signing-key-width" : string.Empty)" name="jwtSigningKey"
                                                        placeholder="&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;" value="@ViewBag.JwtSettings.JWTSettings.SigningKey" style="width:300px !important" />
-                                                <div class="form-control su su-eye text show-hide-password focus" id="show-signing-key" readonly data-bs-toggle="tooltip" title="[[[Show key]]]"></div>
-                                                <div class="form-control su su-copy text focus" id="jwt-signing-key-copy" readonly data-bs-toggle="tooltip" title="[[[Click to copy]]]"></div>
-                                                <div class="form-control su su-synchronize text focus" id="generate-signing-key" readonly data-bs-toggle="tooltip" title="[[[Regenerate the key]]]"></div>
+                                                <div class="form-control su su-eye text show-hide-password focus" id="show-signing-key" readonly data-bs-toggle="tooltip" title="@T["Show key"]"></div>
+                                                <div class="form-control su su-copy text focus" id="jwt-signing-key-copy" readonly data-bs-toggle="tooltip" title="@T["Click to copy"]"></div>
+                                                <div class="form-control su su-synchronize text focus" id="generate-signing-key" readonly data-bs-toggle="tooltip" title="@T["Regenerate the key"]"></div>
                                             </div>
                                         </div>
                                     </div>
 
                                     <div class="col-md-12 form-group">
                                         <div class="col-md-6 no-padding no-margin">
-                                            <label class="app-textbox-label col-md-4 no-margin" for="add-jwt-user-to-default-group">[[[Add User to default group]]]</label>
+                                            <label class="app-textbox-label col-md-4 no-margin" for="add-jwt-user-to-default-group">@T["Add User to default group"]</label>
                                             <div class="col-md-8 form-input-field float-end switch-align">
                                                 <span class="material-switch text-left">
                                                     @if (ViewBag.JwtSettings?.JWTSettings?.AddUserToDefaultGroup ?? false)
@@ -1056,7 +1144,7 @@
                                                     }
                                                     <label for="add-jwt-user-to-default-group" class="label-primary"></label>
                                                 </span>
-                                                <span id="jwt-add-user-default-group-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-html="true" title="" data-bs-content="[[[Automatically add newly authenticated users to the default group.]]]" tabindex="0" style="margin-left: 12px;"></span>
+                                                <span id="jwt-add-user-default-group-info" class="su su-info info-popup" data-bs-toggle="popover" data-bs-placement="right" data-html="true" title="" data-bs-content="@T["Automatically add newly authenticated users to the default group."]" tabindex="0" style="margin-left: 12px;"></span>
                                             </div>
                                         </div>
                                     </div>
@@ -1071,22 +1159,25 @@
         @if (ViewBag.ThirdPartyLogins)
         {
             <div class="admin-page-actions col-lg-12 col-md-12">
-                <a href="@Url.Action("Index","Home")" class="secondary-button app-btn-secondary float-end" id="cancel-active-dir-settings" title="">[[[Cancel]]]</a>
-                <button type="submit" id="update-defaultauthlogin-settings" class="primary-button app-btn-primary float-end update-defaultauth-settings">[[[Save]]]</button>
-                <button type="submit" id="update-auth-control" class="primary-button app-btn-primary float-end" style="display:none">[[[Save]]]</button>
-                <button type="submit" id="update-oauth-settings" class="primary-button app-btn-primary float-end update-auth-settings" style="display:none">[[[Save]]]</button>
-                <button type="submit" id="update-openid-settings" class="primary-button app-btn-primary float-end update-auth-settings" style="display:none">[[[Save]]]</button>
-                <button type="submit" id="update-jwt-settings" class="primary-button app-btn-primary float-end update-auth-settings" style="display:none"> [[[Save]]]</button>
+                <a href="@Url.Action("Index","Home")" class="secondary-button app-btn-secondary float-end" id="cancel-active-dir-settings" title="">@T["Cancel"]</a>
+                <button type="submit" id="update-defaultauthlogin-settings" class="primary-button app-btn-primary float-end update-defaultauth-settings">@T["Save"]</button>
+                <button type="submit" id="update-auth-control" class="primary-button app-btn-primary float-end" style="display:none">@T["Save"]</button>
+                <button type="submit" id="update-oauth-settings" class="primary-button app-btn-primary float-end update-auth-settings" style="display:none">@T["Save"]</button>
+                <button type="submit" id="update-openid-settings" class="primary-button app-btn-primary float-end update-auth-settings" style="display:none">@T["Save"]</button>
+                <button type="submit" id="update-jwt-settings" class="primary-button app-btn-primary float-end update-auth-settings" style="display:none"> @T["Save"]</button>
             </div>
         }
         <div id="dialog" class="custom-template"></div>
         <div id="dlgContent" style="display: none;" class="dialogContent">
             <span class="dialogText">
                 <span class="su su-warning-alt" id="warning-icon"></span>
-                <span class="dialog-text-text">[[[Beware! Any script or application using this signing key need to be updated.]]]</span>
+                <span class="dialog-text-text">@T["Beware! Any script or application using this signing key need to be updated."]</span>
             </span>
-            <button id="RegenerateSigningKey" class="e-btn e-primary">[[[Regenerate Signing Key]]]</button>
+            <button id="RegenerateSigningKey" class="e-btn e-primary">@T["Regenerate Signing Key"]</button>
         </div>
 
     </div>
 }
+
+
+

@@ -132,9 +132,74 @@
             Holds the Is Published With Timestamp value of the data source
             </summary>
         </member>
-        <member name="T:BoldReports.Server.Controllers.ConfigurationController">
+        <member name="T:BoldReports.Server.Services.AI.AIModelProvider">
+            <summary>Fetches the models available to a tenant's own API key from the OpenAI and Anthropic model-list APIs.</summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.AI.AIModelProvider.GetLiveModelsAsync(System.Net.Http.HttpClient,System.String,System.String)">
+            <summary>Returns the live models for the provider, or null when the provider cannot be queried or the call fails.</summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.AI.AIModelProvider.PickDefault(System.Collections.Generic.List{BoldReports.Web.ReportDesigner.AIModelSettings},System.Collections.Generic.IEnumerable{BoldReports.Web.ReportDesigner.AIModelSettings})">
+            <summary>The default is the first configured (appsettings) model that is live, otherwise the first live model.</summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.AI.AIModelProvider.FormatOpenAIModelName(System.String)">
             <summary>
-            Controller for Data Connectors.
+            Derives a clean display name matching the appsettings style (e.g. "GPT-4.1 Mini", "GPT-4o", "O3 Mini") from an OpenAI model ID.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.AI.AIModelProvider.FormatAnthropicModelName(System.String)">
+            <summary>
+            Derives a clean display name matching the appsettings style (e.g. "Claude Sonnet 3.5") from an Anthropic model ID if display_name is missing.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Services.AI.AIRuntimeSettings">
+            <summary>
+            Resolved AI provider settings for one tenant, as returned by the Server and enriched with the provider's live models.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.AI.ReportsAIService.GetSettingsAsync(System.String,System.String)">
+            <summary>Returns the AI settings for the current tenant: appsettings defaults with the Server's provider, key and live models assigned.</summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.AI.ReportsAIService.SaveAISettings(BoldReports.Server.Services.AI.AICredentials,System.String)">
+            <summary>Stores the tenant's AI settings, built from the posted credentials, in the permanent cache.</summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.AI.ReportsAIService.ResolveLiveModelsAsync(BoldReports.Server.Services.AI.AIRuntimeSettings)">
+            <summary>
+            Fetches live models once after credentials are retrieved from the reporting server, storing them on the runtime settings object for caching.
+            Live models are only fetched for OpenAI and Anthropic.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.AI.ReportsAIService.AssignModels(BoldReports.Web.ReportDesigner.AISettings,BoldReports.Server.Services.AI.AIRuntimeSettings)">
+            <summary>
+            Assigns models to the target AISettings.
+            AzureAI gets only its deployment name as Model/DefaultModel; BoldAIService gets no models.
+            For OpenAI and Anthropic, live models cached on runtime settings are used if present; otherwise, appsettings models remain.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Services.AI.AIProvider">
+            <summary>AI providers; values match the AIModel value returned by the Server.</summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.ViewerController.SetReportIdFromPathOrId(System.String)">
+            <summary>
+            Extracts and sets the ReportId from a reportPath or reportId value.
+            Handles both GUID format (direct) and path format (requires conversion).
+            Updates HelperSettings.StorageSettings.ReportId with the resolved GUID.
+            </summary>
+            <param name="reportPathOrId">The report path (e.g., "Category/ReportName") or GUID string</param>
+        </member>
+        <member name="M:BoldReports.Server.Services.ViewerController.LogRenderingInfo(System.Collections.Generic.Dictionary{System.String,System.Object})">
+            <summary>
+            Receives the report performance metrics posted from the Report Viewer once the
+            report load completes. The <c>executionInfo</c> payload (the <c>_performanceMetrics</c>
+            object collected on the client) is deserialized into <see cref="T:BoldReports.Server.Services.PerformanceSettings"/>
+            and logged along with the tenant and report information resolved from the request.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.ViewerController.LogExportInfo(System.Collections.Generic.Dictionary{System.String,System.Object})">
+            <summary>
+            Receives the export performance metrics posted from the Report Viewer once the
+            report export completes. The <c>executionInfo</c> payload (the <c>_performanceMetrics</c>
+            object collected on the client) is deserialized into <see cref="T:BoldReports.Server.Services.PerformanceSettings"/>
+            and logged along with the tenant and report information resolved from the request.
             </summary>
         </member>
         <member name="T:BoldReports.Server.Services.CacheManager">
@@ -206,14 +271,110 @@
             Gets or sets the data source level filter to be applied to the dashboard in embed mode.
             </summary>
         </member>
-        <member name="P:BoldReports.Server.Services.Cache.CacheModel.Domain">
-            <summary>
-            Gets or sets the current user domain.
-            </summary>
-        </member>
         <member name="P:BoldReports.Server.Services.Cache.CacheModel.TokenType">
             <summary>
             Gets or sets the Token Type.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Services.Cache.ResourceInfo">
+            <summary>
+            Stores the information needed to resolve a shared data source or data set's
+            app-data path, including the encrypted password when available.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Services.Cache.ResourceInfo.TenantId">
+            <summary>
+            Tenant identifier that owns the resource. Used by the consumer to build the
+            tenant-scoped app-data path.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Services.Cache.ResourceInfo.ResourceId">
+            <summary>
+            Unique identifier of the shared data source / data set resource.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Services.Cache.ResourceInfo.VersionNumber">
+            <summary>
+            Published version number of the resource; the app-data layout is keyed by it.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Services.Cache.ResourceInfo.Name">
+            <summary>
+            Display name of the resource as known on the server (used to locate the file on disk).
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Services.Cache.ResourceInfo.Extension">
+            <summary>
+            File extension (with leading dot) that identifies the resource type,
+            typically <c>.rds</c> for shared data sources and <c>.rsd</c> for shared data sets.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Services.Cache.ResourceInfo.EncryptedPassword">
+            <summary>
+            Encrypted password as captured from the server response. Optional; may be <c>null</c>
+            or empty when the server did not return one (e.g. <c>CredentialRetrieval = Prompt</c>).
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Services.Cache.LinkedResourceInfo">
+            <summary>
+            Cache entry that stores the per-report (template) dictionary of resolved local-file paths
+            for shared data sources and shared data sets. Populated from the
+            <c>reports/permission-and-linked-resources</c> response and consumed by
+            <c>SfReportServer.GetSharedDataSourceDefinitions</c> / <c>GetSharedDataSetDefinitions</c>
+            so those calls can avoid a server round-trip when the file is locally available.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Services.Cache.LinkedResourceInfo.DataSourcesInfo">
+            <summary>
+            Map: shared-data-source id -> resolved local path and (optional) encrypted password.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Services.Cache.LinkedResourceInfo.DataSetsInfo">
+            <summary>
+            Map: shared-data-set id -> resolved local path and (optional) encrypted password.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Services.Cache.LinkedResourceInfo.ExpiresAtUtc">
+            <summary>
+            UTC timestamp at which this entry should be considered stale and evicted.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Services.Cache.LinkedResourceCache">
+            <summary>
+            In-memory cache for <see cref="T:BoldReports.Server.Services.Cache.LinkedResourceInfo"/> instances, keyed by the
+            request's <c>ReportPath</c>. Provides short sliding expiration so republished versions
+            are picked up quickly.
+            </summary>
+        </member>
+        <member name="F:BoldReports.Server.Services.Cache.LinkedResourceCache.ExpirationSeconds">
+            <summary>
+            Short sliding expiration applied to linked-resource cache entries written by
+            <see cref="M:BoldReports.Server.Services.Cache.LinkedResourceCache.AddToCache(System.String,System.Collections.Generic.Dictionary{System.Guid,BoldReports.Server.Services.Cache.ResourceInfo},System.Collections.Generic.Dictionary{System.Guid,BoldReports.Server.Services.Cache.ResourceInfo})"/>.
+            Kept short so republished versions are picked up quickly.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.Cache.LinkedResourceCache.AddToCache(System.String,System.Collections.Generic.Dictionary{System.Guid,BoldReports.Server.Services.Cache.ResourceInfo},System.Collections.Generic.Dictionary{System.Guid,BoldReports.Server.Services.Cache.ResourceInfo})">
+             <summary>
+             Stores the DataSource and DataSet path dictionaries for a given <paramref name="reportPath"/>
+             in the in-memory cache. Overwrites any existing entry for the same report.
+            
+             This overload is the rich (encrypted-password-aware) variant. Pass dictionaries whose
+             values are <see cref="T:BoldReports.Server.Services.Cache.ResourceInfo"/> instances so the encrypted password
+             captured at populate-time can be restored on the consumer side after deserialization.
+             </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.Cache.LinkedResourceCache.GetDataSourcePaths(System.String)">
+            <summary>
+            Returns the cached DataSource path dictionary for the given <paramref name="reportPath"/>,
+            or <c>null</c> when no entry exists or it has expired. Each value contains both the
+            local path and the (optional) encrypted password.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.Cache.LinkedResourceCache.GetDataSetPaths(System.String)">
+            <summary>
+            Returns the cached DataSet path dictionary for the given <paramref name="reportPath"/>,
+            or <c>null</c> when no entry exists or it has expired. Each value contains both the
+            local path and the (optional) encrypted password.
             </summary>
         </member>
         <member name="M:BoldReports.Server.Services.Draft.DraftHelper.ParseIso8601toDateTime(System.String)">
@@ -322,14 +483,14 @@
             Oracle Cloud Infrastructure Object Storage.
             </summary>
         </member>
-        <member name="T:BoldReports.Server.Services.Storage.Providers.StorageItemInfo">
+        <member name="F:BoldReports.Server.Services.StorageType.CloudflareR2">
             <summary>
-            Represents a blob item with its name and last modified time.
+            Cloudflare R2 Object Storage.
             </summary>
         </member>
         <member name="T:BoldReports.Server.Services.Storage.Providers.StorageProvider">
             <summary>
-            Defines a common abstraction for storage operations across all providers (Local, Azure, S3, OCI)
+            Defines a common abstraction for storage operations across all providers (Local, Azure, S3, OCI, Cloudflare R2)
             and exposes a static factory method to resolve the active provider from a
             <see cref="T:BoldReports.Server.Services.StorageAPIResponse"/>.
             </summary>
@@ -337,6 +498,11 @@
         <member name="F:BoldReports.Server.Services.Storage.Providers.StorageProvider.RootFolderName">
             <summary>
             Gets the root folder name for the cloud storage provider.
+            </summary>
+        </member>
+        <member name="F:BoldReports.Server.Services.Storage.Providers.StorageProvider.IsFileStorage">
+            <summary>
+            Indicates whether the active storage provider is the local file-system
             </summary>
         </member>
         <member name="F:BoldReports.Server.Services.Storage.Providers.StorageProvider.DataProtectionKeyFileName">
@@ -402,12 +568,13 @@
             <param name="blobPath">The name or path of the blob to delete.</param>
             <returns><c>true</c> if the blob was deleted; otherwise <c>false</c>.</returns>
         </member>
-        <member name="M:BoldReports.Server.Services.Storage.Providers.StorageProvider.GetBlobItems(System.String)">
+        <member name="M:BoldReports.Server.Services.Storage.Providers.StorageProvider.DeleteExpiredCacheItems(System.String,System.DateTime)">
             <summary>
-            Gets a list of blob items under the specified prefix, including their names and last modified times.
+            Delete the all items in the folder.
             </summary>
-            <param name="prefix">The prefix to filter blobs.</param>
-            <returns>A list of <see cref="T:BoldReports.Server.Services.Storage.Providers.StorageItemInfo"/> objects.</returns>
+            <param name="rootPath">Root path or prefix to sweep.</param>
+            <param name="limitDateTime">Cut-off UTC time; items with a last-access
+            time on or before this value are considered expired.</param>
         </member>
         <member name="M:BoldReports.Server.Services.Storage.Providers.StorageProvider.GetAppDataFolderPath">
             <summary>
@@ -432,12 +599,6 @@
             Gets the product JSON file path.
             </summary>
             <returns>The product JSON path.</returns>
-        </member>
-        <member name="M:BoldReports.Server.Services.Storage.Providers.StorageProvider.GetKnownDomainJsonPath">
-            <summary>
-            Gets the known domains JSON file path.
-            </summary>
-            <returns>The known domains JSON path.</returns>
         </member>
         <member name="M:BoldReports.Server.Services.Storage.Providers.StorageProvider.GetReportingConfigPath">
             <summary>
@@ -522,12 +683,181 @@
             <param name="blobPath">The name or path of the blob to delete.</param>
             <returns><c>true</c> if the blob was deleted; otherwise <c>false</c>.</returns>
         </member>
-        <member name="M:BoldReports.Server.Services.Storage.Providers.AzureBlobStorageProvider.GetBlobItems(System.String)">
+        <member name="M:BoldReports.Server.Services.Storage.Providers.AzureBlobStorageProvider.DeleteExpiredCacheItems(System.String,System.DateTime)">
             <summary>
-            Gets a list of blob items under the specified prefix, including their names and last modified times.
+            Deletes expired blobs under the specified root path whose last modified time is older than or equal to the given limitDateTime.
             </summary>
-            <param name="prefix">The prefix to filter blobs.</param>
-            <returns>A list of <see cref="T:BoldReports.Server.Services.Storage.Providers.StorageItemInfo"/> objects.</returns>
+            <param name="rootPath">The prefix (virtual folder) to sweep for expired blobs.</param>
+            <param name="limitDateTime">The UTC cutoff; blobs older than or equal to this are deleted.</param>
+        </member>
+        <member name="T:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider">
+            <summary>
+            Implementation of <see cref="T:BoldReports.Server.Services.Storage.Providers.StorageProvider"/> for Cloudflare R2 (S3-compatible) object storage.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider.#ctor(BoldReports.Server.Services.StorageAPICloudflareR2)">
+            <summary>
+            Initializes a new instance of the <see cref="T:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider"/> class
+            with the specified Cloudflare R2 settings.
+            </summary>
+            <param name="r2Settings">The Cloudflare R2 settings.</param>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider.Validate(BoldReports.Server.Services.StorageAPICloudflareR2)">
+            <summary>
+            Validates the R2 settings. Returns null when valid, otherwise a message naming the failing field.
+            The endpoint host allow-list is the SSRF control and must not be relaxed.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider.GetLastModifiedTime(System.String)">
+            <summary>
+            Gets the last modified time for the specified R2 object.
+            </summary>
+            <param name="blobName">The object key in the bucket.</param>
+            <returns>The last modified <see cref="T:System.DateTime"/>, or <see cref="F:System.DateTime.MinValue"/> in UTC if not found or on error.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider.UploadFrombyteArray(System.Byte[],System.String,System.DateTime)">
+            <summary>
+            Uploads the provided byte array to Cloudflare R2.
+            </summary>
+            <param name="value">The bytes to upload.</param>
+            <param name="blobName">The target object key.</param>
+            <param name="reportTime">The report time stored in the object metadata.</param>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider.CreateObject(System.String)">
+            <summary>
+            Creates the folder marker (empty object with the given key) when it does not exist.
+            </summary>
+            <param name="folderPath">The folder marker key.</param>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider.DownloadToText(System.String)">
+            <summary>
+            Downloads the specified R2 object and returns its content as a string.
+            </summary>
+            <param name="sourceBlobName">The object key to download.</param>
+            <returns>The object content as text, or <c>null</c> if not found or on error.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider.DownloadToStream(System.String)">
+            <summary>
+            Downloads the specified R2 object and returns its content as a <see cref="T:System.IO.Stream"/>.
+            </summary>
+            <param name="sourceBlobName">The object key to download.</param>
+            <returns>A <see cref="T:System.IO.Stream"/> with the object data, or <c>null</c> if not found or on error.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider.UploadFromStream(System.IO.Stream,System.String)">
+            <summary>
+            Uploads the content of the specified stream to Cloudflare R2.
+            </summary>
+            <param name="stream">The stream containing the data to upload.</param>
+            <param name="destinationBlobName">The object key where the content will be stored.</param>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider.DownloadToByteArray(System.String)">
+            <summary>
+            Downloads the specified R2 object and returns its content as a byte array.
+            </summary>
+            <param name="blobName">The object key to download.</param>
+            <returns>The object content, or <c>null</c> if not found or on error.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider.DeleteBlobItem(System.String)">
+            <summary>
+            Deletes the specified object from Cloudflare R2.
+            </summary>
+            <param name="blobPath">The object key to delete.</param>
+            <returns><c>true</c> if the deletion succeeded; otherwise <c>false</c>.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.CloudflareR2StorageProvider.DeleteExpiredCacheItems(System.String,System.DateTime)">
+            <summary>
+            Deletes objects under the specified prefix whose last modified time is on or before the limit.
+            </summary>
+            <param name="rootPath">The prefix (virtual folder) to sweep.</param>
+            <param name="limitDateTime">The UTC cutoff; objects older than or equal to this are deleted.</param>
+        </member>
+        <member name="T:BoldReports.Server.Services.Storage.Providers.FileStorageProvider">
+            <summary>
+            Implementation of <see cref="T:BoldReports.Server.Services.Storage.Providers.StorageProvider"/> for the local file system.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.FileStorageProvider.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:BoldReports.Server.Services.Storage.Providers.FileStorageProvider"/> class
+            for local file-system storage.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.FileStorageProvider.GetLastModifiedTime(System.String)">
+            <summary>
+            Gets the last modified time (UTC) of the specified local file.
+            Returns <see cref="F:System.DateTime.MinValue"/> (UTC) when the path is empty,
+            missing, or the file does not exist.
+            </summary>
+            <param name="blobName">The absolute file path whose last modified time is required.</param>
+            <returns>The <see cref="T:System.DateTime"/> when the file was last written, in UTC.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.FileStorageProvider.UploadFrombyteArray(System.Byte[],System.String,System.DateTime)">
+            <inheritdoc />
+            <summary>
+            Uploads the specified byte array to the local file system at the
+            given blob path. Creates any missing parent directories, writes the
+            data under a writer lock, and sets the file's last write time (UTC)
+            to <paramref name="reportTime"/>.
+            </summary>
+            <param name="value">The data to write.</param>
+            <param name="blobName">The absolute target file path.</param>
+            <param name="reportTime">The report time to associate with the file as the last write time (UTC).</param>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.FileStorageProvider.DownloadToText(System.String)">
+            <summary>
+            Downloads the content of the specified local file and returns it as a
+            text string. Returns <see cref="F:System.String.Empty"/> when the path is empty
+            or the file does not exist.
+            </summary>
+            <param name="sourceBlobName">The absolute path of the source file.</param>
+            <returns>The file content as a string, or <see cref="F:System.String.Empty"/> if not found.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.FileStorageProvider.DownloadToStream(System.String)">
+            <summary>
+            Downloads the content of the specified local file and returns it as a
+            seekable <see cref="T:System.IO.MemoryStream"/>. The read is performed under a
+            read lock so concurrent readers can proceed in parallel. Returns an
+            empty <see cref="T:System.IO.MemoryStream"/> when the path is empty or the file
+            does not exist.
+            </summary>
+            <param name="sourceBlobName">The absolute path of the source file.</param>
+            <returns>A <see cref="T:System.IO.Stream"/> containing the file data positioned at the beginning.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.FileStorageProvider.UploadFromStream(System.IO.Stream,System.String)">
+            <summary>
+            Uploads the content of the specified stream to the local file system
+            at the given destination path. Creates any missing parent directories
+            and rewinds seekable streams to the beginning before writing. The
+            destination file is created or overwritten.
+            </summary>
+            <param name="stream">The stream containing the data to upload.</param>
+            <param name="destinationBlobName">The absolute target file path.</param>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.FileStorageProvider.DownloadToByteArray(System.String)">
+            <summary>
+            Downloads the content of the specified local file and returns it as a
+            byte array. Returns an empty byte array when the path is empty or the
+            file does not exist.
+            </summary>
+            <param name="blobName">The absolute path of the source file.</param>
+            <returns>The file content as a byte array, or an empty array if not found.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.FileStorageProvider.DeleteBlobItem(System.String)">
+            <summary>
+            Deletes the specified local item from the file system. If the path
+            is a directory, the directory and all of its contents are removed
+            recursively; if it is a file, only the file is removed.
+            </summary>
+            <param name="blobPath">The absolute path of the file or directory to delete.</param>
+            <returns><c>true</c> if the item was deleted; otherwise <c>false</c>.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Services.Storage.Providers.FileStorageProvider.DeleteExpiredCacheItems(System.String,System.DateTime)">
+            <summary>
+            Sweeps <paramref name="rootPath"/> and recursively deletes every
+            immediate child directory whose contents are all older than
+            <paramref name="limitDateTime"/> (UTC). Mirrors
+            <c>GarbageCollector.DeleteDiskCache</c> using provider APIs.
+            </summary>
         </member>
         <member name="T:BoldReports.Server.Services.Storage.Providers.OciStorageProvider">
             <summary>
@@ -606,12 +936,12 @@
             <param name="blobPath">The object name to delete.</param>
             <returns><c>true</c> if the deletion succeeded; otherwise <c>false</c>.</returns>
         </member>
-        <member name="M:BoldReports.Server.Services.Storage.Providers.OciStorageProvider.GetBlobItems(System.String)">
+        <member name="M:BoldReports.Server.Services.Storage.Providers.OciStorageProvider.DeleteExpiredCacheItems(System.String,System.DateTime)">
             <summary>
-            Gets a list of blob items under the specified prefix, including their names and last modified times.
+            Deletes expired objects under the specified root path whose last modified time is older than or equal to the given limitDateTime.
             </summary>
-            <param name="prefix">The prefix to filter objects.</param>
-            <returns>A list of <see cref="T:BoldReports.Server.Services.Storage.Providers.StorageItemInfo"/> objects.</returns>
+            <param name="rootPath">The prefix (virtual folder) to sweep for expired objects.</param>
+            <param name="limitDateTime">The UTC cutoff; objects older than or equal to this are deleted.</param>
         </member>
         <member name="T:BoldReports.Server.Services.Storage.Providers.S3StorageProvider">
             <summary>
@@ -689,12 +1019,25 @@
             <param name="blobPath">The S3 key of the object to delete.</param>
             <returns><c>true</c> if deletion succeeded; otherwise <c>false</c>.</returns>
         </member>
-        <member name="M:BoldReports.Server.Services.Storage.Providers.S3StorageProvider.GetBlobItems(System.String)">
+        <member name="M:BoldReports.Server.Services.Storage.Providers.S3StorageProvider.DeleteExpiredCacheItems(System.String,System.DateTime)">
             <summary>
-            Gets a list of blob items under the specified prefix, including their names and last modified times.
+            Deletes expired objects under the specified root path whose last modified time is older than or equal to the given limitDateTime.
             </summary>
-            <param name="prefix">The prefix to filter objects.</param>
-            <returns>A list of <see cref="T:BoldReports.Server.Services.Storage.Providers.StorageItemInfo"/> objects.</returns>
+            <param name="rootPath">The prefix (virtual folder) to sweep for expired objects.</param>
+            <param name="limitDateTime">The UTC cutoff; objects older than or equal to this are deleted.</param>
+        </member>
+        <member name="M:BoldReports.Server.Services.ServiceUtil.GetTenantCacheKey(System.String)">
+            <summary>
+            Tenant part of every tenant-specific cache key: {domain}::{tenant}. Uses "_default" as the
+            domain when the server url is empty or invalid.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Services.ServiceUtil.GetCultureFromCache(System.String)">
+            <summary>
+            Resolves the current culture from the in-memory cache (keyed by domain + tenant).
+            </summary>
+            <param name="serverUrl">The report server URL.</param>
+            <returns>Cached culture (e.g. en-us) or empty string.</returns>
         </member>
         <member name="M:BoldReports.Server.Services.ServiceUtil.GetStorageDetailsFromEnv">
             <summary>
@@ -704,18 +1047,21 @@
             The storage API response, or null if the required environment variables are not set.
             </returns>
         </member>
-        <member name="M:BoldReports.Server.Services.ServiceUtil.GetStorageDetailsFromIdpApi">
+        <member name="T:BoldReports.Server.Controllers.ConfigurationController">
             <summary>
-            Retrieves the storage details from the IDP API.
+            Controller for Data Connectors.
             </summary>
-            <returns>The storage API response, or null if the request fails.</returns>
         </member>
-        <member name="M:BoldReports.Server.Services.ServiceUtil.InvokeIdpApiRequest(System.String)">
+        <member name="M:BoldReports.Server.Controllers.ConfigurationController.UpdateCulture(BoldReports.Server.Report.Model.CultureRequest)">
             <summary>
-            Invokes the IDP API with the specified URL.
+            Stores the requested culture in the in-memory cache, keyed by domain and tenant.
+            Request body: { "CultureKey": "en-us" }
             </summary>
-            <param name="requestUrl">The full URL to request.</param>
-            <returns>The HTTP response message.</returns>
+            <param name="request">Request payload containing the culture key.</param>
+            <returns>ApiResponse indicating success or failure.</returns>
+        </member>
+        <member name="T:BoldReports.Server.Controllers.TenantSettingsRequest">
+            <summary>Payload of the TenantSettings API.</summary>
         </member>
         <member name="P:BoldReports.Server.Report.Model.ApiItemDetail.CanRead">
             <summary>
@@ -992,6 +1338,11 @@
             Contains details about tags
             </summary>
         </member>
+        <member name="P:BoldReports.Server.Report.Model.ApiReportAdd.VersionComment">
+            <summary>
+            Contains comments of the report
+            </summary>
+        </member>
         <member name="P:BoldReports.Server.Report.Model.ApiReportAdd.ParentId">
             <summary>
             Id of the Category
@@ -1152,6 +1503,325 @@
             Holds the Is Published With Timestamp value of the dataset
             </summary>
         </member>
+        <member name="P:BoldReports.Server.Report.Model.DataSourceMappingInfo.Version">
+            <summary>
+            Optional version number for the linked resource. Returned by the
+            <c>reports/permission-and-linked-resources</c> endpoint; omitted (default <c>0</c>)
+            on the existing create/edit report DTOs so the field is backwards-compatible.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.DataSourceMappingInfo.Password">
+            <summary>
+            Optional still-encrypted password returned by the
+            <c>reports/permission-and-linked-resources</c> endpoint. Captured by the cache so the
+            downstream <c>CredentialRetrieval</c>-aware decryption runs against the same encrypted
+            value the original server response carried. Omitted from JSON when not populated to
+            remain backward-compatible with existing payloads.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.DatasetMappingInfo.Version">
+            <summary>
+            Optional version number for the linked resource. Returned by the
+            <c>reports/permission-and-linked-resources</c> endpoint; omitted (default <c>0</c>)
+            on the existing create/edit dataset DTOs so the field is backwards-compatible.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.HttpClientSettings">
+            <summary>
+            Represents configuration settings for Http client settings
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.CultureRequest">
+            <summary>
+            Request payload for the AddCulture API.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.CultureRequest.CultureKey">
+            <summary>
+            Gets or sets the culture key (e.g. en-us).
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.TenantIsolationCodeInfo">
+            <summary>
+            Represents the tenant-level isolation code configuration from the server.
+            Contains the isolation code string, enabled status, and Row-Level Security (RLS) setting.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.TenantIsolationCodeInfo.IsEnabled">
+            <summary>
+            Gets or sets a value indicating whether isolation code is enabled for this tenant.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.TenantIsolationCodeInfo.IsolationCode">
+            <summary>
+            Gets or sets the isolation code string in format: ColumnName=OPERATOR(value).
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.TenantIsolationCodeInfo.IsRowLevelSecurityEnabled">
+            <summary>
+            Gets or sets a value indicating whether Row-Level Security (RLS) is enabled.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.IsolationCodeData">
+            <summary>
+            Represents the isolation code data containing user, group, and tenant settings.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.IsolationCodeData.IsEnabled">
+            <summary>
+            Gets or sets a value indicating whether isolation code is enabled at user level.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.IsolationCodeData.User">
+            <summary>
+            Gets or sets the user identifier.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.IsolationCodeData.Group">
+            <summary>
+            Gets or sets the list of groups.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.IsolationCodeData.Tenant">
+            <summary>
+            Gets or sets the tenant-level isolation code configuration.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.IsolationCodeResponse">
+            <summary>
+            Represents the complete isolation code response from the server API.
+            Contains API status, user/group/tenant isolation settings, and operation status.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.IsolationCodeResponse.ApiStatus">
+            <summary>
+            Gets or sets a value indicating whether the API call was successful.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.IsolationCodeResponse.Data">
+            <summary>
+            Gets or sets the isolation code data containing user, group, and tenant settings.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.IsolationCodeResponse.Status">
+            <summary>
+            Gets or sets a value indicating whether the operation status is success.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.ResourceRequest">
+            <summary>
+            Request payload for the <c>get-resource-details</c> endpoint.
+            Carries a mixed list of shared data source / shared data set ids so the server can
+            resolve them in a single round-trip. Each id is a Guid serialized as a string.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ResourceRequest.ItemIds">
+            <summary>
+            Mixed list of data source / data set ids (Guid strings) to resolve.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ResourceRequest.ItemType">
+            <summary>
+            Item type
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.ResourcePermissionInfo">
+            <summary>
+            Represents the server response for a resource item (report, shared data source, or
+            shared data set), containing its identity details, read permission, and linked shared
+            data source / data set mapping information used to resolve the resource from app-data.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ResourcePermissionInfo.Id">
+            <summary>
+            Gets or sets the unique identifier of the resource item.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ResourcePermissionInfo.Name">
+            <summary>
+            Gets or sets the name of the resource item, used to locate the resource file in app-data.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ResourcePermissionInfo.Version">
+            <summary>
+            Gets or sets the version number of the resource item, used to locate the resource file in app-data.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ResourcePermissionInfo.TenantId">
+            <summary>
+            Gets or sets the unique identifier of the tenant that owns the resource.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ResourcePermissionInfo.Message">
+            <summary>
+            Gets or sets the optional message from the server, such as the reason for denied access.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ResourcePermissionInfo.Password">
+            <summary>
+            Gets or sets the still-encrypted password of the shared data source, if applicable.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ResourcePermissionInfo.DataSourceMappingInfo">
+            <summary>
+            Gets or sets the shared data source mapping details linked to the report.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ResourcePermissionInfo.DataSetMappingInfo">
+            <summary>
+            Gets or sets the shared data set mapping details linked to the report.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.ExportMetrics">
+            <summary>
+            Represents the export metrics payload posted by the report viewer.
+            Includes the report item and viewer identifiers, along with the nested
+            client/server timing details captured during rendering.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ExportMetrics.ItemId">
+            <summary>
+            Gets or sets the report item identifier associated with the metrics.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ExportMetrics.ReportExportMetrics">
+            <summary>
+            Gets or sets the detailed report export metrics.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.ReportExportMetrics">
+            <summary>
+            Represents the performance metrics collected during a report export execution.
+            All time values are expressed in milliseconds.
+            The property names are kept in sync with the client-side <c>_performanceMetrics</c> object
+            posted from the Report Viewer when <c>LogExportInfo</c> is invoked.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.PerformanceMetrics">
+            <summary>
+            Represents the performance metrics payload posted by the report viewer.
+            Includes the report item and viewer identifiers, along with the nested
+            client/server timing details captured during rendering.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.PerformanceMetrics.ItemId">
+            <summary>
+            Gets or sets the report item identifier associated with the metrics.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.PerformanceMetrics.ViewerId">
+            <summary>
+            Gets or sets the viewer instance identifier associated with the metrics.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.PerformanceMetrics.ReportPerformanceMetrics">
+            <summary>
+            Gets or sets the detailed report performance metrics.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.ReportPerformanceMetrics">
+            <summary>
+            Represents the performance metrics collected during a report preview (load) execution.
+            All time values are expressed in milliseconds.
+            The property names are kept in sync with the client-side <c>_performanceMetrics</c> object
+            posted from the Report Viewer when <c>LogRenderingInfo</c> is invoked.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.ScriptLoadingTime">
+            <summary>
+            Gets or sets the time taken to load the client-side scripts.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.ScriptProcessingTime">
+            <summary>
+            Gets or sets the time taken by the client script to process the response.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.ReportDownloadTime">
+            <summary>
+            Gets or sets the time taken to download the rendered report output.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.ParseTime">
+            <summary>
+            Gets or sets the time taken to parse the report definition.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.EvaluateTime">
+            <summary>
+            Gets or sets the time taken to evaluate the report expressions and data.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.LayoutTime">
+            <summary>
+            Gets or sets the time taken to compute the report layout.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.JsonPrepareTime">
+            <summary>
+            Gets or sets the time taken to prepare the JSON response on the server.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.RequestProcessTime">
+            <summary>
+            Gets or sets the total time taken to process the request on the server.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.InternalProcessingTime">
+            <summary>
+            Gets or sets the internal processing time of the report server.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.HTTPRequestTime">
+            <summary>
+            Gets or sets the time taken for the HTTP request to the report service.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.RenderTime">
+            <summary>
+            Gets or sets the time taken to render the report on the client.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.ReportLoadTime">
+            <summary>
+            Gets or sets the time taken to load the report from the underlying report server.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.TotalReportProcessingTime">
+            <summary>
+            Gets or sets the total time taken to process the report end-to-end (server + client).
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.TotalDataRetrievalTime">
+            <summary>
+            Gets or sets the total time taken for data retrieval.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.ReportPreviewStartTime">
+            <summary>
+            Gets or sets the process staring time.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.ReportPerformanceMetrics.ReportPreviewEndTime">
+            <summary>
+            Gets or sets the process end time.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.PerformanceMetricsApiResponse.Status">
+            <summary>
+            Gets or sets a value indicating whether the API request succeeded or failed.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.PerformanceMetricsApiResponse.ErrorInfo">
+            <summary>
+            Gets or sets the error message describing the failure, if any.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.PerformanceMetricsApiResponse.StatusMessage">
+            <summary>
+            Gets or sets the status message describing the outcome of the API request.
+            </summary>
+        </member>
         <member name="T:BoldReports.Server.Report.Model.IRequestContext">
             <summary>
             Represents the authorization context for a request.
@@ -1165,6 +1835,11 @@
         <member name="P:BoldReports.Server.Report.Model.IRequestContext.EmbedToken">
             <summary>
             Gets or sets the embed token.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.IRequestContext.User">
+            <summary>
+            Gets or sets the currently authenticated user.
             </summary>
         </member>
         <member name="T:BoldReports.Server.Report.Model.RequestContext">
@@ -1182,6 +1857,134 @@
             Gets or sets the embed token.
             </summary>
         </member>
+        <member name="P:BoldReports.Server.Report.Model.RequestContext.User">
+            <summary>
+            Gets or sets the currently authenticated user.
+            </summary>
+        </member>
+        <member name="T:BoldReports.Server.Report.Model.CurrentUser">
+            <summary>
+            Represents the currently authenticated user for a given request.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.CurrentUser.UserId">
+            <summary>
+            Gets or sets the unique identifier of the current user.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.CurrentUser.UserName">
+            <summary>
+            Gets or sets the user name of the current user.
+            </summary>
+        </member>
+        <member name="P:BoldReports.Server.Report.Model.CurrentUser.UserEmail">
+            <summary>
+            Gets or sets the email address of the current user.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Report.Helper.SfReportServer.GetCurrentUserId">
+            <summary>
+            Resolves the current user identifier from the in-memory <see cref="T:BoldReports.Server.Report.Model.IRequestContext"/>
+            (set by the Designer/Viewer controller). Falls back to the embed token or "-1".
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.ServerApiHelper.GetRequestContext">
+            <summary>
+            Resolves the scoped <see cref="T:BoldReports.Server.Report.Model.IRequestContext"/> from the current request's services.
+            Returns null when the HttpContext is not available (e.g., in a disposed scope).
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.ServerApiHelper.StoreUserInRequestContext(BoldReports.Server.RequestHelpers.TokenResponse,BoldReports.Server.Report.Model.IRequestContext)">
+            <summary>
+            Stores the authenticated user details (UserId, UserName, Email) on the
+            scoped <see cref="T:BoldReports.Server.Report.Model.IRequestContext"/> so downstream consumers can read them.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.ServerApiHelper.GetReportPermissionInfo(System.String,System.String,System.Guid,System.String)">
+            <summary>
+            Calls the <c>reports/permission-and-linked-resources</c> endpoint on the Report Server.
+            Returns the deserialized <see cref="T:BoldReports.Server.Report.Model.ResourcePermissionInfo"/> payload when successful.
+            </summary>
+            <param name="authenticationToken">Bearer access token used to authorize the call.</param>
+            <param name="serverUrl">Target Report Server base URL.</param>
+            <param name="reportId">Report (template) identifier whose permissions and linked resources are being requested.</param>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.ServerApiHelper.GetResourceDetails(System.String,System.String,System.Collections.Generic.List{System.String},BoldReports.Server.Report.Model.ItemType)">
+            <summary>
+            Calls the <c>get-resource-details</c> endpoint on the Report Server with a mixed list of
+            shared data source / shared data set ids and returns the deserialized
+            <see cref="T:System.Collections.Generic.List`1"/> payload when successful. The endpoint is a POST.
+            </summary>
+            <param name="authenticationToken">Bearer access token used to authorize the call.</param>
+            <param name="serverUrl">Target Report Server base URL.</param>
+            <param name="itemIds">Mixed list of data source / data set ids (Guid strings).</param>
+            <param name="itemType">Type of the resource.</param>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.ServerApiHelper.ApplyAuthenticationHeader(System.Net.Http.HttpRequestMessage,System.String)">
+            <summary>
+            Applies the authentication header to a single outgoing
+            <see cref="T:System.Net.Http.HttpRequestMessage"/>. Honors the per-request toggles
+            <see cref="F:BoldReports.Server.Report.ApiHelper.ServerApiHelper.AddXToken"/> and <see cref="F:BoldReports.Server.Report.ApiHelper.ServerApiHelper.EnableXServerToken"/> and
+            falls back to the standard <c>Authorization</c> header.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.ServerApiHelper.GetHttpMethodType(BoldReports.Server.Report.Model.RequestTypes)">
+            <summary>
+            Converts the internal <see cref="T:BoldReports.Server.Report.Model.RequestTypes"/> enum value to the
+            corresponding <see cref="T:System.Net.Http.HttpMethod"/> expected by
+            <see cref="M:System.Net.Http.HttpRequestMessage.#ctor(System.Net.Http.HttpMethod,System.Uri)"/>.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.ServerApiHelper.SetInternalAPIHeader(System.String,BoldReports.Server.Report.Model.RequestTypes,System.Net.Http.HttpRequestMessage)">
+            <summary>
+            Applies the encrypted <c>X-Internal-App</c> header to a single
+            outgoing <see cref="T:System.Net.Http.HttpRequestMessage"/>. Used in place of the
+            legacy <see cref="T:System.Net.Http.HttpClient"/> overload so the header is scoped
+            to one request and never persists on a shared client.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.IdpApiHelper.GetStorageDetailsFromIdpApi">
+            <summary>
+            Retrieves the storage details from the IDP API.
+            </summary>
+            <returns>The storage API response, or null if the request fails.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.IdpApiHelper.InvokeIdpApiRequest(System.String)">
+            <summary>
+            Invokes the IDP API with the specified URL.
+            </summary>
+            <param name="requestUrl">The full URL to request.</param>
+            <returns>The HTTP response message.</returns>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.CustomHttpClient.GetClientHandler">
+            <summary>
+            Builds the standard <see cref="T:System.Net.Http.HttpClientHandler"/> with our SSL/TLS and
+            certificate-validation settings. Kept private so callers can't accidentally
+            create a handler that bypasses <see cref="T:BoldReports.Server.Report.ApiHelper.CustomHttpClient"/>'s plumbing.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.CustomHttpClient.#ctor">
+            <summary>
+            Single ctor. Builds the standard handler + applies the configured timeout,
+            installs the certificate validator, and pins TLS 1.2/1.3 protocol versions.
+            All tunables (handler, timeout, validation, protocols) come from private
+            helpers so production callers do not need to know configuration details.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.CustomHttpClient.#ctor(System.Net.Http.HttpClientHandler)">
+            <summary>
+            Builds a client over the supplied handler (see <see cref="M:BoldReports.Server.Report.ApiHelper.CustomHttpClient.GetClientHandler"/>)
+            with the same timeout, certificate validator and TLS settings.
+            </summary>
+        </member>
+        <member name="M:BoldReports.Server.Report.ApiHelper.CustomHttpClient.GetClientTimeout">
+            <summary>
+            Resolves the configured HTTP timeout from
+            <c>AppSettings:HttpClientSettings.TimeoutMinutes</c>, falling back to
+            <see cref="F:BoldReports.Server.Report.ApiHelper.ServerApiConstants.WebClientTimeOut"/> when the config is missing
+            or invalid. Single source of truth for the HttpClient timeout;
+            </summary>
+        </member>
         <member name="M:BoldReports.Server.Report.ApiHelper.CustomHttpClient.SupressCertificateErrors(System.Object,System.Security.Cryptography.X509Certificates.X509Certificate,System.Security.Cryptography.X509Certificates.X509Chain,System.Net.Security.SslPolicyErrors)">
             <summary>
             Supresses the certificate errors in SSL 
@@ -1197,7 +2000,7 @@
             Custom attribute helper class used for custom attribute value processing for data qurey and connection string properties
             </summary>
         </member>
-        <member name="M:BoldReports.Server.AttributeHelper.CustomAttributeHelper.#ctor(BoldReports.Server.Services.HttpContextModel,System.Boolean)">
+        <member name="M:BoldReports.Server.AttributeHelper.CustomAttributeHelper.#ctor(BoldReports.Server.Services.HttpContextModel,System.Net.Http.HttpClient,BoldReports.Server.Services.CacheManager,System.Boolean)">
             <summary>Custom Attribute helper constructor</summary>
             <param name="httpContextModel">Represents the httpcontext from httprequest</param>
             <param name="isIgnoreCache">Represents to get the attributes value from cache</param>

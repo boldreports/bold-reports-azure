@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @model ReportUploadResponse
 @{
@@ -12,7 +12,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0">
     <title>
-        [[[New Dataset popup]]]
+        @T["New Dataset popup"]
     </title>
     <environment include="Development,CloudDevelopment">
         <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/theme/light.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/theme/light.css")" crossorigin="anonymous" />
@@ -59,7 +59,7 @@
                 } else {
                     $("#upload_browse_file").closest("span").addClass("has-error");
                     $("#browse_file").closest('div').addClass("error-file-upload");
-                    parent.$("#uploadValidation").text("[[[Please choose a valid RSD file to upload]]]");
+                    parent.$("#uploadValidation").text("@T["Please choose a valid RSD file to upload"]");
                     $("#publish_report").attr("disabled", "disabled");
                     $('#browse_file').attr('title', filename);
                 }
@@ -96,7 +96,7 @@
             <input id='upload_browse_file' class='form-control input-fields text' readonly name='uploadedFileName' type='text' value="@ViewBag.FileName" tabindex="-1">
         </span>
         <div class='fileUpload btn btn-default'>
-            <span>...</span><input id='browse_file' title="[[[No file selected.]]]" class='browse-button upload-btn' type='file' accept='.rsd' name="file">
+            <span>...</span><input id='browse_file' title="@T["No file selected."]" class='browse-button upload-btn' type='file' accept='.rsd' name="file">
         </div>
         @if (isUploaded)
         {

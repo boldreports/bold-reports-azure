@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Localization;
+@using Syncfusion.Server.Base.Localization;
 @inject LocalizationHandler localization;
 @{
     var IsAutomaticActivation = GlobalAppSettings.SystemSettings.ActivationType == ActivationType.AutomaticActivation;
@@ -58,12 +58,9 @@
                         </div>
                     }
                 </div>
-                <div class="col-12 float-start modal-footer">
-                    <div class="col-4 float-start"></div>
-                    <div class="col-6 float-start no-padding">
-                        <input type="button" id="add-user" class="primary-button" value="@T["Add"]" />
-                        <input type="button" id="cancel-user" class="secondary-button popup-close" value="Cancel" />
-                    </div>
+                <div class="col-12 float-start modal-footer d-flex justify-content-end align-items-center gap-2">
+                    <input type="button" id="cancel-user" class="secondary-button app-btn-secondary popup-close no-margin" value="@T["Cancel"]" />
+                    <input type="button" id="add-user" class="primary-button app-btn-primary no-margin" value="@T["Add"]" />
                 </div>
             </form>
         </div>

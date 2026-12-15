@@ -250,7 +250,7 @@ CREATE TABLE  {database_name}.BOLDRS_ScheduleDetail(
 	ItemId char(38) NOT NULL,
 	Name varchar(150) NOT NULL,
 	RecurrenceTypeId int NOT NULL,
-	RecurrenceInfo varchar(4000) NOT NULL,
+	RecurrenceInfo LONGTEXT NOT NULL,
 	EmailContent varchar(4000) NULL,
 	Subject text(4000) NULL,
     IsTimeInterval tinyint NOT NULL DEFAULT 0,
@@ -285,6 +285,7 @@ CREATE TABLE  {database_name}.BOLDRS_ScheduleDetail(
 	ExportTypes VARCHAR(500) NULL,
 	DataDrivenScheduleDetails text NULL,
 	IsDataDrivenSchedule tinyint NOT NULL DEFAULT 0,
+	ExportSetup text NULL,
 	PRIMARY KEY (Id)) ROW_FORMAT=DYNAMIC
 ;
 
@@ -378,6 +379,7 @@ CREATE TABLE  {database_name}.BOLDRS_ScheduleLog(
 	IsDataDriven smallint NOT NULL DEFAULT 0,
 	ExportFileName varchar(255) NULL,
     IsFileActive tinyint(1) NOT NULL,
+    ExportExecutionInfo longtext NULL,
     PRIMARY KEY (Id)) ROW_FORMAT=DYNAMIC
 ;
 
@@ -731,6 +733,15 @@ CREATE TABLE  {database_name}.BOLDRS_ScheduleParameter(
 	PRIMARY KEY (Id)) ROW_FORMAT=DYNAMIC
 ;
 
+CREATE TABLE  {database_name}.BOLDRS_ScheduleAttributes(
+	Id int NOT NULL AUTO_INCREMENT,
+    ScheduleId char(38) NOT NULL,
+    CustomAttributes text NOT NULL,
+	IsActive tinyint NOT NULL,
+	PRIMARY KEY (Id)) ROW_FORMAT=DYNAMIC
+;
+
+
 CREATE TABLE {database_name}.BOLDRS_DeploymentReports(
 	Id int NOT NULL AUTO_INCREMENT,
 	ItemId Char(38) NOT NULL,
@@ -980,6 +991,7 @@ CREATE TABLE {database_name}.BOLDRS_ReportCopyLog(
     CopiedAt datetime NOT NULL,
     Status varchar(50) NOT NULL,
     FailureReason text NULL,
+    MappingDetails longtext NULL,
     PRIMARY KEY (Id))
 ;
 
@@ -1010,6 +1022,82 @@ CREATE TABLE {database_name}.BOLDRS_AIChatConversations(
 	CONSTRAINT FK_AIChatConversations_UserId FOREIGN KEY (UserId) REFERENCES {database_name}.BOLDRS_User (Id) ON DELETE CASCADE
 ) ROW_FORMAT=DYNAMIC
 ;
+
+CREATE TABLE {database_name}.BOLDRS_UserDefaultCategory(
+	Id char(38) NOT NULL,
+	UserId int NOT NULL,
+	Name varchar(255) NOT NULL,
+	Description varchar(1026) NULL,
+	IsDefaultCategory tinyint NOT NULL DEFAULT 1,
+	IsActive tinyint NOT NULL,
+	CreatedById int NOT NULL,
+	CreatedDate datetime NOT NULL,
+	ModifiedById int NOT NULL,
+	ModifiedDate datetime NOT NULL,
+	PRIMARY KEY (Id),
+	CONSTRAINT FK_UserDefaultCategory_UserId FOREIGN KEY (UserId) REFERENCES {database_name}.BOLDRS_User (Id) ON DELETE CASCADE
+) ROW_FORMAT=DYNAMIC
+;
+
+CREATE TABLE {database_name}.BOLDRS_ItemProcessingStatus(
+	Id int NOT NULL AUTO_INCREMENT,
+	ItemLogTypeId int NOT NULL,
+	ItemId Char(38) NOT NULL,
+	ViewerId Char(38) NOT NULL,
+	ModifiedDate datetime NOT NULL,
+	IsActive tinyint NOT NULL,
+	ScriptLoadingTime bigint NULL,
+	ScriptProcessingTime bigint NULL,
+	ReportDownloadTime bigint NULL,
+	ParseTime bigint NULL,
+	EvaluateTime bigint NULL,
+	LayoutTime bigint NULL,
+	JsonPrepareTime bigint NULL,
+	InternalProcessingTime bigint NULL,
+	HTTPRequestTime bigint NULL,
+	RenderTime bigint NULL,
+	ReportLoadTime bigint NULL,
+	TotalReportProcessingTime bigint NULL,
+	TotalDataRetrievalTime bigint NULL,
+	ReportPreviewStartTime datetime NULL,
+	ReportPreviewEndTime datetime NULL,
+	UserId int NOT NULL,
+	TenantIdentifier varchar(255) NOT NULL,
+	PRIMARY KEY (Id))
+;
+
+CREATE TABLE {database_name}.BOLDRS_ReportExportMetrics(
+	Id int NOT NULL AUTO_INCREMENT,
+	ItemId Char(38) NOT NULL,
+	UserId int NOT NULL,
+	TenantIdentifier varchar(255) NOT NULL,
+	ExportId Char(38) NOT NULL,
+	ExportType varchar(255) NOT NULL,
+	ExportQueuedTime datetime NULL,
+	ExportWaitingTimeInQueue decimal(18,6) NULL,
+	ExportStartTime datetime NULL,
+	ExportEndTime datetime NULL,
+	ExportProcessingTime decimal(18,6) NULL,
+	ExportStatus varchar(255) NULL,
+	TotalExportTime decimal(18,6) NULL,
+	ExportFormat varchar(255) NULL,
+	ModifiedDate datetime NOT NULL,
+	IsActive tinyint NOT NULL,
+	PRIMARY KEY (Id))
+;
+
+CREATE TABLE {database_name}.BOLDRS_ActiveViewerSessions(
+	Id int NOT NULL AUTO_INCREMENT,
+	UserID int NOT NULL,
+	ReportID char(38) NOT NULL,
+	ViewerToken varchar(255) NULL,
+	ModifiedDateTimeUtc datetime NOT NULL,
+	ExpireDateTimeUtc datetime NOT NULL,
+	PRIMARY KEY (Id))
+;
+CREATE INDEX IX_BOLDRS_ActiveViewerSessions_ViewerToken ON {database_name}.BOLDRS_ActiveViewerSessions (ViewerToken);
+CREATE INDEX IX_BOLDRS_ActiveViewerSessions_ExpireDateTimeUtc ON {database_name}.BOLDRS_ActiveViewerSessions (ExpireDateTimeUtc);
+
 
 /*INSERT Queries below this section*/ 
 
@@ -1109,6 +1197,8 @@ INSERT into  {database_name}.BOLDRS_ExportType (Name,IsActive) VALUES ('PPT', 1)
 INSERT into  {database_name}.BOLDRS_ExportType (Name,IsActive) VALUES ('CSV', 1)
 ;
 INSERT into  {database_name}.BOLDRS_ExportType (Name,IsActive) VALUES ('XML', 1)
+;
+INSERT into  {database_name}.BOLDRS_ExportType (Name,IsActive) VALUES ('Text', 1)
 ;
 
 INSERT into  {database_name}.BOLDRS_RecurrenceType (Name,IsActive) VALUES ('Daily', 1)
@@ -1237,6 +1327,8 @@ INSERT into {database_name}.BOLDRS_PermissionAccess (Name, AccessId, IsActive) V
 ;
 INSERT into {database_name}.BOLDRS_PermissionAccess (Name, AccessId, IsActive) VALUES ('Read, Write, Delete, Download',30,1)
 ;
+INSERT into {database_name}.BOLDRS_PermissionAccess (Name, AccessId, IsActive) VALUES ('Publish',32,1)
+;
 
 INSERT into  {database_name}.BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES (4,1,1)
 ;
@@ -1349,6 +1441,12 @@ INSERT into  {database_name}.BOLDRS_PermissionAccEntity (PermissionEntityId, Per
 INSERT into {database_name}.BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES(2,5,1)
 ;
 INSERT into {database_name}.BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES(3,5,1)
+;
+INSERT into  {database_name}.BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES(1,9,1)
+;
+INSERT into {database_name}.BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES(2,9,1)
+;
+INSERT into {database_name}.BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES(3,9,1)
 ;
 INSERT into {database_name}.BOLDRS_PermissionAccEntity (PermissionEntityId, PermissionAccessId, IsActive) VALUES(17,5,1)
 ;
@@ -1954,8 +2052,6 @@ ALTER TABLE  {database_name}.BOLDRS_UserPreference ADD FOREIGN KEY(UserId) REFER
 
 ALTER TABLE  {database_name}.BOLDRS_Item  ADD FOREIGN KEY(ItemTypeId) REFERENCES  {database_name}.BOLDRS_ItemType (Id)
 ;
-ALTER TABLE  {database_name}.BOLDRS_Item  ADD FOREIGN KEY(ParentId) REFERENCES  {database_name}.BOLDRS_Item (Id)
-;
 ALTER TABLE  {database_name}.BOLDRS_Item  ADD FOREIGN KEY(CreatedById) REFERENCES  {database_name}.BOLDRS_User (Id)
 ;
 ALTER TABLE  {database_name}.BOLDRS_Item  ADD FOREIGN KEY(ModifiedById) REFERENCES  {database_name}.BOLDRS_User (Id)
@@ -2219,6 +2315,9 @@ ALTER TABLE  {database_name}.BOLDRS_DatasetLinkage  ADD FOREIGN KEY(ItemId) REFE
 ALTER TABLE  {database_name}.BOLDRS_ScheduleParameter ADD FOREIGN KEY(ScheduleId) REFERENCES  {database_name}.BOLDRS_Item (Id)
 ;
 
+ALTER TABLE  {database_name}.BOLDRS_ScheduleAttributes ADD FOREIGN KEY(ScheduleId) REFERENCES  {database_name}.BOLDRS_Item (Id)
+;
+
 ALTER TABLE  {database_name}.BOLDRS_DeploymentReports  ADD FOREIGN KEY(CreatedById) REFERENCES {database_name}.BOLDRS_User (Id)
 ;
 ALTER TABLE  {database_name}.BOLDRS_DeploymentReports  ADD FOREIGN KEY(ItemId) REFERENCES {database_name}.BOLDRS_Item (Id)
@@ -2288,4 +2387,7 @@ CREATE  INDEX IX_BOLDRS_Item ON  {database_name}.BOLDRS_Item (IsActive, ItemType
 CREATE  INDEX IX_BOLDRS_UserPermission ON  {database_name}.BOLDRS_UserPermission (IsActive, UserId, ItemId, PermissionEntityId,PermissionAccessId);
 
 CREATE INDEX IX_BOLDRS_AIChatConversations_UserId ON {database_name}.BOLDRS_AIChatConversations (UserId, ModifiedDate)
+;
+
+CREATE UNIQUE INDEX IX_BOLDRS_UserDefaultCategory_UserId ON {database_name}.BOLDRS_UserDefaultCategory (UserId, IsDefaultCategory)
 ;

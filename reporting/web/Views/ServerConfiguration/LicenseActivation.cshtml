@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using Microsoft.AspNetCore.Mvc.TagHelpers
 @using Syncfusion.Server.Base.Environment;
 @using Syncfusion.Server.Base.Helpers
 @{
@@ -26,7 +26,7 @@
 <head>
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" href="@faviconLogo" id="favicon-link"/>
-    <title>[[[License Activation]]] - @GlobalAppSettings.BrandingDisplayName</title>
+    <title>@T["License Activation"] - @GlobalAppSettings.BrandingDisplayName</title>
     <script asp-append-version="true" src="~/js/localizationcontent.js?v=@ServerAppConfig.ProductVersion&c=@System.Globalization.CultureInfo.CurrentCulture"></script>
     <environment include="Development,CloudDevelopment">
         <script asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/license-activation.js"></script>
@@ -78,10 +78,10 @@
                         <div class="image-container">
                             <img class="startup-image" src="@reportServerResourceUrl/cdn/images/static/default-pages/v1/login-to-activate.png" />
                             <div class="welcome-content">
-                                <span class="first-content">[[[See Clearly. Act Boldly.]]]</span>
+                                <span class="first-content">@T["See Clearly. Act Boldly."]</span>
                                 @if (!ServerAppConfig.IsHideHelpLink)
                                 {
-                                <a href="https://help.boldreports.com/enterprise-reporting/administrator-guide/application-startup/" target="_blank">[[[Need setup help?]]]</a>
+                                <a href="https://help.boldreports.com/enterprise-reporting/administrator-guide/application-startup/" target="_blank">@T["Need setup help?"]</a>
                                 }
                             </div>
                         </div>
@@ -89,25 +89,25 @@
                     <div class="col-lg-5 col-md-5 col-sm-5 col-5" id="system-settings-welcome-container">
                         <div class="welcome-content">
                             <span class="first-content align-center">
-                                [[[Complete Your Setup]]]
+                                @T["Complete Your Setup"]
                             </span>
 
                             <span class="second-content">
-                                [[[Complete setup with online activation or license upload, or skip to use trial mode for 30 days.]]]
+                                @T["Complete setup with online activation or license upload, or skip to use trial mode for 30 days."]
                             </span>
 
                             <div class="btn-holder">
-                                <button type="button" id="online-license" license-service-url="@ViewBag.SubscriptionUrl" class="proceed-button content-display">[[[Log in to activate]]]</button>
-                                <button type="button" id="offline-license" license-service-url="@ViewBag.SubscriptionUrl" class="proceed-button content-display">[[[Upload license file]]]</button>
+                                <button type="button" id="online-license" license-service-url="@ViewBag.SubscriptionUrl" class="proceed-button content-display">@T["Log in to activate"]</button>
+                                <button type="button" id="offline-license" license-service-url="@ViewBag.SubscriptionUrl" class="proceed-button content-display">@T["Upload license file"]</button>
                             </div>
                             <div class="col-12  align-center">
-                                <span class="link-header">[[[Don’t have an account?]]] <a class="link-decoration" target="_blank" href="https://www.boldreports.com/pricing">[[[Sign Up]]]</a></span>
+                                <span class="link-header">@T["Don’t have an account?"] <a class="link-decoration" target="_blank" href="https://www.boldreports.com/pricing">@T["Sign Up"]</a></span>
                             </div>
                             <div class="divider-container col-12">
-                                <hr class="connect-line-left"><div class="content text-body">[[[or]]]</div><hr class="connect-line-right">
+                                <hr class="connect-line-left"><div class="content text-body">@T["or"]</div><hr class="connect-line-right">
                             </div>
                             <div class="col-12 align-center">
-                                <a id="skip-license-activation" class="link-decoration" href="@redirectUrl">[[[Proceed with 30-day trial]]]</a>
+                                <a id="skip-license-activation" class="link-decoration" href="@redirectUrl">@T["Proceed with 30-day trial"]</a>
                             </div>
                         </div>
                     </div>
@@ -115,7 +115,7 @@
                         <div id="popup-container" class="col-12 no-padding">
                             <div class="col-12 upload-header no-padding">
                                 <div class="col-12 no-padding">
-                                    <span class="popup-title">[[[Offline Setup]]]</span>
+                                    <span class="popup-title">@T["Offline Setup"]</span>
                                     <p class="title-description">
                                         Provide the unlock key file for Offline Installation. If you do not have an unlock key file, you can download it <a target="_blank" href="https://www.boldreports.com/account/downloads">here</a>.
                                     </p>
@@ -124,10 +124,10 @@
                             <div class="col-12 upload-content no-padding">
                                 <div id="upload-section" class="col-12 no-padding">
                                     <div id="file-lable" class="col-12">
-                                        <label id="upload-lable">[[[Select the unlock key file]]]</label>
+                                        <label id="upload-lable">@T["Select the unlock key file"]</label>
                                     </div>
                                     <div class="upload-btn-wrapper col-12 no-padding">
-                                        <input type="text" id="file-name" class="col-8" placeholder="[[[choose file]]]" readonly="readonly" />
+                                        <input type="text" id="file-name" class="col-8" placeholder="@T["choose file"]" readonly="readonly" />
                                         <img id="browse-lic" class="col-4" src="~/images/folder.svg" />
                                         <input type='file' id="getFile" accept=".lic" class="display-none">
                                         <div id="tenant-type" class="display-none"></div>
@@ -135,29 +135,29 @@
                                     </div>
                                     <div id="license-details" class="col-12">
                                         <div id="customer-email-container" class="col-12 no-padding display-none">
-                                            <label class="col-4 no-padding license-detail-lable">[[[Email]]]</label>
+                                            <label class="col-4 no-padding license-detail-lable">@T["Email"]</label>
                                             <p id="customer-email" class="col-8 no-padding"></p>
                                         </div>
                                         <div id="subscription-id-container" class="col-12 no-padding display-none">
-                                            <label class="col-4 no-padding  license-detail-lable">[[[Subscription Id]]]</label>
+                                            <label class="col-4 no-padding  license-detail-lable">@T["Subscription Id"]</label>
                                             <p id="subscription-id" class="col-8 no-padding"></p>
                                         </div>
                                         <div id="subscription-name-container" class="col-12 no-padding display-none">
-                                            <label class="col-4 no-padding  license-detail-lable">[[[Subscription Name]]]</label>
+                                            <label class="col-4 no-padding  license-detail-lable">@T["Subscription Name"]</label>
                                             <p id="subscription-name" class="col-8 no-padding"></p>
                                         </div>
 
                                         <div id="plan-name-container" class="col-12 no-padding display-none">
-                                            <label class="col-4 no-padding  license-detail-lable">[[[Plan Name]]]</label>
+                                            <label class="col-4 no-padding  license-detail-lable">@T["Plan Name"]</label>
                                             <p id="plan-name" class="col-8 no-padding"></p>
                                         </div>
 
                                         <div id="tenant-status-container" class="col-12 no-padding display-none">
-                                            <label class="col-4 no-padding  license-detail-lable">[[[Tenant Status]]]</label>
+                                            <label class="col-4 no-padding  license-detail-lable">@T["Tenant Status"]</label>
                                             <p id="tenant-status" class="col-8 no-padding">Licensed</p>
                                         </div>
                                         <div id="expiry-date-container" class="col-12 no-padding display-none">
-                                            <label class="col-4 no-padding  license-detail-lable">[[[Expiry Date]]]</label>
+                                            <label class="col-4 no-padding  license-detail-lable">@T["Expiry Date"]</label>
                                             <p id="expiry-date" class="col-8 no-padding"></p>
                                         </div>
                                         <div id="error-message-container" class="col-12 no-padding display-none">
@@ -167,8 +167,8 @@
                                 </div>
                             </div>
                             <div class="col-12 upload-footer btn-holder">
-                                <input id="return-startup-home" type="button" value="[[[Back]]]" class="col-6 remove-margin-left secondary-button">
-                                <input disabled id="confirm-license" type="button" value="[[[Proceed]]]" class="col-6 proceed-button">
+                                <input id="return-startup-home" type="button" value="@T["Back"]" class="col-6 remove-margin-left secondary-button">
+                                <input disabled id="confirm-license" type="button" value="@T["Proceed"]" class="col-6 proceed-button">
                             </div>
                         </div>
                     </div>

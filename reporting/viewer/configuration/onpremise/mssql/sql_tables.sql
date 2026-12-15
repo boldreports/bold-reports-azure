@@ -235,7 +235,7 @@ CREATE TABLE [BOLDRS_ScheduleDetail](
 	[ItemId] [uniqueidentifier] NOT NULL,
 	[Name] [nvarchar](150) NOT NULL,
 	[RecurrenceTypeId] [int] NULL,
-	[RecurrenceInfo] [nvarchar](4000) NULL,
+	[RecurrenceInfo] [nvarchar](max) NULL,
 	[EmailContent] [nvarchar](4000) NULL,
 	[Subject] [nvarchar] (4000) NULL,
 	[IsTimeInterval] [bit] NOT NULL DEFAULT 0,
@@ -269,7 +269,8 @@ CREATE TABLE [BOLDRS_ScheduleDetail](
     [ScheduleRunStatus] [nvarchar](1000) NULL,
 	[ExportTypes] [nvarchar](500) NULL,
 	[DataDrivenScheduleDetails] [nvarchar](4000) NULL,
-	[IsDataDrivenSchedule] [bit] NOT NULL DEFAULT 0)
+	[IsDataDrivenSchedule] [bit] NOT NULL DEFAULT 0,
+	[ExportSetup] [nvarchar](4000) NULL)
 
 ;
 
@@ -355,7 +356,8 @@ CREATE TABLE [BOLDRS_ScheduleLog](
 	[ExportFileName] [nvarchar](255) NULL,
 	[IsFileActive] [bit] NOT NULL,
 	[RowDetails] [nvarchar](max) NULL,
-	[IsDataDriven] [bit] NOT NULL DEFAULT (0))
+	[IsDataDriven] [bit] NOT NULL DEFAULT (0),
+	[ExportExecutionInfo] [nvarchar](max) NULL)
 ;
 
 CREATE TABLE [BOLDRS_SystemSettings](
@@ -675,6 +677,13 @@ CREATE TABLE [BOLDRS_ScheduleParameter](
     [IsActive] [bit] NOT NULL)
 ;
 
+CREATE TABLE [BOLDRS_ScheduleAttributes](
+    [Id] [int] IDENTITY(1,1) PRIMARY KEY NOT NULL,
+    [ScheduleId] [uniqueidentifier] NOT NULL,
+    [CustomAttributes] [nvarchar](max) NOT NULL,
+    [IsActive] [bit] NOT NULL)
+;
+
 CREATE TABLE [BOLDRS_DeploymentReports](
 	[Id] [int] IDENTITY(1,1) PRIMARY KEY NOT NULL,
 	[ItemId] [uniqueidentifier] NOT NULL,
@@ -903,7 +912,8 @@ CREATE TABLE [BOLDRS_ReportCopyLog](
     [CopiedByUserId] [int] NOT NULL,
     [CopiedAt] [datetime] NOT NULL,
     [Status] [nvarchar](50) NOT NULL,
-    [FailureReason] [nvarchar](max) NULL)
+    [FailureReason] [nvarchar](max) NULL,
+    [MappingDetails] [nvarchar](max) NULL)
 ;
 
 CREATE TABLE [BOLDRS_AICredentials](
@@ -921,6 +931,32 @@ CREATE TABLE [BOLDRS_AICredentials](
     [IsActive] [bit] NOT NULL)
 ;
 
+CREATE TABLE [BOLDRS_ItemProcessingStatus](
+	[Id] [int] IDENTITY(1,1) primary key NOT NULL,
+	[ItemLogTypeId] [int] NOT NULL,
+	[ItemId] [uniqueidentifier] NOT NULL,
+	[ViewerId] [uniqueidentifier] NOT NULL,
+	[ModifiedDate] [datetime] NOT NULL,
+	[IsActive] [bit] NOT NULL,
+	[ScriptLoadingTime] [bigint] NULL,
+	[ScriptProcessingTime] [bigint] NULL,
+	[ReportDownloadTime] [bigint] NULL,
+	[ParseTime] [bigint] NULL,
+	[EvaluateTime] [bigint] NULL,
+	[LayoutTime] [bigint] NULL,
+	[JsonPrepareTime] [bigint] NULL,
+	[InternalProcessingTime] [bigint] NULL,
+	[HTTPRequestTime] [bigint] NULL,
+	[RenderTime] [bigint] NULL,
+	[ReportLoadTime] [bigint] NULL,
+	[TotalReportProcessingTime] [bigint] NULL,
+	[TotalDataRetrievalTime] [bigint] NULL,
+	[ReportPreviewStartTime] [datetime] NULL,
+	[ReportPreviewEndTime] [datetime] NULL,
+	[UserId] [int] NOT NULL,
+	[TenantIdentifier] [nvarchar](255) NOT NULL)
+;
+
 CREATE TABLE [BOLDRS_AIChatConversations](
 	[Id] [uniqueidentifier] PRIMARY KEY NOT NULL,
 	[UserId] [int] NOT NULL,
@@ -930,6 +966,54 @@ CREATE TABLE [BOLDRS_AIChatConversations](
 	[ModifiedDate] [datetime] NOT NULL
 )
 ;
+
+CREATE TABLE [BOLDRS_UserDefaultCategory](
+	[Id] [uniqueidentifier] PRIMARY KEY NOT NULL,
+	[UserId] [int] NOT NULL,
+	[Name] [nvarchar](255) NOT NULL,
+	[Description] [nvarchar](1026) NULL,
+	[IsDefaultCategory] [bit] NOT NULL DEFAULT 1,
+	[IsActive] [bit] NOT NULL,
+	[CreatedById] [int] NOT NULL,
+	[CreatedDate] [datetime] NOT NULL,
+	[ModifiedById] [int] NOT NULL,
+	[ModifiedDate] [datetime] NOT NULL
+)
+;
+
+CREATE TABLE [BOLDRS_ReportExportMetrics](
+	[Id] [int] IDENTITY(1,1) primary key NOT NULL,
+	[ItemId] [uniqueidentifier] NOT NULL,
+	[UserId] [int] NOT NULL,
+	[TenantIdentifier] [nvarchar](255) NOT NULL,
+	[ExportId] [uniqueidentifier] NOT NULL,
+	[ExportType] [nvarchar](255) NOT NULL,
+	[ExportQueuedTime] [datetime] NULL,
+	[ExportWaitingTimeInQueue] [decimal](18,6) NULL,
+	[ExportStartTime] [datetime] NULL,
+	[ExportEndTime] [datetime] NULL,
+	[ExportProcessingTime] [decimal](18,6) NULL,
+	[ExportStatus] [nvarchar](255) NULL,
+	[TotalExportTime] [decimal](18,6) NULL,
+	[ExportFormat] [nvarchar](255) NULL,
+	[ModifiedDate] [datetime] NOT NULL,
+	[IsActive] [bit] NOT NULL)
+;
+
+CREATE TABLE [BOLDRS_ActiveViewerSessions](
+	[Id] [int] IDENTITY(1,1) primary key NOT NULL,
+	[UserID] [int] NOT NULL,
+	[ReportID] [uniqueidentifier] NOT NULL,
+	[ViewerToken] [nvarchar](255) NULL,
+	[ModifiedDateTimeUtc] [datetime] NOT NULL,
+	[ExpireDateTimeUtc] [datetime] NOT NULL)
+;
+
+CREATE INDEX [IX_BOLDRS_ActiveViewerSessions_ViewerToken] ON [BOLDRS_ActiveViewerSessions]([ViewerToken])
+;
+CREATE INDEX [IX_BOLDRS_ActiveViewerSessions_ExpireDateTimeUtc] ON [BOLDRS_ActiveViewerSessions]([ExpireDateTimeUtc])
+;
+
 ---- PASTE INSERT Queries below this section --------
 
 INSERT into [BOLDRS_ItemType] (Name,IsActive) VALUES (N'Category',1)
@@ -1028,6 +1112,8 @@ INSERT into [BOLDRS_ExportType] (Name,IsActive) VALUES (N'PPT', 1)
 INSERT into [BOLDRS_ExportType] (Name,IsActive) VALUES (N'CSV', 1)
 ;
 INSERT into [BOLDRS_ExportType] (Name,IsActive) VALUES (N'XML', 1)
+;
+INSERT into [BOLDRS_ExportType] (Name,IsActive) VALUES (N'Text', 1)
 ;
 
 INSERT into [BOLDRS_RecurrenceType] (Name,IsActive) VALUES (N'Daily', 1)
@@ -1151,6 +1237,8 @@ INSERT INTO [BOLDRS_PermissionAccess] (Name, AccessId, IsActive) VALUES (N'Read,
 ;
 INSERT INTO [BOLDRS_PermissionAccess] (Name, AccessId, IsActive) VALUES (N'Download',16,1)
 ;
+INSERT INTO [BOLDRS_PermissionAccess] (Name, AccessId, IsActive) VALUES (N'Publish',32,1)
+;
 --INSERT INTO [BOLDRS_PermissionAccess] (Name, AccessId, IsActive) VALUES (N'Read, Download',18,1)
 --;
 --INSERT INTO [BOLDRS_PermissionAccess] (Name, AccessId, IsActive) VALUES (N'Read, Write, Download',22,1)
@@ -1269,6 +1357,12 @@ INSERT INTO [BOLDRS_PermissionAccEntity] (PermissionEntityId, PermissionAccessId
 INSERT INTO [BOLDRS_PermissionAccEntity] (PermissionEntityId, PermissionAccessId, IsActive) VALUES(2,5,1)
 ;
 INSERT INTO [BOLDRS_PermissionAccEntity] (PermissionEntityId, PermissionAccessId, IsActive) VALUES(3,5,1)
+;
+INSERT INTO [BOLDRS_PermissionAccEntity] (PermissionEntityId, PermissionAccessId, IsActive) VALUES(1,6,1)
+;
+INSERT INTO [BOLDRS_PermissionAccEntity] (PermissionEntityId, PermissionAccessId, IsActive) VALUES(2,6,1)
+;
+INSERT INTO [BOLDRS_PermissionAccEntity] (PermissionEntityId, PermissionAccessId, IsActive) VALUES(3,6,1)
 ;
 INSERT INTO [BOLDRS_PermissionAccEntity] (PermissionEntityId, PermissionAccessId, IsActive) VALUES (17,5,1)
 ;
@@ -1861,8 +1955,6 @@ ALTER TABLE [BOLDRS_UserPreference] ADD FOREIGN KEY([UserId]) REFERENCES [BOLDRS
 
 ALTER TABLE [BOLDRS_Item]  ADD FOREIGN KEY([ItemTypeId]) REFERENCES [BOLDRS_ItemType] ([Id])
 ;
-ALTER TABLE [BOLDRS_Item]  ADD FOREIGN KEY([ParentId]) REFERENCES [BOLDRS_Item] ([Id])
-;
 ALTER TABLE [BOLDRS_Item]  ADD FOREIGN KEY([CreatedById]) REFERENCES [BOLDRS_User] ([Id])
 ;
 ALTER TABLE [BOLDRS_Item]  ADD FOREIGN KEY([ModifiedById]) REFERENCES [BOLDRS_User] ([Id])
@@ -2125,6 +2217,9 @@ ALTER TABLE [BOLDRS_DatasetLinkage]  ADD FOREIGN KEY([ItemId]) REFERENCES [BOLDR
 ALTER TABLE [BOLDRS_ScheduleParameter] ADD FOREIGN KEY([ScheduleId]) REFERENCES [BOLDRS_Item] ([Id])
 ;
 
+ALTER TABLE [BOLDRS_ScheduleAttributes] ADD FOREIGN KEY([ScheduleId]) REFERENCES [BOLDRS_Item] ([Id])
+;
+
 ALTER TABLE [BOLDRS_DeploymentReports]  ADD FOREIGN KEY([CreatedById]) REFERENCES [BOLDRS_User] ([Id])
 ;
 ALTER TABLE [BOLDRS_DeploymentReports]  ADD FOREIGN KEY([ItemId]) REFERENCES [BOLDRS_Item] ([Id])
@@ -2187,6 +2282,9 @@ ALTER TABLE [BOLDRS_ReportCopyLog] ADD FOREIGN KEY([SourceItemId]) REFERENCES [B
 ALTER TABLE [BOLDRS_AIChatConversations] ADD CONSTRAINT [FK_AIChatConversations_UserId] FOREIGN KEY([UserId]) REFERENCES [BOLDRS_User] ([Id]) ON DELETE CASCADE
 ;
 
+ALTER TABLE [BOLDRS_UserDefaultCategory] ADD CONSTRAINT [FK_UserDefaultCategory_UserId] FOREIGN KEY([UserId]) REFERENCES [BOLDRS_User] ([Id]) ON DELETE CASCADE
+;
+
 CREATE NONCLUSTERED INDEX [IX_BOLDRS_ScheduleDetail_ScheduleId] ON [BOLDRS_ScheduleDetail]([ScheduleId]) WITH (ONLINE = ON)
 
 CREATE NONCLUSTERED INDEX [IX_BOLDRS_ScheduleLog_ScheduleId] ON [BOLDRS_ScheduleLog] ([ScheduleId]) INCLUDE ([ExecutedDate], [ScheduleStatusId]) WITH (ONLINE = ON)
@@ -2195,5 +2293,8 @@ CREATE NONCLUSTERED INDEX [IX_BOLDRS_Item] ON [BOLDRS_Item] ([IsActive], [ItemTy
 
 CREATE NONCLUSTERED INDEX [IX_BOLDRS_UserPermission] ON [BOLDRS_UserPermission] ([IsActive], [UserId], [ItemId], [PermissionEntityId]) INCLUDE ([PermissionAccessId]) WITH (ONLINE = ON)
 
-CREATE NONCLUSTERED INDEX [IX_BOLDRS_AIChatConversations_UserId] ON [BOLDRS_AIChatConversations] ([UserId], [ModifiedDate]) WITH (ONLINE = ON)
+CREATE NONCLUSTERED INDEX [IX_BOLDRS_AIChatConversations_UserId] ON [BOLDRS_AIChatConversations] ([UserId], [ModifiedDate])
+;
+
+CREATE UNIQUE NONCLUSTERED INDEX [IX_BOLDRS_UserDefaultCategory_UserId] ON [BOLDRS_UserDefaultCategory] ([UserId], [IsDefaultCategory])
 ;

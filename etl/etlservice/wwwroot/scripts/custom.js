@@ -1,4 +1,4 @@
-﻿// wwwroot/scripts/custom.js
+// wwwroot/scripts/custom.js
 let dotnetHelper;
 
 window.registerCurrentSection = function(dotnetObjRef){
@@ -110,7 +110,7 @@ window.showElementById = function (elementName, projects) {
     //}
 }
 
-window.hideConfirmDelAlrt = function (parentID) {
+window.hideConfirmDeleteAlert = function (parentID) {
     document.addEventListener('click', function (event) {
         var currentele = event.target;
         var isClosest = currentele.closest(parentID);
@@ -175,7 +175,7 @@ window.getComputedStyleValue = function (elementId, propertyName) {
     }
 };
 
-window.openAuthWindow = function (authenticationUrl, width, height) {
+window.openAuthWindow = function (authenticationUrl, width, height, expectedState) {
     return new Promise((resolve, reject) => {
         let left = (screen.width - width) / 2;
         let top = (screen.height - height) / 2;
@@ -197,17 +197,37 @@ window.openAuthWindow = function (authenticationUrl, width, height) {
                 }
                 
                 let url = authWindow.location.href;
-                if (url.includes("code=")) {
-                    let params = new URLSearchParams(url.split('?')[1]);
-                    let authCode = params.get("code");
-
-                    if (authCode) {
-                        console.log(authCode);
+                let queryIndex = url.indexOf('?');
+                if (queryIndex !== -1) {
+                    let params = new URLSearchParams(url.slice(queryIndex + 1).split('#')[0]);
+                    let oauthError = params.get("error");
+                    if (oauthError)
+                    {
                         clearInterval(interval);
                         authWindow.close();
-                        resolve(authCode);
-                        
+                        let errorDescription = params.get("error_description");
+                        reject(new Error(errorDescription ? oauthError + ": " + errorDescription: oauthError));
+                        return;
                     }
+                    let authCode = params.get("code");
+
+                    if (!authCode) {
+                        return;
+                    }
+
+                    // CSRF/state validation: the server-issued state must round-trip
+                    // back from the OAuth provider unchanged. Reject any callback
+                    // whose state does not match the one Blazor issued for this
+                    // session — closes the OAuth auth-code injection / tenant
+                    let returnedState = params.get("state");
+                    if (!expectedState || returnedState !== expectedState) {
+                        console.warn("OAuth state mismatch: rejecting callback");
+                        return;
+                    }
+
+                    clearInterval(interval);
+                    authWindow.close();
+                    resolve(authCode);
                 }
             } catch (e) {
                 console.log(e.message);

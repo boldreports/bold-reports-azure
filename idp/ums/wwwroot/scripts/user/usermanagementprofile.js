@@ -536,8 +536,8 @@ $(document).ready(function () {
         content: document.getElementById("make-admin-confirmation-dialog-content"),
         showCloseIcon: true,
         buttons: [
-            { click: MakeSingleUserAdmin, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } },
-            { click: onMakeAdminDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton } }
+            { click: onMakeAdminDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton } },
+            { click: MakeSingleUserAdmin, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } }
         ],
         width: "472px",
         height: "auto",
@@ -552,8 +552,8 @@ $(document).ready(function () {
         content: document.getElementById("remove-admin-confirmation-dialog-content"),
         showCloseIcon: true,
         buttons: [
-            { click: removeAdmin, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } },
-            { click: onRemoveAdminDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton } }
+            { click: onRemoveAdminDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton } },
+            { click: removeAdmin, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } }
         ],
         width: "472px",
         height: "auto",
@@ -568,8 +568,8 @@ $(document).ready(function () {
         content: document.getElementById("singleuser-delete-confirmation-dialog-content"),
         showCloseIcon: true,
         buttons: [
-            { click: deleteSingleUser, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } },
-            { click: onSingleDeleteDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton } }
+            { click: onSingleDeleteDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton } },
+            { click: deleteSingleUser, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } }
         ],
         width: "472px",
         height: "auto",
@@ -603,8 +603,8 @@ $(document).ready(function () {
         content: document.getElementById("disable-mfa-confirmation-dialog-content"),
         showCloseIcon: true,
         buttons: [
-            { click: disableMfa, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } },
-            { click: onDisableMfaDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton } }
+            { click: onDisableMfaDialogClose, buttonModel: { content: window.Server.App.LocalizationContent.NoButton } },
+            { click: disableMfa, buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true } }
         ],
         width: "472px",
         height: "auto",
@@ -1025,6 +1025,5 @@ $(document).on("click", "#generate-recovery-code", function () {
 $(document).on("click", "#recovery-code-copy", function () {
     copyToClipboard('#copy-recovery', '#recovery-code-copy');
 });
-
 
 

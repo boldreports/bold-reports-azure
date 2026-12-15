@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Environment;
+@using Syncfusion.Server.Base.Environment;
 @using Syncfusion.Server.Base.Helpers
 
 @{
@@ -20,7 +20,7 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
-    <title>[[[Page Unavailable]]] - @GlobalAppSettings.BrandingDisplayName</title>
+    <title>@T["Page Unavailable"] - @GlobalAppSettings.BrandingDisplayName</title>
     <environment include="Development,CloudDevelopment">
         <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/theme/light.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/theme/light.css")" crossorigin="anonymous" />
         <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/layout.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/layout.css")" crossorigin="anonymous" />
@@ -54,25 +54,25 @@
                 </div>
                 <div class="secondary-div">
                     <div class="page-title">
-                        [[[Page unavailable]]]
+                        @T["Page unavailable"]
                     </div>
                     @if (!ServerAppConfig.IsSelfHosted)
                     {
                         if (GlobalAppSettings.Branding == AppBranding.Syncfusion.Identifier)
                         {
-                            <div class="page-content">[[[The requested page failed to load. If the problem persists, please contact Syncfusion Support.]]]</div>
+                            <div class="page-content">@T["The requested page failed to load. If the problem persists, please contact Syncfusion Support."]</div>
                         }
                         else
                         {
-                            <div class="page-content">[[[The requested page failed to load. If the problem persists, please contact Bold Reports Support.]]]</div>
+                            <div class="page-content">@T["The requested page failed to load. If the problem persists, please contact Bold Reports Support."]</div>
                         }
                         <div class="support-div">
-                            <a href="https://www.@(GlobalAppSettings.BrandingDomain)/support" class="support-button">[[[Create a Support ticket]]]</a>
+                            <a href="https://www.@(GlobalAppSettings.BrandingDomain)/support" class="support-button">@T["Create a Support ticket"]</a>
                         </div>
                     }
                     else
                     {
-                        <div class="page-content">[[[The requested page failed to load. If the problem persists, please contact your administrator.]]]</div>
+                        <div class="page-content">@T["The requested page failed to load. If the problem persists, please contact your administrator."]</div>
                     }
                 </div>
             </div>

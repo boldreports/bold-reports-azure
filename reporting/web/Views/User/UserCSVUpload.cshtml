@@ -1,4 +1,4 @@
-﻿<script nonce="@Context.Items["ScriptNonce"]">
+<script nonce="@Context.Items["ScriptNonce"]">
     $(document).ready(function () {
         $(document).on('submit', '#csv-file-upload-form', function (event) {
             if (!ValidateCSVFile()) {
@@ -24,7 +24,7 @@
     <div class="modal-header dialog-header-confirm">
         <button class="close" id="group-Close-button" type="button">
             ×
-        </button><h4 class="modal-title">[[[Add Users by CSV File Upload]]]</h4>
+        </button><h4 class="modal-title">@T["Add Users by CSV File Upload"]</h4>
     </div>
     <div class="modal-body col-12 content">
         <div class="col-xs-6">
@@ -32,9 +32,9 @@
         </div>
         <div class="col-xs-6 no-padding">
             <a href="/Content/Documents/Template.csv" title="" style="float:right;">
-                [[[Download Template]]]
+                @T["Download Template"]
             </a>
         </div>
     </div>
-    <div class="modal-footer content" style="text-align:right;"><input type="submit" value="[[[Show List]]]" class="btn btn-blue"></div>
+    <div class="modal-footer content" style="text-align:right;"><input type="submit" value="@T["Show List"]" class="btn btn-blue"></div>
 </form>

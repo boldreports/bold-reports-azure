@@ -91,10 +91,10 @@
     };
 
     // Step 3 — Data & first goal
-    var primaryDataSources = new[] { "Microsoft SQL Server", "Azure SQL", "Oracle", "MySQL", "PostgreSQL", "Snowflake", "Excel or CSV files", "Web API / REST" };
+    var primaryDataSources = new[] { "Microsoft SQL Server", "Azure SQL", "Oracle", "MySQL", "PostgreSQL", "Databricks", "Snowflake", "Excel or CSV files", "Web API / REST" };
     var moreDataSourceGroups = new[]
     {
-        new { Title = "More databases", Items = new[] { "SQL Server Analysis Services", "MariaDB", "MongoDB", "Amazon Redshift", "Amazon Aurora", "Amazon RDS", "Azure SQL Data Warehouse (Azure Synapse)", "Google BigQuery", "Google Cloud SQL", "Elasticsearch", "Amazon OpenSearch", "MemSQL (SingleStore)", "Trino", "CData" } },
+        new { Title = "More databases", Items = new[] { "SQL Server Analysis Services", "MariaDB", "MongoDB", "Amazon Redshift", "Amazon Aurora", "Amazon RDS", "Azure SQL Data Warehouse (Azure Synapse)", "Google BigQuery", "Google Cloud SQL", "Elasticsearch", "Amazon OpenSearch", "MemSQL (SingleStore)", "Trino", "Databricks", "CData" } },
         new { Title = "Files & services", Items = new[] { "JSON", "XML", "OData" } },
         new { Title = "Generic drivers", Items = new[] { "ODBC", "OLE DB" } }
     };
@@ -119,7 +119,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>[[[Getting started]]] | @globalAppSettings.SystemSettings.OrganizationName</title>
+    <title>@T["Getting started"] | @globalAppSettings.SystemSettings.OrganizationName</title>
     <link rel="icon" href="@faviconLogo" />
     @await Html.PartialAsync("_OGPContent", new ViewDataDictionary(ViewData) { { "PageTitle", "Getting started" }, { "OrganizationName", globalAppSettings.SystemSettings.OrganizationName }, { "Logo", globalAppSettings.SystemSettings.LoginLogo } })
     <environment include="Development,CloudDevelopment">
@@ -135,12 +135,12 @@
             <img class="ob-logo" src="@(brandImagePath + "login_logo.svg")" alt="@GlobalAppSettings.BrandingDisplayName" />
 
             <div class="ob-art">
-                <img src="@illustrationPath" alt="[[[Bold Reports sales performance report in the viewer]]]" />
+                <img src="@illustrationPath" alt="@T["Bold Reports sales performance report in the viewer"]" />
             </div>
 
             <div class="ob-pitch">
-                <h3>[[[Pixel-perfect reports, built your way.]]]</h3>
-                <p>[[[Design, preview and share reports that look right on every page size.]]]</p>
+                <h3>@T["Pixel-perfect reports, built your way."]</h3>
+                <p>@T["Design, preview and share reports that look right on every page size."]</p>
             </div>
 
             <div class="ob-progress">
@@ -149,7 +149,7 @@
                     <span class="ob-progress-bar" data-rail-step="2"></span>
                     <span class="ob-progress-bar" data-rail-step="3"></span>
                 </div>
-                <span class="ob-progress-label" id="ob-rail-label">[[[Step 1 of 3]]] &#183; [[[About you]]]</span>
+                <span class="ob-progress-label" id="ob-rail-label">@T["Step 1 of 3"] &#183; @T["About you"]</span>
             </div>
         </aside>
 
@@ -157,16 +157,16 @@
 
             <div class="ob-panel" id="ob-wizard" data-save-url="@Url.Action("SaveOnBoarding", "OnBoard")" data-redirect-url="@reportsUrl">
                 <div class="ob-head" data-step-panel="1">
-                    <h2>[[[Welcome! Let's set up your reporting workspace.]]]</h2>
-                    <p>[[[It takes about 2 minutes to share a few details.]]]</p>
+                    <h2>@T["Welcome! Let's set up your reporting workspace."]</h2>
+                    <p>@T["It takes about 2 minutes to share a few details."]</p>
                 </div>
                 <div class="ob-head" data-step-panel="2" hidden>
-                    <h2>[[[Your reporting goals]]]</h2>
-                    <p>[[[This decides where your trial starts.]]]</p>
+                    <h2>@T["Your reporting goals"]</h2>
+                    <p>@T["This decides where your trial starts."]</p>
                 </div>
                 <div class="ob-head" data-step-panel="3" hidden>
-                    <h2>[[[Data & first goal]]]</h2>
-                    <p>[[[Last step: where your data lives and what you want to do first.]]]</p>
+                    <h2>@T["Data & first goal"]</h2>
+                    <p>@T["Last step: where your data lives and what you want to do first."]</p>
                 </div>
 
                 <div class="ob-steps" id="ob-steps">
@@ -174,55 +174,55 @@
                     @* Step 1 — About you *@
                     <div class="ob-step" data-step-panel="1">
                         <div class="ob-field" data-question="role">
-                            <span class="ob-label">[[[What best describes your role?]]] <span class="ob-req" aria-hidden="true">*</span></span>
+                            <span class="ob-label">@T["What best describes your role?"] <span class="ob-req" aria-hidden="true">*</span></span>
                             <div class="ob-chips" data-field="role">
                                 @foreach (var item in roles)
                                 {
-                                    <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@item]]]</button>
+                                    <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[item]</button>
                                 }
                             </div>
-                            <span class="ob-field-error" role="alert" hidden>[[[Please choose your role.]]]</span>
+                            <span class="ob-field-error" role="alert" hidden>@T["Please choose your role."]</span>
                         </div>
 
                         <div class="ob-field ob-field--tight" data-question="industry">
-                            <label class="ob-label" for="ob-industry">[[[Which industry is your company in?]]] <span class="ob-label-note">[[[(optional)]]]</span></label>
+                            <label class="ob-label" for="ob-industry">@T["Which industry is your company in?"] <span class="ob-label-note">@T["(optional)"]</span></label>
                             <select class="ob-select" id="ob-industry" data-input="industry">
-                                <option value="">[[[Select an industry]]]</option>
+                                <option value="">@T["Select an industry"]</option>
                                 @foreach (var item in industries)
                                 {
-                                    <option value="@item">[[[@item]]]</option>
+                                    <option value="@item">@T[item]</option>
                                 }
                             </select>
                         </div>
 
                         <div class="ob-field" data-question="currentTools">
-                            <span class="ob-label">[[[What do you use for reporting today?]]] <span class="ob-req" aria-hidden="true">*</span> <span class="ob-label-note">[[[select all that apply]]]</span></span>
+                            <span class="ob-label">@T["What do you use for reporting today?"] <span class="ob-req" aria-hidden="true">*</span> <span class="ob-label-note">@T["select all that apply"]</span></span>
                             <div class="ob-chips" data-field="currentTools">
                                 @foreach (var option in currentTools)
                                 {
-                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@option.Label]]]</button>
+                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[option.Label]</button>
                                 }
                             </div>
-                            <input type="text" class="ob-input ob-reveal" data-other="currentTools" maxlength="90" placeholder="[[[Which tool?]]]" hidden />
-                            <span class="ob-field-error" role="alert" hidden>[[[Please choose at least one option, or "Nothing yet".]]]</span>
+                            <input type="text" class="ob-input ob-reveal" data-other="currentTools" maxlength="90" placeholder="@T["Which tool?"]" hidden />
+                            <span class="ob-field-error" role="alert" hidden>@T["Please choose at least one option, or \"Nothing yet\"."]</span>
                         </div>
 
                         <div class="ob-field ob-reveal" data-question="existingReports" id="ob-existing-field" hidden>
-                            <span class="ob-label">[[[Do you have existing reports you want to bring into Bold Reports?]]]</span>
+                            <span class="ob-label">@T["Do you have existing reports you want to bring into Bold Reports?"]</span>
                             <div class="ob-chips" data-field="existingReports">
                                 @foreach (var option in existingReports)
                                 {
-                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@option.Label]]]</button>
+                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[option.Label]</button>
                                 }
                             </div>
                         </div>
 
                         <div class="ob-field ob-reveal" data-question="reportCount" id="ob-count-field" hidden>
-                            <span class="ob-label">[[[Roughly how many reports?]]]</span>
+                            <span class="ob-label">@T["Roughly how many reports?"]</span>
                             <div class="ob-chips" data-field="reportCount">
                                 @foreach (var item in reportCounts)
                                 {
-                                    <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@item]]]</button>
+                                    <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[item]</button>
                                 }
                             </div>
                         </div>
@@ -231,103 +231,103 @@
                     @* Step 2 — Your reporting goals *@
                     <div class="ob-step" data-step-panel="2" hidden>
                         <div class="ob-field" data-question="audience">
-                            <span class="ob-label">[[[Who will read the reports you build?]]] <span class="ob-req" aria-hidden="true">*</span></span>
+                            <span class="ob-label">@T["Who will read the reports you build?"] <span class="ob-req" aria-hidden="true">*</span></span>
                             <div class="ob-cards" data-field="audience">
                                 @foreach (var option in audiences)
                                 {
                                     <button type="button" class="ob-option" data-value="@option.Value" aria-pressed="false">
                                         <span class="ob-option-box" aria-hidden="true"></span>
                                         <span class="ob-option-text">
-                                            <span class="ob-option-title">[[[@option.Label]]]</span>
-                                            <span class="ob-option-desc">[[[@option.Desc]]]</span>
+                                            <span class="ob-option-title">@T[option.Label]</span>
+                                            <span class="ob-option-desc">@T[option.Desc]</span>
                                         </span>
                                     </button>
                                 }
                             </div>
-                            <span class="ob-field-error" role="alert" hidden>[[[Please choose who will read your reports.]]]</span>
+                            <span class="ob-field-error" role="alert" hidden>@T["Please choose who will read your reports."]</span>
                         </div>
 
                         <div class="ob-field ob-reveal" data-question="platforms" id="ob-platforms-field" hidden>
-                            <span class="ob-label">[[[Which platform will you embed reports in?]]] <span class="ob-label-note">[[[select all that apply]]]</span></span>
+                            <span class="ob-label">@T["Which platform will you embed reports in?"] <span class="ob-label-note">@T["select all that apply"]</span></span>
                             <div class="ob-chips" data-field="platforms">
                                 @foreach (var option in platforms)
                                 {
-                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@option.Label]]]</button>
+                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[option.Label]</button>
                                 }
                             </div>
-                            <input type="text" class="ob-input ob-reveal" data-other="platforms" maxlength="90" placeholder="[[[Which platform?]]]" hidden />
+                            <input type="text" class="ob-input ob-reveal" data-other="platforms" maxlength="90" placeholder="@T["Which platform?"]" hidden />
                         </div>
 
                         <div class="ob-field ob-reveal" data-question="tenants" id="ob-tenants-field" hidden>
-                            <span class="ob-label">[[[How many customer organizations will use reports in your app?]]]</span>
+                            <span class="ob-label">@T["How many customer organizations will use reports in your app?"]</span>
                             <div class="ob-chips" data-field="tenants">
                                 @foreach (var item in tenants)
                                 {
-                                    <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@item]]]</button>
+                                    <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[item]</button>
                                 }
                             </div>
                         </div>
 
                         <div class="ob-field" data-question="viewers">
-                            <span class="ob-label">[[[About how many people will view reports?]]]</span>
-                            <span class="ob-help" id="ob-viewer-hint">[[[Include everyone who will open or receive reports.]]]</span>
+                            <span class="ob-label">@T["About how many people will view reports?"]</span>
+                            <span class="ob-help" id="ob-viewer-hint">@T["Include everyone who will open or receive reports."]</span>
                             <div class="ob-chips" data-field="viewers">
                                 @foreach (var item in viewers)
                                 {
-                                    <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@item]]]</button>
+                                    <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[item]</button>
                                 }
                             </div>
                         </div>
 
                         <div class="ob-field" data-question="deployment">
-                            <span class="ob-label">[[[Where will you run Bold Reports in production?]]] <span class="ob-req" aria-hidden="true">*</span></span>
+                            <span class="ob-label">@T["Where will you run Bold Reports in production?"] <span class="ob-req" aria-hidden="true">*</span></span>
                             <div class="ob-cards" data-field="deployment">
                                 @foreach (var option in deployments)
                                 {
                                     <button type="button" class="ob-option" data-value="@option.Value" aria-pressed="false">
                                         <span class="ob-option-box" aria-hidden="true"></span>
                                         <span class="ob-option-text">
-                                            <span class="ob-option-title">[[[@option.Label]]]</span>
-                                            <span class="ob-option-desc">[[[@option.Desc]]]</span>
+                                            <span class="ob-option-title">@T[option.Label]</span>
+                                            <span class="ob-option-desc">@T[option.Desc]</span>
                                         </span>
                                     </button>
                                 }
                             </div>
-                            <span class="ob-field-error" role="alert" hidden>[[[Please choose an option, or "Not decided yet".]]]</span>
+                            <span class="ob-field-error" role="alert" hidden>@T["Please choose an option, or \"Not decided yet\"."]</span>
                         </div>
 
                         <div class="ob-field" data-question="reportTypes">
-                            <span class="ob-label">[[[What kinds of reports do you need?]]] <span class="ob-label-note" id="ob-report-type-count">[[[pick up to 3]]]</span></span>
+                            <span class="ob-label">@T["What kinds of reports do you need?"] <span class="ob-label-note" id="ob-report-type-count">@T["pick up to 3"]</span></span>
                             <div class="ob-chips" data-field="reportTypes">
                                 @foreach (var option in reportTypes)
                                 {
-                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@option.Label]]]</button>
+                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[option.Label]</button>
                                 }
                             </div>
-                            <input type="text" class="ob-input ob-reveal" data-other="reportTypes" maxlength="90" placeholder="[[[What kind of report?]]]" hidden />
+                            <input type="text" class="ob-input ob-reveal" data-other="reportTypes" maxlength="90" placeholder="@T["What kind of report?"]" hidden />
                         </div>
                     </div>
 
                     @* Step 3 — Data & first goal *@
                     <div class="ob-step" data-step-panel="3" hidden>
                         <div class="ob-field ob-field--groups" data-question="dataSources">
-                            <span class="ob-label">[[[Where does your data live?]]] <span class="ob-label-note">[[[select all that apply]]]</span></span>
+                            <span class="ob-label">@T["Where does your data live?"] <span class="ob-label-note">@T["select all that apply"]</span></span>
                             <div class="ob-chips" data-field="dataSources">
                                 @foreach (var item in primaryDataSources)
                                 {
-                                    <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@item]]]</button>
+                                    <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[item]</button>
                                 }
                             </div>
-                            <button type="button" class="ob-more" id="ob-more-sources" aria-expanded="false" aria-controls="ob-more-sources-list">[[[Show more data sources]]]</button>
+                            <button type="button" class="ob-more" id="ob-more-sources" aria-expanded="false" aria-controls="ob-more-sources-list">@T["Show more data sources"]</button>
                             <div class="ob-field ob-field--groups ob-reveal" id="ob-more-sources-list" hidden>
                                 @foreach (var group in moreDataSourceGroups)
                                 {
                                     <div class="ob-group">
-                                        <span class="ob-group-title">[[[@group.Title]]]</span>
+                                        <span class="ob-group-title">@T[group.Title]</span>
                                         <div class="ob-chips" data-field="dataSources">
                                             @foreach (var item in group.Items)
                                             {
-                                                <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@item]]]</button>
+                                                <button type="button" class="ob-chip" data-value="@item" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[item]</button>
                                             }
                                         </div>
                                     </div>
@@ -336,50 +336,52 @@
                             <div class="ob-chips" data-field="dataSources">
                                 @foreach (var option in dataSourceExits)
                                 {
-                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@option.Label]]]</button>
+                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[option.Label]</button>
                                 }
                             </div>
-                            <input type="text" class="ob-input ob-reveal" data-other="dataSources" maxlength="90" placeholder="[[[Where does your data live?]]]" hidden />
+                            <input type="text" class="ob-input ob-reveal" data-other="dataSources" maxlength="90" placeholder="@T["Where does your data live?"]" hidden />
                         </div>
 
                         <div class="ob-field" data-question="firstGoal">
-                            <span class="ob-label">[[[What do you want to do first in your trial?]]] <span class="ob-req" aria-hidden="true">*</span></span>
+                            <span class="ob-label">@T["What do you want to do first in your trial?"] <span class="ob-req" aria-hidden="true">*</span></span>
                             <div class="ob-chips" data-field="firstGoal">
                                 @foreach (var option in firstGoals)
                                 {
-                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>[[[@option.Label]]]</button>
+                                    <button type="button" class="ob-chip" data-value="@option.Value" aria-pressed="false"><span class="ob-chip-check" aria-hidden="true">&#10003;</span>@T[option.Label]</button>
                                 }
                             </div>
-                            <span class="ob-field-error" role="alert" hidden>[[[Please choose where you want to start.]]]</span>
+                            <span class="ob-field-error" role="alert" hidden>@T["Please choose where you want to start."]</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="ob-foot">
-                    <span class="ob-step-count" id="ob-step-count">[[[Step 1 of 3]]]</span>
+                    <span class="ob-step-count" id="ob-step-count">@T["Step 1 of 3"]</span>
                     <div class="ob-actions">
-                        <span class="ob-error" id="ob-save-error" role="alert" hidden>[[[We couldn't save your answers. Please try again.]]]</span>
-                        <button type="button" class="ob-btn" id="ob-skip">[[[Skip]]]</button>
-                        <button type="button" class="ob-btn" id="ob-back" hidden>[[[Back]]]</button>
-                        <button type="button" class="ob-btn ob-btn--primary" id="ob-next">[[[Continue]]]</button>
+                        <span class="ob-error" id="ob-save-error" role="alert" hidden>@T["We couldn't save your answers. Please try again."]</span>
+                        <button type="button" class="ob-btn" id="ob-skip">@T["Skip"]</button>
+                        <button type="button" class="ob-btn" id="ob-back" hidden>@T["Back"]</button>
+                        <button type="button" class="ob-btn ob-btn--primary" id="ob-next">@T["Continue"]</button>
                     </div>
                 </div>
             </div>
         </section>
     </div>
 
+    <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="~/js/localizationcontent.js?c=@System.Globalization.CultureInfo.CurrentCulture"></script>
     <script nonce="@Context.Items["ScriptNonce"]">
+        var onBoardLocalization = Server.App.LocalizationContent;
         var onBoardText = {
-            stepCount: "[[[Step {0} of 3]]]",
-            railTitles: ["[[[About you]]]", "[[[Your reporting goals]]]", "[[[Data & first goal]]]"],
-            continueLabel: "[[[Continue]]]",
-            finishLabel: "[[[Finish]]]",
-            pickUpTo: "[[[pick up to 3]]]",
-            pickedCount: "[[[{0} of 3 selected]]]",
-            showMoreSources: "[[[Show more data sources]]]",
-            showFewerSources: "[[[Show fewer data sources]]]",
-            viewerHint: "[[[Include everyone who will open or receive reports.]]]",
-            viewerHintEmbedded: "[[[Count everyone who will open or receive reports, including users across all your customers.]]]"
+            stepCount: onBoardLocalization.OnBoardStepCount,
+            railTitles: [onBoardLocalization.OnBoardAboutYou, onBoardLocalization.OnBoardReportingGoals, onBoardLocalization.OnBoardDataAndFirstGoal],
+            continueLabel: onBoardLocalization.OnBoardContinue,
+            finishLabel: onBoardLocalization.OnBoardFinish,
+            pickUpTo: onBoardLocalization.OnBoardPickUpTo,
+            pickedCount: onBoardLocalization.OnBoardPickedCount,
+            showMoreSources: onBoardLocalization.OnBoardShowMoreSources,
+            showFewerSources: onBoardLocalization.OnBoardShowFewerSources,
+            viewerHint: onBoardLocalization.OnBoardViewerHint,
+            viewerHintEmbedded: onBoardLocalization.OnBoardViewerHintEmbedded
         };
     </script>
     <environment include="Development,CloudDevelopment">

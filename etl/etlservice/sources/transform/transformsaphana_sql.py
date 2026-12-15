@@ -100,7 +100,7 @@ try:
                 drop_table_query = f"DROP TABLE \"{SAP_HANA_USER}\".\"{saphana_table_name.upper()}\";"
                 cur.execute(drop_table_query)
         except Exception as e:
-            print(f"Error droping table: {e}")
+            print(f"Error dropping table: {e}")
         try:
             cur.execute(create_query)
             print("Table created in saphana")

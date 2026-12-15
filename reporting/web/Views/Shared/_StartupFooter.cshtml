@@ -1,5 +1,4 @@
-﻿<div id="base-footer-div">
-    @using i18n.Core.Abstractions.Domain
+<div id="base-footer-div">
     @using Microsoft.AspNetCore.Builder;
     @using System.Web;
     @inject RequestLocalizationOptions _localizationOptions
@@ -20,7 +19,7 @@
                     @if (globalAppSettings.SystemSettings.IsShowPoweredBySyncfusion)
                     {
                         <p class="no-margin float-end" id="poweredbysyncfusion">
-                            [[[Powered by]]]
+                            @T["Powered by"]
                             @if (globalAppSettings.SystemSettings.StorageType == (int)StorageType.AzureBlob)
                             {
                                 <img src="@globalAppSettings.AzureBlob.AzureBlobStorageUri.TrimEnd('/')/@globalAppSettings.AzureBlob.AzureBlobStorageContainerName/@tenantAppConfig.GetStorageMode()/content/images/application/footer_logo.png" alt="syncfusion" width="102px" height="22px">

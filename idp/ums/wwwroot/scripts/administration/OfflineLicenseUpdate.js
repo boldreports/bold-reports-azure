@@ -1,4 +1,4 @@
-﻿var licenseKey;
+var licenseKey;
 var getLicenseUrl;
 var licenseToken;
 var offlineLicenseToken;
@@ -58,13 +58,29 @@ $(document).ready(function () {
     });
 
     $(document).on("change", "#getFile", function (event) {
-        $(".validation-error-message").html('');
-        $(".validation-error-message").addClass("display-none");
-        var fileName = event.originalEvent.target.files[0].name;
+        var selectedFile = event.target.files[0];
+        if (!selectedFile) {
+            return;
+        }
 
-        if (fileName.split('.').pop() == "lic") {
+        hideLicenseUploadError();
+        $(".upload-license-button").attr("disabled", true);
+        $("#confirm-license").prop("disabled", true);
+        $("#file-name").val('');
+        licenseKey = "";
+        licenseToken = "";
+        offlineLicenseToken = "";
+
+        if (selectedFile.size === 0) {
+            showLicenseUploadError(window.Server.App.LocalizationContent.LicenseFileEmpty);
+            return;
+        }
+
+        var fileName = selectedFile.name;
+
+        if (fileName.split('.').pop().toLowerCase() === "lic") {
             $("#file-name").val(fileName);
-            var file = event.originalEvent.target.files[0];
+            var file = selectedFile;
             var data = {};
             showWaitingPopup('offline-license-update-dialog')
             readFile(file, function (content) {
@@ -75,8 +91,7 @@ $(document).ready(function () {
         }
         else {
             $("#file-name").val('');
-            $(".validation-error-message").html(window.Server.App.LocalizationContent.InvalidLicFileFormat);
-            $(".validation-error-message").removeClass("display-none");
+            showLicenseUploadError(window.Server.App.LocalizationContent.InvalidLicFileFormat);
         }
 
     });
@@ -90,6 +105,30 @@ $(document).ready(function () {
     });
 });
 
+
+function showLicenseUploadError(message, showHelpLink) {
+    var errorContainer = $(".validation-error-message");
+    var errorText = errorContainer.find(".license-upload-error-text");
+    errorText.text(message);
+    if (showHelpLink) {
+        var helpUrl = new URL(getLicenseUrl, window.location.href);
+        if (helpUrl.protocol === "https:" || helpUrl.protocol === "http:") {
+            errorText.append($("<br>"), $("<a>", {
+                target: "_blank",
+                rel: "noopener noreferrer",
+                href: helpUrl.href,
+                text: window.Server.App.LocalizationContent.LicenseFileHelpLinkText
+            }));
+        }
+    }
+    errorContainer.removeClass("display-none");
+}
+
+function hideLicenseUploadError() {
+    var errorContainer = $(".validation-error-message");
+    errorContainer.find(".license-upload-error-text").text('');
+    errorContainer.addClass("display-none");
+}
 
 function readFile(file, cb) {
     var content = "";
@@ -112,8 +151,7 @@ function sendData(data, url) {
         validJSON = true;
     }
     catch {
-        $(".validation-error-message").html(window.Server.App.LocalizationContent.LicenseFileCorrupt.format("<a target='_blank' href='" + getLicenseUrl + "'>", "</a>"));
-        $(".validation-error-message").removeClass("display-none");
+        showLicenseUploadError(window.Server.App.LocalizationContent.LicenseFileUnreadable, true);
     }
 
     if (validJSON) {
@@ -182,9 +220,7 @@ function sendData(data, url) {
                         $("#customer-email-container, #subscription-id-container, #subscription-name-container,#plan-name-container, #expiry-date-container, #tenant-status-container").addClass("display-none");
 
                         $("#license-details").slideUp("slow");
-                        data.Message += "<a target='_blank' href='" + getLicenseUrl + "'> here</a>";
-                        $(".validation-error-message").html(data.Message);
-                        $(".validation-error-message").removeClass("display-none");
+                        showLicenseUploadError(data.Message, true);
                         $("#confirm-license").prop('disabled', true);
                         $(".upload-license-button").attr("disabled", true);
                     }
@@ -197,15 +233,14 @@ function sendData(data, url) {
             });
         }
         else {
-            $(".validation-error-message").html(window.Server.App.LocalizationContent.LicenseFileCorrupt.format("<a target='_blank' href='" + getLicenseUrl + "'>", "</a>"));
-            $(".validation-error-message").removeClass("display-none");
+            showLicenseUploadError(window.Server.App.LocalizationContent.LicenseFileUnreadable, true);
         }
     }
 }
 
 function uploadLicenseDialogClose() {
     $("#license-details").slideUp("slow");
-    $(".validation-error-message").addClass("display-none");
+    hideLicenseUploadError();
     $("#confirm-license").prop('disabled', true);
     $("#file-name").val('');
     licenseKey = "";

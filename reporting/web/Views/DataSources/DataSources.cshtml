@@ -1,9 +1,9 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
     var isMobile = new DeviceDetection(Context).IsMobile;
-    ViewBag.Title = "[[[Data Sources]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Data Sources"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.HelpSiteUrl = GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.ManageDatasources);
     var itemPermissions = ViewBag.ItemAddOptions as Dictionary<ItemType, bool>;
     var itemsCount = ViewBag.ItemsCount as Dictionary<ItemType, int>;
@@ -68,22 +68,22 @@
 @section MainSection{
     @if (itemsCount != null && itemsCount.ContainsKey(ItemType.Datasource) && itemsCount[ItemType.Datasource] > 0)
     {
-        @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", "[[[DATA SOURCES]]]" } })
+        @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", T["DATA SOURCES"].Value } })
         <div id="item-grid-container" data-grid-name="datasources" class="admin-page-container" style="padding: 80px 20px 20px 30px;">
-            <input type="hidden" class="page-name" data-content="[[[DATA SOURCES]]]">
+            <input type="hidden" class="page-name" data-content="@T["DATA SOURCES"]">
             @if (!isMobile)
             {
                 <div class="import-area  d-flex justify-content-end admin-page-header">
                     @if (itemPermissions[ItemType.Datasource])
                     {
-                        <button type="button" class="cd-btn primary-button app-btn-primary">[[[Create Data Source]]]</button>
+                        <button type="button" class="cd-btn primary-button app-btn-primary">@T["Create Data Source"]</button>
                     }
                 </div>
                 <div class="admin-page-body">
                     <div id="search-area" class="float-end">
-                        <input type="text" id="search-items" class="float-start no-margin" placeholder="[[[Search data sources]]]" />
-                        <span class="su close-icon su-inner-close float-end no-margin clear-search" id="clear-search" title="[[[Clear search]]]"></span>
-                        <span class="su su-search search-item float-end no-margin" title="[[[Search data sources]]]"></span>
+                        <input type="text" id="search-items" class="float-start no-margin" placeholder="@T["Search data sources"]" />
+                        <span class="su close-icon su-inner-close float-end no-margin clear-search" id="clear-search" title="@T["Clear search"]"></span>
+                        <span class="su su-search search-item float-end no-margin" title="@T["Search data sources"]"></span>
                     </div>
 
                     <div class="grid-container grid">

@@ -146,6 +146,32 @@
     <Name>Name</Name>
     <IsActive>IsActive</IsActive>
   </DB_ItemLogType>
+  <DB_ItemProcessingStatus>
+    <DB_TableName>ItemProcessingStatus</DB_TableName>
+    <Id>Id</Id>
+    <ItemLogTypeId>ItemLogTypeId</ItemLogTypeId>
+    <ItemId>ItemId</ItemId>
+    <ViewerId>ViewerId</ViewerId>
+    <ModifiedDate>ModifiedDate</ModifiedDate>
+    <IsActive>IsActive</IsActive>
+    <ScriptLoadingTime>ScriptLoadingTime</ScriptLoadingTime>
+    <ScriptProcessingTime> ScriptProcessingTime</ScriptProcessingTime>
+    <ReportDownloadTime>ReportDownloadTime</ReportDownloadTime>
+    <ParseTime>ParseTime</ParseTime>
+    <EvaluateTime>EvaluateTime</EvaluateTime>
+    <LayoutTime>LayoutTime</LayoutTime>
+    <JsonPrepareTime>JsonPrepareTime</JsonPrepareTime>
+    <InternalProcessingTime>InternalProcessingTime</InternalProcessingTime>
+    <HTTPRequestTime>HTTPRequestTime</HTTPRequestTime>
+    <RenderTime>RenderTime</RenderTime>
+    <ReportLoadTime>ReportLoadTime</ReportLoadTime>
+    <TotalReportProcessingTime>TotalReportProcessingTime</TotalReportProcessingTime>
+    <TotalDataRetrievalTime>TotalDataRetrievalTime</TotalDataRetrievalTime>
+    <ReportPreviewStartTime>ReportPreviewStartTime</ReportPreviewStartTime>
+    <ReportPreviewEndTime>ReportPreviewEndTime</ReportPreviewEndTime>
+    <UserId>UserId</UserId>
+    <TenantIdentifier>TenantIdentifier</TenantIdentifier>
+  </DB_ItemProcessingStatus>
   <DB_ItemTrash>
     <DB_TableName>ItemTrash</DB_TableName>
     <Id>Id</Id>
@@ -312,6 +338,7 @@
     <ExportTypes>ExportTypes</ExportTypes>
 	<DataDrivenScheduleDetails>DataDrivenScheduleDetails</DataDrivenScheduleDetails>
 	<IsDataDrivenSchedule>IsDataDrivenSchedule</IsDataDrivenSchedule>
+	<ExportSetup>ExportSetup</ExportSetup>
   </DB_ScheduleDetail>
   <DB_ScheduleLog>
     <DB_TableName>ScheduleLog</DB_TableName>
@@ -327,6 +354,7 @@
 	<IsFileActive>IsFileActive</IsFileActive>
 	<RowDetails>RowDetails</RowDetails>
 	<IsDataDriven>IsDataDriven</IsDataDriven>
+  <ExportExecutionInfo>ExportExecutionInfo</ExportExecutionInfo>
   </DB_ScheduleLog>
   <DB_ScheduleLogGroup>
     <DB_TableName>ScheduleLogGroup</DB_TableName>
@@ -723,6 +751,13 @@
     <Parameter>Parameter</Parameter>
     <IsActive>IsActive</IsActive>
   </DB_ScheduleParameter>
+	<DB_ScheduleAttributes>
+		<DB_TableName>ScheduleAttributes</DB_TableName>
+		<Id>Id</Id>
+		<ScheduleId>ScheduleId</ScheduleId>
+		<CustomAttributes>CustomAttributes</CustomAttributes>
+		<IsActive>IsActive</IsActive>
+	</DB_ScheduleAttributes>
     <DB_ItemSettings>
     <DB_TableName>ItemSettings</DB_TableName>
     <Id>Id</Id>
@@ -964,6 +999,7 @@
 		<CopiedAt>CopiedAt</CopiedAt>
 		<Status>Status</Status>
 		<FailureReason>FailureReason</FailureReason>
+		<MappingDetails>MappingDetails</MappingDetails>
 	</DB_ReportCopyLog>
 	<DB_UserOnBoarding>
 		<DB_TableName>UserOnBoarding</DB_TableName>
@@ -1013,4 +1049,45 @@
 		<CreatedDate>CreatedDate</CreatedDate>
 		<ModifiedDate>ModifiedDate</ModifiedDate>
     </DB_AIChatConversations>
+	<DB_UserDefaultCategory>
+    <DB_TableName>UserDefaultCategory</DB_TableName>
+		<Id>Id</Id>
+		<UserId>UserId</UserId>
+		<Name>Name</Name>
+		<Description>Description</Description>
+		<IsDefaultCategory>IsDefaultCategory</IsDefaultCategory>
+		<IsActive>IsActive</IsActive>
+		<CreatedById>CreatedById</CreatedById>
+		<CreatedDate>CreatedDate</CreatedDate>
+		<ModifiedById>ModifiedById</ModifiedById>
+		<ModifiedDate>ModifiedDate</ModifiedDate>
+    </DB_UserDefaultCategory>
+  <DB_ReportExportMetrics>
+    <DB_TableName>ReportExportMetrics</DB_TableName>
+    <Id>Id</Id>
+    <ItemId>ItemId</ItemId>
+    <ModifiedDate>ModifiedDate</ModifiedDate>
+    <IsActive>IsActive</IsActive>
+    <ExportId>ExportId</ExportId>
+    <ExportType>ExportType</ExportType>
+    <ExportQueuedTime>ExportQueuedTime</ExportQueuedTime>
+    <ExportWaitingTimeInQueue>ExportWaitingTimeInQueue</ExportWaitingTimeInQueue>
+    <ExportStartTime>ExportStartTime</ExportStartTime>
+    <ExportEndTime>ExportEndTime</ExportEndTime>
+    <ExportProcessingTime>ExportProcessingTime</ExportProcessingTime>
+    <ExportStatus>ExportStatus</ExportStatus>
+    <TotalExportTime>TotalExportTime</TotalExportTime>
+    <ExportFormat>ExportFormat</ExportFormat>
+    <UserId>UserId</UserId>
+    <TenantIdentifier>TenantIdentifier</TenantIdentifier>
+  </DB_ReportExportMetrics>
+  <DB_ActiveViewerSessions>
+    <DB_TableName>ActiveViewerSessions</DB_TableName>
+    <Id>Id</Id>
+    <UserID>UserID</UserID>
+    <ReportID>ReportID</ReportID>
+    <ViewerToken>ViewerToken</ViewerToken>
+    <ModifiedDateTimeUtc>ModifiedDateTimeUtc</ModifiedDateTimeUtc>
+    <ExpireDateTimeUtc>ExpireDateTimeUtc</ExpireDateTimeUtc>
+  </DB_ActiveViewerSessions>
 </DB_SyncUMP>

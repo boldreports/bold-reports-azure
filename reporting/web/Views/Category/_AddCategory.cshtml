@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 <!DOCTYPE html>
 @{
@@ -51,7 +51,7 @@
 <body style="background:white;" class="dialog">
     <div class="col-md-12 dialog-header">
         <span class="su su-folder Head-icon"></span>
-        <span class="PopupTitle">[[[Create Category]]]</span>
+        <span class="PopupTitle">@T["Create Category"]</span>
         <a href="#" id="close-add-item-popup" class="PopupClose" title="Close" data-bs-toggle="tooltip" data-bs-placement="bottom"><span class="su su-close"></span></a>
     </div>
     @if (isSuccess == false)
@@ -61,7 +61,7 @@
             <table>
                 <tbody>
                     <tr class="bottomPadding5">
-                        <td class="text-right padding-right-15"><div class="bottom-margin30">[[[Category Name]]]<span class="mandatory">*</span></div></td>
+                        <td class="text-right padding-right-15"><div class="bottom-margin30">@T["Category Name"]<span class="mandatory">*</span></div></td>
                         <td>
                             <span>
                                 <input type="text" id="category_name" autofocus class="popup form-control bottom-margin30 text" name="categoryName" maxlength="255" tabindex="1">
@@ -71,11 +71,11 @@
                         </td>
                     </tr>
                     <tr>
-                        <td class="text-right padding-right-15"><div class="bottom-margin30">[[[Description]]]</div></td>
+                        <td class="text-right padding-right-15"><div class="bottom-margin30">@T["Description"]</div></td>
                         <td>
                             <textarea name="description" class="form-control bottom-margin30 text" maxlength="1024" id="category_description" tabindex="2"></textarea>
                             <span class="notification help-text">
-                                <span class="help-text-mandatory">*</span>[[[1024 characters maximum]]]
+                                <span class="help-text-mandatory">*</span>@T["1024 characters maximum"]
                             </span>
                         </td>
                     </tr>
@@ -86,8 +86,8 @@
     </form>
     <div class="category-btns dialog-footer">
         <div class="float-end">
-                <input type="submit" title="" class="btn primary-button app-btn-primary" id="validate-add-item" value="[[[Add]]]" tabindex="3">
-                <input type="button" title="" class="btn secondary-button app-btn-secondary" id="cancel-add-item-popup" value="[[[Cancel]]]" tabindex="4">
+                <input type="submit" title="" class="btn primary-button app-btn-primary" id="validate-add-item" value="@T["Add"]" tabindex="3">
+                <input type="button" title="" class="btn secondary-button app-btn-secondary" id="cancel-add-item-popup" value="@T["Cancel"]" tabindex="4">
         </div>
     </div>
     }
@@ -98,7 +98,7 @@
                 var categoryScope = parent.angular.element(parent.document.getElementById("server-items-container")).scope();
                 parent.$(".item-list-panel").ejWaitingPopup();
                 parent.onCategoryDialogBoxClose();
-                parent.messageBox("su-folder", "[[[Add Category]]]", "[[[Category has been added successfully.]]]", "success", function () {
+                parent.messageBox("su-folder", "@T["Add Category"]", "@T["Category has been added successfully."]", "success", function () {
                     var gridName = window.parent.$('#item-grid-container').attr("data-grid-name");
                     if (gridName == "reports") {
                         categoryScope.refreshCategorySection();

@@ -1,4 +1,6 @@
-﻿@model string
+@using Syncfusion.Server.Base.Helpers
+@model string
+@using Syncfusion.Server.Base.DataClasses
 
 @{
     Layout = null;
@@ -20,7 +22,7 @@
     <input type="hidden" value="" id="export-report-count" />
     <div class="col-sm-12 col-12 no-padding subscribe-popup-body" id="subscribers-panel">
         <div class="d-flex align-items-end col-sm-12 col-12 export-format" id="export-format-container">
-            <div class="col-sm-2 col-2 export-format format-align-header" id="export-header"><label class="clslab">[[[Format]]]</label></div>
+            <div class="col-sm-2 col-2 export-format format-align-header" id="export-header"><label class="clslab">@T["Format"]</label></div>
             <div class="col-sm-2 col-2 export-format format-align" id="pdfFormat">
                 <div>
                     <input type="checkbox" id="pdf-export" class="css-radio" value="PDF" name="exportFormats" checked="checked" />
@@ -63,17 +65,24 @@
                     <label for="xml-export" class="pointer normal-font notransition">XML</label>
                 </div>
             </div>
+            <div class="col-sm-2 col-xs-2 export-format format-align" id="textFormat">
+                <div>
+                    <input type="checkbox" id="text-export" class="css-radio" value="Text" name="exportFormats" />
+                    <label for="text-export" class="pointer normal-font notransition">Text</label>
+                </div>
+            </div>
         </div>
         <div class="col-sm-12 col-12 send-mail-align">
             <div id="enable-mail-attachment" class="col-sm-6 col-6 no-padding no-margin">
                 @Html.CheckBox("enable-send-mail", false, new { @class = "material-checkbox  enable-sendmail-checkbox" })
-                @Html.Label("enable-send-mail", "[[[Email attachment]]]", new { @class = "clspadleft app-checkbox-label normal-font sendmail-label" })
+                @Html.Label("enable-send-mail", T["Email attachment"].Value, new { @class = "clspadleft app-checkbox-label normal-font sendmail-label" })
             </div>
         </div>
         <div class="col-sm-12 col-12 enable-save-block">
             <div id="enable-save-as-file" class="col-sm-2 col-2 no-padding no-margin">
                 @Html.CheckBox("save-as-file", false, new { @class = "material-checkbox  enable-savefile-checkbox" })
-                @Html.Label("save-as-file", "[[[Save as file]]]", new { @class = "clspadleft app-checkbox-label normal-font file-label" })
+                @Html.Label("save-as-file", T["Save as file"].Value
+                , new { @class = "clspadleft app-checkbox-label normal-font file-label" })
             </div>
         </div>
         <div class="col-sm-12 col-12 save-as-file-type" style="display: none">
@@ -88,12 +97,12 @@
                 <div id="local-export-div">
                     <div class="col-sm-12 col-12 save-as-file-type" style="display: none">
                         <div class="col-sm-12 col-12">
-                            <div class="col-sm-3 col-3 no-padding label-align-center"><label class="path-label">[[[Export path]]]</label></div>
+                            <div class="col-sm-3 col-3 no-padding label-align-center"><label class="path-label">@T["Export path"]</label></div>
                             <div class="col-sm-4 col-4"><input type="text" class="form-control" id="export-path" value="@path" dataType="string"></div>
                             <div class="export-tag col-sm-5 col-5 float-end no-caret">
                                 <span class="dropdown-toggle cursor-type" id="export-path-info" data-bs-toggle="dropdown"><span class="su su-info" title=""></span></span>
                                 <div class="col-2 dropdown-menu" id="exportpath-help-message" role="menu">
-                                    [[[Default export path will be]]] @path. [[[You can also store it in any other local server folder.]]]
+                                    @T["Default export path will be"] @path. @T["You can also store it in any other local server folder."]
                                 </div>
                             </div>
                             <div class="col-sm-3 col-3 no-padding label-align-center directory-check" style="display: none; margin-left: -110px; margin-top:15px"></div>
@@ -102,26 +111,26 @@
                             <div class="col-sm-3 col-3 no-padding label-align-center"></div>
                             <div class="col-sm-4 col-4 no-margin">
                                 @Html.CheckBox("overwrite-file", false, new { @class = "material-checkbox overwrite-checkbox" })
-                                @Html.Label("overwrite-file", "[[[Overwrite the existing file]]]", new { @class = "clspadleft app-checkbox-label normal-font file-label" })
+                                @Html.Label("overwrite-file", T["Overwrite the existing file"].Value, new { @class = "clspadleft app-checkbox-label normal-font file-label" })
                             </div>
                         </div>
                         <div class="col-sm-12 col-12">
                             <div class="col-sm-3 col-3 no-padding label-align-center"></div>
                             <div class="col-sm-4 col-4 no-margin">
                                 @Html.CheckBox("notify-users", false, new { @class = "material-checkbox notify-users-checkbox" })
-                                @Html.Label("notify-users", "[[[Notify recipients]]]", new { @class = "clspadleft app-checkbox-label normal-font file-label" })
+                                @Html.Label("notify-users", T["Notify recipients"].Value, new { @class = "clspadleft app-checkbox-label normal-font file-label" })
                             </div>
                         </div>
                         <div class="col-sm-12 col-12">
-                            <div class="col-sm-3 col-3 no-padding label-align-center"><label class="maxreport-label">[[[Max reports count]]]</label></div>
+                            <div class="col-sm-3 col-3 no-padding label-align-center"><label class="maxreport-label">@T["Max reports count"]</label></div>
                             <div class="col-sm-4 col-4"><input type="text" class="form-control" id="max-report-count" dataType="int" maxlength="2"></div>
                             <div class="reportcount-tag col-sm-5 col-5 float-end no-caret">
                                 <span class="dropdown-toggle cursor-type" id="report-count-info" data-bs-toggle="dropdown"><span class="su su-info" title=""></span></span>
                                 <div class="col-2 dropdown-menu" id="reportcount-help-message" role="menu">
-                                    [[[When the export path reports count exceeds the max report's count, the older reports got deleted.]]]
+                                    @T["When the export path reports count exceeds the max report's count, the older reports got deleted."]
                                 </div>
                             </div>
-                            <div class="col-sm-3 col-3 no-padding label-align-center" id="report-count-validation" style="visibility: hidden;margin-left: -110px;margin-top:15px">[[[Please enter a valid report count]]]</div>
+                            <div class="col-sm-3 col-3 no-padding label-align-center" id="report-count-validation" style="visibility: hidden;margin-left: -110px;margin-top:15px">@T["Please enter a valid report count"]</div>
                         </div>
                     </div>
                 </div>
@@ -138,21 +147,21 @@
                 <form class="col-sm-12 col-12" id="ftp-form">
                     <div class="col-sm-12 col-12 no-padding ftp-form-container">
                         <div class="col-sm-4 col-4">
-                            <label class="path-label" style="float:left">[[[Host]]]</label>
+                            <label class="path-label" style="float:left">@T["Host"]</label>
                             <div class="tool-tip col-1 no-caret" style="padding-left:1.2%;top:1px">
                                 <span class="dropdown-bs-toggle" data-bs-toggle="dropdown"><span class="su su-info" title=""></span></span>
-                                <div class="dropdown-menu" role="menu" style="padding:5px">[[[ If using a custom FTP/SFTP port, include it with the host like this: ftp://domain:123 or sftp://domain:123. ]]]</div>
+                                <div class="dropdown-menu" role="menu" style="padding:5px">@T[" If using a custom FTP/SFTP port, include it with the host like this: ftp://domain:123 or sftp://domain:123. "]</div>
                             </div>
                             <input type="text" class="form-control" id="ftp-host-name" placeholder="Host" name="host-name" autocomplete="off" disabled="disabled" />
                             <div id="ftp-hostname-validation" style="display: none"></div>
                         </div>
                         <div class="col-sm-4 col-4">
-                            <label class="path-label">[[[Username]]]</label>
-                            <input type="text" class="form-control" id="ftp-user-name" placeholder="[[[Username]]]" name="user-name" autocomplete="off" disabled="disabled" />
+                            <label class="path-label">@T["Username"]</label>
+                            <input type="text" class="form-control" id="ftp-user-name" placeholder="@T["Username"]" name="user-name" autocomplete="off" disabled="disabled" />
                             <div id="ftp-username-validation" style="display: none"></div>
                         </div>
                         <div class="col-sm-4 col-4">
-                            <label class="path-label">[[[Password]]]</label>
+                            <label class="path-label">@T["Password"]</label>
                             <input type="password" class="form-control password-field" id="ftp-password" name="password" placeholder="&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;" autocomplete="off" disabled="disabled">
                             <div class="su su-eye show-hide-password ftp-password-icon" style="position: absolute; right: 22px; top:33px; cursor:pointer"></div>
                             <div id="ftp-password-validation" style="display: none"></div>
@@ -173,11 +182,11 @@
                 <form class="col-sm-12 col-12" id="s3bucket-form">
                     <div id="s3-credential-type-container" class="col-sm-12 col-12 no-padding" style="display: none;">
                         <div class="col-sm-4 col-4 s3-credential-field">
-                            <label class="path-label">[[[Credential Type]]]</label>
+                            <label class="path-label">@T["Credential Type"]</label>
                             <div class="dropup aws-s3-credential-type">
                                 <select id="s3-credential-type" class="selectpicker form-control s3-credential-dropdown" autocomplete="off" data-size="5">
-                                    <option value="AccessKey">[[[Access Key]]]</option>
-                                    <option value="KmsKey">[[[KMS Key]]]</option>
+                                    <option value="AccessKey">@T["Access Key"]</option>
+                                    <option value="KmsKey">@T["KMS Key"]</option>
                                 </select>
                             </div>
                             <div id="s3-credential-type-validation" style="display: none"></div>
@@ -185,32 +194,34 @@
                     </div>
                     <div class="col-sm-12 col-12 no-padding ftp-form-container">
                         <div id="s3-access-key-container" class="col-sm-4 col-4 s3-credential-field" style="display: none;">
-                            <label class="path-label" style="float:left">[[[Access Key]]]</label>
+                            <label class="path-label" style="float:left">@T["Access Key"]</label>
                             <div class="tool-tip col-1 no-caret" style="padding-left:1.2%;top:1px"></div>
                             <input type="text" class="form-control" id="s3-access-key" placeholder="Access Key" name="AccessKey" autocomplete="off" disabled="disabled" />
                             <div id="s3-accesskey-validation" style="display: none"></div>
                         </div>
                         <div id="s3-secretkey-container" class="col-sm-4 col-4 s3-credential-field" style="display: none;">
-                            <label class="path-label">[[[Secret Key]]]</label>
+                            <label class="path-label">@T["Secret Key"]</label>
                             <input type="password" class="form-control password-field" id="s3-secretkey" name="s3-secretkey" placeholder="&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;" autocomplete="off" disabled="disabled">
                             <div class="su su-eye show-hide-password ftp-password-icon" style="position: absolute; right: 22px; top:33px; cursor:pointer"></div>
                             <div id="s3-secretkey-validation" style="display: none"></div>
                         </div>
                         <div id="s3-kms-key-container" class="col-sm-4 col-4 s3-credential-field" style="display: none;">
-                            <label class="path-label">[[[KMS Key]]]</label>
+                            <label class="path-label">@T["KMS Key"]</label>
                             <input type="password" class="form-control password-field" id="s3-kms-key" placeholder="&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;" name="KmsKey" autocomplete="off" disabled="disabled"/>
                             <div class="su su-eye show-hide-password ftp-password-icon" style="position: absolute; right: 22px; top:33px; cursor:pointer"></div>
                             <div id="s3-kms-key-validation" style="display: none"></div>
                         </div>
                         <div id="s3-bucket-name-container" class="col-sm-4 col-4 s3-credential-field" style="display: none;">
-                            <label class="path-label">[[[Bucket Name]]]</label>
-                            <input type="text" class="form-control" id="s3-bucket-name" placeholder="[[[Bucket Name]]]" name="s3bucket-name" autocomplete="off" disabled="disabled" />
+                            <label class="path-label">@T["Bucket Name"]</label>
+                            <input type="text" class="form-control" id="s3-bucket-name" placeholder="@T["Bucket Name"]" name="s3bucket-name" autocomplete="off" disabled="disabled" />
                             <div id="s3-bucketname-validation" style="display: none"></div>
                         </div>
+                    </div>
+                    <div class="col-sm-12 col-12 no-padding ftp-form-container s3-region-row">
                         <div id="s3-region-container" class="col-sm-4 col-4 s3-credential-field" style="display: none;">
-                            <label class="path-label">[[[Region]]]</label>
+                            <label class="path-label">@T["Region"]</label>
                             <div class="dropup aws-s3-region-drop-down">
-                                @Html.DropDownList("region", ViewBag.AwsRegion as IEnumerable<SelectListItem>, new { id = "s3-region", @class = "selectpicker form-control", data_none_results_text = "[[[No results match]]]", data_size = "5", data_live_search = "true", data_live_search_placeholder = "Search", disabled = "disabled" })
+                                @Html.DropDownList("region", ViewBag.AwsRegion as IEnumerable<SelectListItem>, new { id = "s3-region", @class = "selectpicker form-control", data_none_results_text = @T["No results match"].Value, data_size = "5", data_live_search = "true", data_live_search_placeholder = "Search", disabled = "disabled" })
                             </div>
                         </div>
                     </div>
@@ -218,7 +229,9 @@
                 </form>
             </div>
         </div>
-        <div class="col-sm-6 col-6" id="checkbox-validation" style="visibility: hidden">[[[Please select at least one option to schedule a report ]]]</div>
+        <div class="col-sm-6 col-6" id="checkbox-validation" style="display: none">@T["Please select at least one option to schedule a report "]</div>
+
+        @await Html.PartialAsync("_ExportSetup")
 
         <div class="col-sm-12 col-12 send-mail-block">
             <div class="col-sm-12 col-12 send-mail-align">
@@ -234,8 +247,8 @@
 
                 <form id="email-form" class="col-sm-4 col-4 no-margin">
                     <div class="inner-addon right-addon has-feedback position-relative">
-                        <input id="external-email" type="text" class="form-control pe-5" placeholder="[[[External Recipients]]] ([[[Email address]]])">
-                        <span id="external-submit" class="position-absolute top-50 end-0 translate-middle-y me-3 su-add form-control-feedback" title="[[[Add external recipients]]]"></span>
+                        <input id="external-email" type="text" class="form-control pe-5" placeholder="@T["External Recipients"]">
+                        <span id="external-submit" class="position-absolute top-50 end-0 translate-middle-y me-3 su-add form-control-feedback" title="@T["Add external recipients"]"></span>
                     </div>
                     <span id="external-email-validation" class="alertMessages"></span>
                 </form>
@@ -245,18 +258,18 @@
                 <div class="col-sm-3 col-3 selected-recipients" id="selected-users"></div>
             </div>
         </div>
-        <div id="selected-users-validation">[[[Select a user, group, or type an email address in the external recipient to schedule]]]</div>
+        <div id="selected-users-validation">@T["Select a user, group, or type an email address in the external recipient to schedule"]</div>
         <div id="selected-users-info" class="col-sm-5 col-5 no-margin i-search-fields"></div>
         <div id="enable-grouping" class="col-sm-12 col-12 no-margin">
             <div id="enable-grouping-checkbox-div" class="d-flex align-items-center">
                 <div class="d-flex align-items-center" style="padding-top:10px;">
                     @Html.CheckBox("enable-grouping-checkbox", new { @class = "material-checkbox", @id = "enable-grouping-checkbox" })
-                    @Html.Label("enable-grouping-checkbox", "[[[Combine Recipients]]]", new { style = "margin-bottom:0; margin-right:6px;" })
+                    @Html.Label("enable-grouping-checkbox", T["Combine Recipients"].Value, new { style = "margin-bottom:0; margin-right:6px;" })
                     <div class="nodata-options-tag no-margin no-caret" style="    padding: 8px 5px 0px 0px;">
                         <span class="dropdown-toggle cursor-type" id="combine-recipients-info" data-bs-toggle="dropdown">
                             <span class="su su-info"></span>
                         </span>
-                        <div class="dropdown-menu" id="combine-recipients-help-message" role="menu" style="width:400px !important"> [[[When enabled, recipients will be combined and a single email will be sent instead of multiple individual emails.]]]</div>
+                        <div class="dropdown-menu" id="combine-recipients-help-message" role="menu" style="width:400px !important"> @T["When enabled, recipients will be combined and a single email will be sent instead of multiple individual emails."]</div>
                     </div>
                 </div>
             </div>
@@ -275,8 +288,8 @@
 
                 <form id="cc-email-form" class="col-sm-4 col-4 no-margin">
                     <div class="inner-addon right-addon has-feedback position-relative">
-                        <input id="cc-external-email" type="text" class="form-control pe-5" placeholder="[[[External Recipients]]] ([[[Email address]]])">
-                        <span id="cc-external-submit" class="position-absolute top-50 end-0 translate-middle-y me-3 su-add form-control-feedback" title="[[[Add external recipients]]]"></span>
+                        <input id="cc-external-email" type="text" class="form-control pe-5" placeholder="@T["External Recipients"]">
+                        <span id="cc-external-submit" class="position-absolute top-50 end-0 translate-middle-y me-3 su-add form-control-feedback" title="@T["Add external recipients"]"></span>
                     </div>
                     <span id="cc-external-email-validation" class="alertMessages"></span>
                 </form>
@@ -286,20 +299,20 @@
                 <div class="col-sm-3 col-3 cc-selected-recipients" id="cc-selected-users"></div>
             </div>
         </div>
-        <div id="cc-selected-users-validation">[[[Select a user, group, or type an email address in the external recipient to schedule]]]</div>
+        <div id="cc-selected-users-validation">@T["Select a user, group, or type an email address in the external recipient to schedule"]</div>
         <div id="cc-selected-users-info" class="col-sm-5 col-5 no-margin i-search-fields"></div>
         <div class="col-sm-12 col-12 reply-to-send-mail-block d-none" style="padding-left:1.2%; margin-top:20px;">
             <div class="reply-to-inline align-items-center">
                 <label for="reply-to-email"
                        class="reply-to-label app-checkbox-label normal-font">
-                    [[[Reply To]]]
+                    @T["Reply To"]
                 </label>
 
                 <div class="reply-to-input-wrapper inner-addon right-addon has-feedback position-relative">
                     <input id="reply-to-email"
                            type="text"
                            class="form-control"
-                           placeholder="[[[Reply To Email]]] ([[[Email address]]])" />
+                           placeholder="@T["Reply To Email"]" />
                 </div>
             </div>
             <div class="reply-to-email-validation"></div>
@@ -309,19 +322,19 @@
             <div id="failure-notification" class="col-sm-12 col-12  no-margin">
                 <div id="enable-checkbox">
                     @Html.CheckBox("enable-notification-to-owner", new { @class = "material-checkbox", @id = "enable-notification-to-owner" })
-                    @Html.Label("enable-notification-to-owner", "[[[Send failure notification to schedule owner]]]")
+                    @Html.Label("enable-notification-to-owner", T["Send failure notification to schedule owner"].Value)
                 </div>
                 <div id="enable-checkbox">
                     @Html.CheckBox("enable-notification-to-recipient", new { @class = "material-checkbox", @id = "enable-notification-to-recipient" })
-                    @Html.Label("enable-notification-to-recipient", "[[[Send failure notification to recipient]]]")
+                    @Html.Label("enable-notification-to-recipient", T["Send failure notification to recipient"].Value)
                 </div>
             </div>
             <div id="note-message" class="col-sm-12 col-12  no-margin">
-                <b>[[[Note: ]]]</b>
-                @(String.Format("[[[The application deactivates your schedule after {0} consecutive failures.]]]", Convert.ToInt32(ServerAppConfig.FailureOccurrence)))
+                <b>@T["Note: "]</b>
+                @(String.Format(@T["The application deactivates your schedule after {0} consecutive failures."].Value, Convert.ToInt32(ServerAppConfig.FailureOccurrence)))
                 @if (!@ServerAppConfig.IsHideHelpLink)
                 {
-                    <span>[[[To learn more, click]]] <a href="@(ServerAppConfig.AppSettings.Documentation.BaseUri + @helpSiteUrl)" title="help" target="_blank">[[[here.]]]</a></span>
+                    <span>@T["To learn more, click"] <a href="@(ServerAppConfig.AppSettings.Documentation.BaseUri + @helpSiteUrl)" title="help" target="_blank">@T["here."]</a></span>
                 }
             </div>
         }

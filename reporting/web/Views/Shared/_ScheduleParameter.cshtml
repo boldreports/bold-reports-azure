@@ -31,9 +31,9 @@
     <input type="hidden" value="@ViewBag.Username" id="userName" />
     <div class="col-sm-12 col-12 no-padding parameter-popup-body" id="parameters-panel">
         <div id="parameter-headers" class="d-flex no-padding">
-            <div class="col-sm-2 col-2 parameter-header no-padding fw-bold text-decoration-underline">[[[Parameter]]]</div>
-            <div class="col-sm-4 col-4 parameter-header fw-bold text-decoration-underline">[[[Value/Expression]]]</div>
-            <div class="col-sm-4 col-4 parameter-header fw-bold text-decoration-underline">[[[Source of value]]]</div>
+            <div class="col-sm-2 col-2 parameter-header no-padding fw-bold text-decoration-underline">@T["Parameter"]</div>
+            <div class="col-sm-4 col-4 parameter-header fw-bold text-decoration-underline">@T["Value/Expression"]</div>
+            <div class="col-sm-4 col-4 parameter-header fw-bold text-decoration-underline">@T["Source of value"]</div>
         </div>
         @foreach (var parameter in @Model)
         {
@@ -87,30 +87,10 @@
                     {
 
                         <div class="col-sm-4 col-4 parameter-input">
-                            <select id="@parameter.Name" class="@hasdependent selectpicker form-control adjust parameter-name" size="5" title="[[[Select value]]]" @(parameter.MultiValue ? "multiple" : "") dataType="@parameter.DataType" @(isParameterHidden ? "disabled" : "") data-actions-box="true">
-                                @if (parameter.ReportParameterData != null && parameter.ReportParameterData.Count > 0)
-                                {
-                                    @if (parameter.MultiValue)
-                                    {
-                                        // For multi-value parameters, show all values
-
-                                        var distinctValues = parameter.ReportParameterData.GroupBy(x => x.ValueField).Select(g => g.First()).ToList();
-                                        foreach (var parameterData in distinctValues)
-                                        {
-                                            <option value="@parameterData.ValueField">@parameterData.DisplayField</option>
-                                        }
-                                    }
-                                    else
-                                    {
-                                        // For single-value parameters, show only unique values to prevent duplicates
-                                        var distinctValues = parameter.ReportParameterData.GroupBy(x => x.ValueField).Select(g => g.First()).ToList();
-                                        foreach (var parameterData in distinctValues)
-                                        {
-                                            <option value="@parameterData.ValueField">@parameterData.DisplayField</option>
-                                        }
-                                    }
-                                }
-                            </select>
+                             <input id="@parameter.Name" class="@hasdependent parameter-name" dataType="@parameter.DataType"
+                                   data-multivalue="@parameter.MultiValue.ToString().ToLower()"
+                                   data-datasource="@Html.Raw(Json.Serialize(parameter.ReportParameterData != null ? parameter.ReportParameterData.Select(p => new { value = p.ValueField, text = p.DisplayField }) : Enumerable.Empty<object>()))"
+                            @(isParameterHidden ? "disabled" : "") />
                         </div>
                         <div id="@parameter.Name-expression" class="col-sm-4 col-4 expression-input input-group" style="display:none">
                             <input type="text" class="@hasdependent form-control use-expression" id="@parameter.Name-use-expression" name="@parameter.Name" placeholder="=Expression" autocomplete="off">
@@ -133,30 +113,10 @@
                     {
 
                         <div class="col-sm-4 col-4 parameter-input" style="display:@showHiddenParameter;">
-                            <select id="@parameter.Name" class="@hasdependent selectpicker form-control adjust parameter-name" size="5" title="[[[Select value]]]" @(parameter.MultiValue ? "multiple" : "") dataType="@parameter.DataType" @(isParameterHidden ? "disabled" : "") data-actions-box="true">
-                                @if (parameter.ReportParameterData != null && parameter.ReportParameterData.Count > 0)
-                                {
-                                    @if (parameter.MultiValue)
-                                    {
-
-                                        var distinctValues = parameter.ReportParameterData.GroupBy(x => x.ValueField).Select(g => g.First()).ToList();
-                                        // For multi-value parameters, show all values
-                                        foreach (var parameterData in distinctValues)
-                                        {
-                                            <option value="@parameterData.ValueField">@parameterData.DisplayField</option>
-                                        }
-                                    }
-                                    else
-                                    {
-                                        // For single-value parameters, show only unique values to prevent duplicates
-                                        var distinctValues = parameter.ReportParameterData.GroupBy(x => x.ValueField).Select(g => g.First()).ToList();
-                                        foreach (var parameterData in distinctValues)
-                                        {
-                                            <option value="@parameterData.ValueField">@parameterData.DisplayField</option>
-                                        }
-                                    }
-                                }
-                            </select>
+                            <input id="@parameter.Name" class="@hasdependent parameter-name" dataType="@parameter.DataType"
+                                   data-multivalue="@parameter.MultiValue.ToString().ToLower()"
+                                   data-datasource="@Html.Raw(Json.Serialize(parameter.ReportParameterData != null ? parameter.ReportParameterData.Select(p => new { value = p.ValueField, text = p.DisplayField }) : Enumerable.Empty<object>()))"
+                            @(isParameterHidden ? "disabled" : "") />
                         </div>
                         <div id="@parameter.Name-expression" class="col-sm-4 col-4 expression-input input-group" style="display:none">
                             <input type="text" class="@hasdependent form-control use-expression" id="@parameter.Name-use-expression" name="@parameter.Name" placeholder="=Expression" autocomplete="off">
@@ -184,11 +144,11 @@
                         <div class="col-sm-4 col-4 boolean parameter-input parameter-boolean">
                             <div class="col-sm-5 col-5">
                                 <input id="true-@parameter.Name" class="@hasdependentboolValue" type="radio" name="@parameter.Name" value="true" @(isParameterHidden ? "disabled" : "")>
-                                <label for="true" class="pointer normal-font notransition">[[[True]]]</label>
+                                <label for="true" class="pointer normal-font notransition">@T["True"]</label>
                             </div>
                             <div class="col-sm-6 col-6">
                                 <input id="false-@parameter.Name" class="@hasdependentboolValue" type="radio" name="@parameter.Name" value="false" @(isParameterHidden ? "disabled" : "")>
-                                <label for="false" class="pointer normal-font notransition">[[[False]]]</label>
+                                <label for="false" class="pointer normal-font notransition">@T["False"]</label>
                             </div>
                         </div>
 
@@ -213,11 +173,11 @@
                         <div class="col-sm-4 col-4 boolean parameter-input parameter-boolean" style="display:@showHiddenParameter;">
                             <div class="col-sm-5 col-5">
                                 <input id="true-@parameter.Name" class="@hasdependentboolValue" type="radio" name="@parameter.Name" value="true" @(isParameterHidden ? "disabled" : "")>
-                                <label for="true" class="pointer normal-font notransition">[[[True]]]</label>
+                                <label for="true" class="pointer normal-font notransition">@T["True"]</label>
                             </div>
                             <div class="col-sm-6 col-6">
                                 <input id="false-@parameter.Name" class="@hasdependentboolValue" type="radio" name="@parameter.Name" value="false" @(isParameterHidden ? "disabled" : "")>
-                                <label for="false" class="pointer normal-font notransition">[[[False]]]</label>
+                                <label for="false" class="pointer normal-font notransition">@T["False"]</label>
                             </div>
                         </div>
 

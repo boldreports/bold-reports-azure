@@ -319,8 +319,12 @@ $(document).ready(function () {
         validateAzureAdSettingsForm({ showErrors: false });
     });
 
-    $(document).on("input blur", "#application-id, #application-id-uri, #tenant-name", function () {
+    $(document).on("input blur", "#application-id, #application-id-uri, #tenant-name, #mobile-app-id", function () {
         validateAzureAdSettingsForm({ showErrors: true });
+    });
+
+    $(document).on("change", "#enable-slo", function () {
+        validateAzureAdSettingsForm({ showErrors: false });
     });
     function initializeAzureAdB2CSettings() {
         var currentLogo = $("#azure-b2c-image-upload-box .js-image-preview").css("background-image");
@@ -1121,6 +1125,7 @@ $(document).ready(function () {
 
     $(document).on("change", "#enable-jwt-encryption", function () {
         syncJwtEncryptionState();
+        validateJwtSettingsForm({ showErrors: false });
     });
 
     $(document).on("input blur", "#jwt-provider-name, #jwt-authority, #jwt-client-id", function () {

@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 @model Samples
 @{
     Layout = null;
@@ -11,7 +11,7 @@
 <head>
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0">
-    <title>[[[Sample Reports]]]</title>
+    <title>@T["Sample Reports"]</title>
     <script nonce="@Context.Items["ScriptNonce"]">
         var addSampleReportPartUrl = "@Url.Action("AddSampleReportPart", "Items")";
         var dashboardServerResourceUrl = "@globalAppSettings.SystemSettings.CDNLink";
@@ -42,10 +42,10 @@
 
                 <div class="col-12 modal-header">
                     <div class="col-lg-11 col-11 col-sm-11 col-md-11 no-padding">
-                        <span class="modal-title popup-title schedule-popup-title ellipsis no-padding" title="[[[Sample Report Parts]]]">[[[Sample Report Parts]]]</span>
+                        <span class="modal-title popup-title schedule-popup-title ellipsis no-padding" title="@T["Sample Report Parts"]">@T["Sample Report Parts"]</span>
                     </div>
                     <div class="col-lg-1 col-1 col-sm-1 col-md-1  no-padding float-end">
-                        <a href="#" title="[[[Close]]]" class="sample-report-part-popup-close float-end popup-close prevent-default-action"><span class="su su-close"></span></a>
+                        <a href="#" title="@T["Close"]" class="sample-report-part-popup-close float-end popup-close prevent-default-action"><span class="su su-close"></span></a>
                     </div>
                 </div>
                 <div class="modal-body col-12 no-padding">
@@ -53,9 +53,9 @@
                         <div class="col-12 sample-item">
 
                             <div id="search-area" class="float-end">
-                                <input type="text" id="search-items" class="float-start no-margin" placeholder="[[[Search]]]" />
-                                <span class="su close-icon su-inner-close float-end no-margin clear-search" id="clear-search" title="[[[Clear search]]]"></span>
-                                <span class="su su-search search-item float-end no-margin" title="[[[Search]]]"></span>
+                                <input type="text" id="search-items" class="float-start no-margin" placeholder="@T["Search"]" />
+                                <span class="su close-icon su-inner-close float-end no-margin clear-search" id="clear-search" title="@T["Clear search"]"></span>
+                                <span class="su su-search search-item float-end no-margin" title="@T["Search"]"></span>
                             </div>
                             <div class="col-12 sample-report-part">
                                 <div class="col-12 search-found" id="search-count-container" style="display:none">
@@ -67,7 +67,7 @@
                                         <img class="empty-dashboard-image" src="@reportServerResourceUrl/cdn/css/images/dashboard-empty-state-60x60.svg" alt="" style="margin: 0 auto;/*! width: 100%; */">
                                     </div>
                                     <div>
-                                        <span class="dashboard-empty-message">[[[No report Parts were found that match your search.]]] <br /> [[[Try modifying your search or filters.]]]</span>
+                                        <span class="dashboard-empty-message">@T["No report Parts were found that match your search."] <br /> @T["Try modifying your search or filters."]</span>
                                     </div>
                                 </div>
                             </div>
@@ -76,7 +76,7 @@
                 </div>
                 <div class="modal-footer col-12">
                     <div class="col-lg-12 margin-top no-padding">
-                        <input type="button" id="close-button" title="[[[Close]]]" class="secondary-button app-btn-secondary float-end itempermission-popup-close" value="[[[Close]]]" />
+                        <input type="button" id="close-button" title="@T["Close"]" class="secondary-button app-btn-secondary float-end itempermission-popup-close" value="@T["Close"]" />
                     </div>
                 </div>
             </div>

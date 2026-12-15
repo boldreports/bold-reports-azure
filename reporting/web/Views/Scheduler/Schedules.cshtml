@@ -1,9 +1,9 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
 
-    ViewBag.Title = "[[[Schedules]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Schedules"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     var isMobile = new DeviceDetection(Context).IsMobile;
     ViewBag.HelpSiteUrl = GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.ManageSchedules);
     var itemPermissions = ViewBag.ItemAddOptions as Dictionary<ItemType, bool>;
@@ -123,7 +123,7 @@
                             columns: [
                                 {
                                     field: "Name",
-                                    headerText: "[[[Name]]]",
+                                    headerText: "@T["Name"]",
                                     templateID: "#schedule-template",
                                     headerTemplateID: "#item-name-header",
                                     type: "string",
@@ -134,14 +134,14 @@
                                 },
                                 {
                                     field: "ScheduleType",
-                                    headerText: "[[[Schedule Type]]]",
+                                    headerText: "@T["Schedule Type"]",
                                     templateID: "#schedule-type-template",
                                     type: "string",
                                     width: 100
                                 },  
                                 {
                                     field: "ItemName",
-                                    headerText: "[[[Report]]]",
+                                    headerText: "@T["Report"]",
                                     templateID: "#dashboard-template",
                                     type: "string",
                                     width: 100,
@@ -150,7 +150,7 @@
                                 },
                                 {
                                     field: "LastRunString",
-                                    headerText: "[[[Last Run]]]",
+                                    headerText: "@T["Last Run"]",
                                     visible: !(window.innerWidth < 1200),
                                     width: 70,
                                     allowSorting: false,
@@ -158,7 +158,7 @@
                                 },
                                 {
                                     field: "NextScheduleString",
-                                    headerText: "[[[Next Scheduled Run]]]",
+                                    headerText: "@T["Next Scheduled Run"]",
                                     width: 100,
                                     headerTemplateID: "#next-schedule-header",
                                     allowSorting: false,
@@ -166,7 +166,7 @@
                                 },
                                 {
                                     field: "ExportPath",
-                                    headerText: "[[[Export Path]]]",
+                                    headerText: "@T["Export Path"]",
                                     templateID: "#schedule-path-template",
                                     width: 70,
                                     headerTemplateID: "#schedule-path",
@@ -176,7 +176,7 @@
                                 },
                                 {
                                     field: "ScheduleParameter",
-                                    headerText: "[[[Schedule Parameter]]]",
+                                    headerText: "@T["Schedule Parameter"]",
                                     templateID: "#schedule-parameter-template",
                                     width: 70,
                                     headerTemplateID: "#schedule-parameter",
@@ -185,7 +185,7 @@
                                 },
                                 {
                                     field: "Status",
-                                    headerText: "[[[Status]]]",
+                                    headerText: "@T["Status"]",
                                     width: 60,
                                     allowSorting: false,
                                     templateID: "#status-template",
@@ -234,9 +234,9 @@
                 <div class="details">
                     <a href="@Url.Action("Reports", "Reports")/{{:ItemId}}/{{:ItemCategoryName}}/{{:ItemName}}" target="_blank">
                         <div class="item-name">{{:Name}}<span class="{{toLowerCase:Status}} su su-schedule-status"></span></div><br />
-                        [[[Report:]]] <span class="values">{{:ItemName}}</span> <br />
-                        [[[Last Run]]] <span class="values">{{:LastRunString}}</span><br />
-                        [[[Next Run]]] <span class="values">{{:NextScheduleString}}</span>
+                        @T["Report:"] <span class="values">{{:ItemName}}</span> <br />
+                        @T["Last Run"] <span class="values">{{:LastRunString}}</span><br />
+                        @T["Next Run"] <span class="values">{{:NextScheduleString}}</span>
                     </a>
                 </div>
             </script>
@@ -267,7 +267,7 @@
                 </div>
             </script>
             <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="item-name-header">
-                <div class="item-name">[[[Name]]]</div>
+                <div class="item-name">@T["Name"]</div>
             </script>
            
             <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="schedule-type-template">
@@ -276,7 +276,7 @@
                 </div>
             </script>
             <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="next-schedule-header">
-                <div title="[[[Next Scheduled Run]]]">[[[Next Scheduled Run]]]</div>
+                <div title="@T["Next Scheduled Run"]">@T["Next Scheduled Run"]</div>
             </script>
             <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="schedule-path-template">
                 <div class="item-name grid-content" title="{{:~renderDoubleQuotes(ExportPath)}}" data-bs-toggle="tooltip" data-bs-placement="top">
@@ -291,16 +291,16 @@
             <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="options">
                 <div class="dropdown">
                     {{if @(Convert.ToBoolean(showContextMenu).ToString().ToLower()) == true }}
-                    <span class="dropdown-toggle option-icon" title="[[[Actions]]]" data-bs-toggle="dropdown">
+                    <span class="dropdown-toggle option-icon" title="@T["Actions"]" data-bs-toggle="dropdown">
                         <span class="su su-options"> </span>
                     </span>
                     {{/if}}
                     <ul class="dropdown-menu" role="menu">
                         {{if @(Convert.ToBoolean(showRunNow).ToString().ToLower()) == true }}
                         <li class="menu-group">
-                            <a href="#" title="[[[Run now]]]" class="on-demand-schedule" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-category-name="{{:ItemCategoryName}}" data-multiitem-name="{{:MultiDashboardName}}">
+                            <a href="#" title="@T["Run now"]" class="on-demand-schedule" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-category-name="{{:ItemCategoryName}}" data-multiitem-name="{{:MultiDashboardName}}">
                                 <i class="su su-play" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}"></i>
-                                <span class="menu-text">[[[Run Now]]]</span>
+                                <span class="menu-text">@T["Run Now"]</span>
                             </a>
                         </li>
                         <li class="divider"></li>
@@ -310,7 +310,7 @@
                         <li class="menu-group">
                             <a href="#" title="" class="report-export option-click" data-scheduleid="{{:Id}}" id="download-scheduled-report">
                                 <i class="su su-download"></i>
-                                <span class="menu-text">[[[Download]]]</span>
+                                <span class="menu-text">@T["Download"]</span>
                             </a>
                         </li>
                         <li class="divider"></li>
@@ -318,27 +318,27 @@
                         {{/if}}
                         {{if @(Convert.ToBoolean(showRunHistory).ToString().ToLower()) == true }}
                         <li class="menu-group">
-                            <a href="#" title="[[[Schedule-History]]]" class="schedule-history" data-category-name="{{:ItemCategoryName}}" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-multiitem-name="{{:MultiDashboardName}}">
+                            <a href="#" title="@T["Schedule-History"]" class="schedule-history" data-category-name="{{:ItemCategoryName}}" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-multiitem-name="{{:MultiDashboardName}}">
                                 <i class="su su-run-history" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}"></i>
-                                <span class="menu-text">[[[Run History]]]</span>
+                                <span class="menu-text">@T["Run History"]</span>
                             </a>
                         </li>
                         {{/if}}
                         {{if Status=="Active"}}
                         {{if @(Convert.ToBoolean(showDisable).ToString().ToLower()) == true }}
                         <li class="menu-group">
-                            <a href="#" title="[[[Disable]]]" class="disable-schedule" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-category-name="{{:ItemCategoryName}}" data-multiitem-name="{{:MultiDashboardName}}">
+                            <a href="#" title="@T["Disable"]" class="disable-schedule" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-category-name="{{:ItemCategoryName}}" data-multiitem-name="{{:MultiDashboardName}}">
                                 <i class="su su-disable" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}"></i>
-                                <span class="menu-text">[[[Disable]]]</span>
+                                <span class="menu-text">@T["Disable"]</span>
                             </a>
                         </li>
                         {{/if}}
                         {{else Status=="Inactive"}}
                         {{if @(Convert.ToBoolean(showEnable).ToString().ToLower()) == true }}
                         <li class="menu-group">
-                            <a href="#" title="[[[Enable]]]" class="enable-schedule" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-category-name="{{:ItemCategoryName}}" data-multiitem-name="{{:MultiDashboardName}}">
+                            <a href="#" title="@T["Enable"]" class="enable-schedule" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-category-name="{{:ItemCategoryName}}" data-multiitem-name="{{:MultiDashboardName}}">
                                 <i class="su su-enable" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}"></i>
-                                <span class="menu-text">[[[Enable]]]</span>
+                                <span class="menu-text">@T["Enable"]</span>
                             </a>
                         </li>
                         {{/if}}
@@ -347,11 +347,11 @@
                         {{if ~checkMobile()}}
                         {{if CanWrite}}
                         {{if @(Convert.ToBoolean(showEdit).ToString().ToLower()) == true }}
-                        <li title="[[[Edit]]]">
+                        <li title="@T["Edit"]">
 
-                            <a href="#" title="[[[Edit]]]" class="edit-schedule" data-category-name="{{:ItemCategoryName}}" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-multiitem-name="{{:MultiDashboardName}}">
+                            <a href="#" title="@T["Edit"]" class="edit-schedule" data-category-name="{{:ItemCategoryName}}" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-multiitem-name="{{:MultiDashboardName}}">
                                 <i class="su su-edit" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}"></i>
-                                <span class="menu-text">[[[Edit]]]</span>
+                                <span class="menu-text">@T["Edit"]</span>
                             </a>
                         </li>
                         {{/if}}
@@ -361,10 +361,10 @@
                         {{if ~checkMobile()}}
                         {{if CanDelete}}
                         {{if @(Convert.ToBoolean(showDelete).ToString().ToLower()) == true }}
-                        <li title="[[[Delete]]]">
-                            <a href="#" title="[[[Delete]]]" class="remove-schedule" data-category-name="{{:ItemCategoryName}}" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-multiitem-name="{{:MultiDashboardName}}">
+                        <li title="@T["Delete"]">
+                            <a href="#" title="@T["Delete"]" class="remove-schedule" data-category-name="{{:ItemCategoryName}}" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}" data-name="{{:Name}}" data-multiitem-name="{{:MultiDashboardName}}">
                                 <i class="su su-delete" data-scheduleid="{{:Id}}" data-itemname="{{:ItemName}}" data-itemid="{{:ItemId}}"></i>
-                                <span class="menu-text">[[[Delete]]]</span>
+                                <span class="menu-text">@T["Delete"]</span>
                             </a>
                         </li>
                         {{/if}}
@@ -373,20 +373,20 @@
                     </ul>
                 </div>
             </script>
-            @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", "[[[SCHEDULES]]]" } })
+            @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", T["SCHEDULES"].Value } })
             <div id="item-grid-container" data-grid-name="schedules" class="admin-page-container schedule-listing" style="padding: 80px 20px 20px 30px;">
                 <div class="admin-page-header d-flex justify-content-end">
                     @if (itemPermissions[ItemType.Schedule])
                     {
-                        <button type="button" class="create-schedule primary-button app-btn-primary">[[[Create Schedule]]]</button>
+                        <button type="button" class="create-schedule primary-button app-btn-primary">@T["Create Schedule"]</button>
                     }
                 </div>
 
                 <div id="schedules-grid-container" class="col-lg-12 admin-page-body  @(isMobile ? "mobile" : "desktop")">
                     <div id="search-area" class="float-end">
-                        <input type="text" id="search-schedules" class="float-start no-margin" placeholder="[[[Search schedules]]]"/>
-                        <span class="su close-icon su-inner-close float-start no-margin" id="clear-search" title="[[[Clear search]]]"></span>
-                        <span class="su su-search search-schedule float-start no-margin" title="[[[Search schedules]]]"></span>
+                        <input type="text" id="search-schedules" class="float-start no-margin" placeholder="@T["Search schedules"]"/>
+                        <span class="su close-icon su-inner-close float-start no-margin" id="clear-search" title="@T["Clear search"]"></span>
+                        <span class="su su-search search-schedule float-start no-margin" title="@T["Search schedules"]"></span>
                     </div>
                     <div id="scheduleGrid" class="schedule-grid">
                     </div>

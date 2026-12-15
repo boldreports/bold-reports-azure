@@ -1,4 +1,4 @@
-﻿var applicationDateRangeObj = ""
+var applicationDateRangeObj = ""
 var loginDateRangeObj = ""
 var activityLogStartDateTime = ""
 var activityLogEndDateTime = ""
@@ -506,17 +506,31 @@ function openActivityLogDetails(args) {
     openActivityLogInfoDialog(record);
 }
 $(document).on("click", "#reset", function () {
-    userdaterangeobj.value = null;
-    $("#datePicker").val('');
-    var startDate = $.trim(null);
-    var endDate = $.trim(null);
-    var eventType = $.trim(null);
-    var eventCategory = $.trim(null);
-    var gridObj = document.getElementById("userActivityLogGrid").ej2_instances[0];
-    var userLogdata = new ej.data.DataManager({ url: filterUserLogsUrl + "?startDate=" + startDate + "&endDate=" + endDate + "&eventType=" + eventType + "&eventCategory=" + eventCategory, adaptor: new ej.data.UrlAdaptor() });
-    gridObj.dataSource = userLogdata;
-    document.getElementById("user-event-type").ej2_instances[0].text = null;
-    document.getElementById("user-event-category").ej2_instances[0].text = null;
+    if (isLoginTabActive()) {
+        loginDateRangeObj.value = null;
+        loginDateRangeObj.dataBind();
+        document.getElementById("login-event-type").ej2_instances[0].value = null;
+        document.getElementById("login-event-type").ej2_instances[0].text = null;
+        document.getElementById("login-event-type").ej2_instances[0].dataBind();
+
+        var loginGridObj = document.getElementById("loginActivityLogGrid").ej2_instances[0];
+        loginGridObj.dataSource = new ej.data.DataManager({ url: filterUserLoginLogsUrl, adaptor: new ej.data.UrlAdaptor() });
+        return;
+    }
+
+    applicationDateRangeObj.value = null;
+    applicationDateRangeObj.dataBind();
+    var userEventType = document.getElementById("user-event-type").ej2_instances[0];
+    var userEventCategory = document.getElementById("user-event-category").ej2_instances[0];
+    userEventType.value = null;
+    userEventType.text = null;
+    userEventType.dataBind();
+    userEventCategory.value = null;
+    userEventCategory.text = null;
+    userEventCategory.dataBind();
+
+    var userGridObj = document.getElementById("userActivityLogGrid").ej2_instances[0];
+    userGridObj.dataSource = new ej.data.DataManager({ url: filterUserLogsUrl, adaptor: new ej.data.UrlAdaptor() });
 });
 
 

@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 @using System.Globalization;
 @using Syncfusion.Server.Base.Helpers
@@ -120,7 +120,7 @@
             }
         </style>
     }
-    <title>@ViewBag.ItemName - [[[View Report]]] - @globalAppSettings.SystemSettings.OrganizationName</title>
+    <title>@ViewBag.ItemName - @T["View Report"] - @globalAppSettings.SystemSettings.OrganizationName</title>
     @if (globalAppSettings.SystemSettings.StorageType == (int)StorageType.AzureBlob)
     {
         @*<link rel="icon" href="@globalAppSettings.AzureBlob.AzureBlobStorageUri.TrimEnd('/')/@globalAppSettings.AzureBlob.AzureBlobStorageContainerName/@globalAppSettings.GetStorageMode()/Content/Images/Application/@globalAppSettings.SystemSettings.FavIcon" onerror="if (this.href != '~/Content/Images/Application/Favicon.png') this.href = '~/Content/Images/Application/Favicon.png';" />*@
@@ -543,7 +543,7 @@ else
         var $licom = ej.buildTag("li.e-reportviewer-toolbarli e-tooltxt",
             "",
             { 'display': 'inline-block', },
-            { 'id': 'sync_report_viewer_toolbar_com', 'title': '[[[Comments]]]' });
+            { 'id': 'sync_report_viewer_toolbar_com', 'title': '@T["Comments"]' });
         if ("@ViewBag.IsReportCommented" == "true") {
             var $spancom = ej.buildTag("span.su-with-comment e-reportviewer-icon",
                 "",

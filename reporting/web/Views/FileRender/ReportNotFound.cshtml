@@ -1,8 +1,8 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
-    ViewBag.Title = globalAppSettings.SystemSettings.OrganizationName + " - [[[Report Not Found]]]";
+    ViewBag.Title = T["Report Not Found"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.MessageBox = false;
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
 }
@@ -21,8 +21,8 @@
 @section MainSection{
     <div>
         <div class="col-md-12">
-            <div class="col-12 text-center response-header">[[[Sorry, we could not find your report.]]]</div>
-            <div class="response">[[[Possible reason:]]]<br>[[[The report could have been deleted.]]]</div>
+            <div class="col-12 text-center response-header">@T["Sorry, we could not find your report."]</div>
+            <div class="response">@T["Possible reason:"]<br>@T["The report could have been deleted."]</div>
         </div>
     </div>
 }

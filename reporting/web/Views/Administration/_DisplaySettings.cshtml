@@ -1,17 +1,17 @@
-﻿@{
+@{
     var helpSiteBaseUrl = ServerAppConfig.AppSettings.Documentation.BaseUri;
     var localizationHelpSiteUrl = helpSiteBaseUrl + GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.Localization);
 }
 <div class="col-lg-12 admin-page-body" id="display-sub-section">
-    <h3 class="title col-12 sub-section-heading">[[[Display]]]</h3>
+    <h3 class="title col-12 sub-section-heading">@T["Display"]</h3>
     <div class="row form-group mb-3 align-items-center">
-        @Html.Label("time-zone", "[[[Time Zone]]]", new { @class = "app-textbox-label col-lg-2" })
+        @Html.Label("time-zone", T["Time Zone"].Value, new { @class = "app-textbox-label col-lg-2" })
         <div class="dropdown site-settings-drop-down col-lg-4">
-            @Html.DropDownList("timezone", ViewBag.listTimeZone as IEnumerable<SelectListItem>, new { id = "time-zone", @class = "selectpicker form-control", data_none_results_text = "[[[No results match]]]", data_size = "10", title = "[[[Select Timezone]]]", data_live_search = "true", data_live_search_placeholder = "[[[Search]]]" })
+            @Html.DropDownList("timezone", ViewBag.listTimeZone as IEnumerable<SelectListItem>, new { id = "time-zone", @class = "selectpicker form-control", data_none_results_text = @T["No results match"].Value, data_size = "10", title = @T["Select Timezone"].Value, data_live_search = "true", data_live_search_placeholder = @T["Search"].Value })
         </div>
     </div>
     <div class="row form-group mb-3">
-        @Html.Label("ejMM_DD_YYYY", "[[[Date format]]]", new { @class = "app-textbox-label col-lg-2" })
+        @Html.Label("ejMM_DD_YYYY", T["Date format"].Value, new { @class = "app-textbox-label col-lg-2" })
 
         <div class="col-md-10 d-flex flex-wrap align-items-center gap-3">
             <div class="col-sm-2 no-padding">
@@ -37,7 +37,7 @@
         </div>
     </div>
     <div class="row mb-3 align-items-center">
-        @Html.Label("Use 24-hour format", "[[[Use 24-hour format]]]", new { @class = "app-textbox-label col-2" })
+        @Html.Label("Use 24-hour format", T["Use 24-hour format"].Value, new { @class = "app-textbox-label col-2" })
         <div class="col-md-10 d-flex align-items-center gap-3">
             <span class="material-switch text-left">
                 <input type="checkbox" id="time_format" name="enablefooter" @((bool)ViewBag.SystemSettings.TimeFormat ? "checked" : string.Empty) />
@@ -52,7 +52,7 @@
                         <span class="su su-info" title=""></span>
                     </span>
                     <div class="dropdown-menu" id="time-dropdown" role="menu">
-                        [[[For the dateformat "DD.MM.YYYY", default time format will be 24 hours.]]]
+                        @T["For the dateformat \"DD.MM.YYYY\", default time format will be 24 hours."]
                     </div>
                 </div>
             </div>
@@ -63,7 +63,7 @@
     {
         <!-- Application Font -->
         <div class="row mb-3 align-items-center">
-            @Html.Label("application-font", "[[[Application font]]]", new { @class = "app-textbox-label col-md-2" })
+            @Html.Label("application-font", T["Application font"].Value, new { @class = "app-textbox-label col-md-2" })
             <div class="col-md-4">
                 @Html.DropDownList("application-font", ViewBag.CustomFontList as IEnumerable<SelectListItem>, new
                     {
@@ -77,7 +77,7 @@
 
         <!-- Language -->
         <div class="row mb-3 align-items-center">
-            @Html.Label("language", "[[[Language]]]", new { @class = "app-textbox-label col-md-2" })
+            @Html.Label("language", T["Language"].Value, new { @class = "app-textbox-label col-md-2" })
             <div class="col-md-4">
                 @Html.DropDownList("language", ViewBag.languageList as IEnumerable<SelectListItem>, new
                     {
@@ -93,13 +93,13 @@
                     <span class="su su-info" title=""></span>
                 </span>
                 <div class="dropdown-menu common-tooltip-info" role="menu">
-                    [[[The language used in the application user interface (such as menu items, dialog boxes, toolboxes, and more).]]]
+                    @T["The language used in the application user interface (such as menu items, dialog boxes, toolboxes, and more)."]
                     @if (!@ServerAppConfig.IsHideHelpLink)
                     {
                         <br>
 
                         <br>
-                        <span>[[[Click ]]] <a href="@localizationHelpSiteUrl">[[[here]]]</a>[[[ to learn how to add new localizations in Reports.]]]</span>
+                        <span>@T["Click "] <a href="@localizationHelpSiteUrl">@T["here"]</a>@T[" to learn how to add new localizations in Reports."]</span>
                     }
                 </div>
             </div>

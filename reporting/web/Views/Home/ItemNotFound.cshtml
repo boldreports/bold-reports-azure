@@ -1,4 +1,4 @@
-﻿@using System.Configuration
+@using System.Configuration
 @using Syncfusion.Server.Base.Environment
 @using Syncfusion.Server.Base.Helpers
 
@@ -8,11 +8,11 @@
     var globalAppSettings = _globalAppSettings;
     if (ViewBag.Item == "user")
     {
-        ViewBag.Title = "[[[User Not Found]]]";
+        ViewBag.Title = T["User Not Found"].Value;
     }
     if (ViewBag.Item == "group")
     {
-        ViewBag.Title = "[[[Group Not Found]]]";
+        ViewBag.Title = T["Group Not Found"].Value;
     }
     ViewBag.Title += " - " + globalAppSettings.SystemSettings.OrganizationName;
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
@@ -65,10 +65,10 @@
                 <div class="error-image-center-2">
                     <img src="@GlobalAppSettings.CdnDomain/static/error-pages/v1/user-not-found.svg" class="error-image-2">
                 </div>
-                <div class="error-type">[[[User not found]]]</div>
+                <div class="error-type">@T["User not found"]</div>
                 <div class="error-text">
-                    [[[Sorry! The user profile you’re looking for isn’t available. The user may have been deleted.]]]<br>
-                    [[[Please contact your site administrator for help.]]]
+                    @T["Sorry! The user profile you’re looking for isn’t available. The user may have been deleted."]<br>
+                    @T["Please contact your site administrator for help."]
                 </div>
                 }
                 @if (ViewBag.Item == "group")
@@ -76,13 +76,13 @@
                 <div class="error-image-center-2">
                     <img src="@GlobalAppSettings.CdnDomain/static/error-pages/v1/group-not-found.svg" class="error-image-2">
                 </div>
-                <div class="error-type">[[[Group not found]]]</div>
+                <div class="error-type">@T["Group not found"]</div>
                 <div class="error-text">
-                    [[[Sorry! The group you’re looking for isn’t available. The group may have been deleted.]]]<br>
-                    [[[Please contact your site administrator for help.]]]
+                    @T["Sorry! The group you’re looking for isn’t available. The group may have been deleted."]<br>
+                    @T["Please contact your site administrator for help."]
                 </div>
                 }
-                 <div class="take-me-back-to-home-page"><span class="error-page-cursor"><a class="error-to-beck-text-color" href="@Url.Action("Reports", "Reports")">[[[Go to home page]]]</a></span></div>
+                 <div class="take-me-back-to-home-page"><span class="error-page-cursor"><a class="error-to-beck-text-color" href="@Url.Action("Reports", "Reports")">@T["Go to home page"]</a></span></div>
             </div>
         </div>
     </div>

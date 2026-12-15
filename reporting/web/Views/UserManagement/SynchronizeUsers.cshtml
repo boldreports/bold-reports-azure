@@ -1,9 +1,9 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     var globalAppSettings = _globalAppSettings;
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
-    ViewBag.Title = "[[[Synchronize Users]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Synchronize Users"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.HelpSiteUrl = (ViewBag.AdSync > 0) ? GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.SyncADUsers) : ((ViewBag.AzureAdSync > 0) ? GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.SyncAzureAdUsers) : "");
 }
 
@@ -58,19 +58,19 @@
     </script>
 
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="name-header">
-        <div class="item-header">[[[Name]]]</div>
+        <div class="item-header">@T["Name"]</div>
     </script>
 
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="username-header">
-        <div class="item-header">[[[Username]]]</div>
+        <div class="item-header">@T["Username"]</div>
     </script>
 
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="email-header">
-        <div class="item-header">[[[Email Address]]]</div>
+        <div class="item-header">@T["Email Address"]</div>
     </script>
 
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="userid-header">
-        <div class="item-header">[[[User id]]]</div>
+        <div class="item-header">@T["User id"]</div>
     </script>
 
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="user-detail-validation">
@@ -132,7 +132,7 @@
                         template: true,
                         allowSorting: true,
                         templateID: "#user-profile-template",
-                        headerText: "[[[Name]]]",
+                        headerText: "@T["Name"]",
                         headerTemplateID: "#name-header",
                         width: 65,
                         field: "FullName",
@@ -141,7 +141,7 @@
                     },
                     {
                         field: "Username",
-                        headerText: "[[[Username]]]",
+                        headerText: "@T["Username"]",
                         templateID: "#username-template",
                         headerTemplateID: "#username-header",
                         type: "string",
@@ -151,7 +151,7 @@
                     },
                     {
                         field: "EmailId",
-                        headerText: "[[[Email Address]]]",
+                        headerText: "@T["Email Address"]",
                         templateID: "#email-template",
                         headerTemplateID: "#email-header",
                         type: "string",
@@ -160,7 +160,7 @@
                     },
                     {
                         field: "UserId",
-                        headerText: "[[[User id]]]",
+                        headerText: "@T["User id"]",
                         headerTemplateID: "#userid-header",
                         type: "string",
                         cssClass: "user-id",
@@ -191,17 +191,17 @@
         <div class="admin-page-header" id="user-title">
             <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-start">
-                    <a href="@Url.Action("index", "UserManagement")" data-bs-toggle="tooltip" data-bs-placement="top" title="[[[Users]]]" class="back-button float-end">
+                    <a href="@Url.Action("index", "UserManagement")" data-bs-toggle="tooltip" data-bs-placement="top" title="@T["Users"]" class="back-button float-end">
                         <i class="su su-arrow-back back-navigaion"> </i>
                     </a>
                     @if (ViewBag.AdSync > 0)
                     {
                         <div>
                             <div class="page-title" id="user-title-with-count">
-                                [[[Active Directory Synchronization - USERS]]] (<span id="total-record-count"></span>)
+                                @T["Active Directory Synchronization - USERS"] (<span id="total-record-count"></span>)
                             </div>
                             <div class="page-description mt-1">
-                                [[[Select Users to synchronize with Active Directory]]]
+                                @T["Select Users to synchronize with Active Directory"]
                             </div>
                         </div>
                     }
@@ -209,17 +209,17 @@
                     {
                         <div>
                             <div class="page-title" id="user-title-with-count">
-                                [[[Azure AD Synchronization - USERS]]] (<span id="total-record-count"></span>)
+                                @T["Azure AD Synchronization - USERS"] (<span id="total-record-count"></span>)
                             </div>
                             <div class="page-description mt-1">
-                                [[[Select Users to synchronize with Azure AD]]]
+                                @T["Select Users to synchronize with Azure AD"]
                             </div>
                         </div>
                     }
                 </div>
 
                 <div class="d-none" id="synchronize-users">
-                    <span id="sync-users" class="primary-button app-btn-primary float-end top-margin" title="Synchronize Users with Active Directory">[[[Synchronize]]]</span>
+                    <span id="sync-users" class="primary-button app-btn-primary float-end top-margin" title="Synchronize Users with Active Directory">@T["Synchronize"]</span>
                 </div>
             </div>
         </div>
@@ -227,24 +227,24 @@
             <div class="col-7 no-padding">
                 @if (ViewBag.AdSync > 0)
                 {
-                    <span class="ad-userlist-info float-start">[[[Only users imported from the Windows AD configured in this organization are listed here.]]]</span>
+                    <span class="ad-userlist-info float-start">@T["Only users imported from the Windows AD configured in this organization are listed here."]</span>
                 }
                 @if (ViewBag.AzureAdSync > 0)
                 {
-                    <span class="ad-userlist-info float-start">[[[Only users imported from the Azure AD configured in this organization are listed here.]]]</span>
+                    <span class="ad-userlist-info float-start">@T["Only users imported from the Azure AD configured in this organization are listed here."]</span>
                 }
             </div>
             <div id="search-area" class="float-end">
                 @if (ViewBag.AdSync > 0)
                 {
-                    <input type="text" id="search-ad-users" class="float-start no-margin" placeholder="[[[Search AD users]]]" autocomplete="off" />
+                    <input type="text" id="search-ad-users" class="float-start no-margin" placeholder="@T["Search AD users"]" autocomplete="off" />
                 }
                 @if (ViewBag.AzureAdSync > 0)
                 {
-                    <input type="text" id="search-ad-users" class="float-start no-margin" placeholder="[[[Search Azure AD users]]]" autocomplete="off" />
+                    <input type="text" id="search-ad-users" class="float-start no-margin" placeholder="@T["Search Azure AD users"]" autocomplete="off" />
                 }
-                <span class="su close-icon su-inner-close float-end no-margin" id="clear-search" data-container="body" data-bs-toggle="tooltip" data-bs-placement="bottom" title="[[[Clear search]]]"></span>
-                <span class="su su-search search-icon float-end no-margin search-user" data-bs-toggle="tooltip" data-bs-placement="bottom" title="[[[Search]]]"></span>
+                <span class="su close-icon su-inner-close float-end no-margin" id="clear-search" data-container="body" data-bs-toggle="tooltip" data-bs-placement="bottom" title="@T["Clear search"]"></span>
+                <span class="su su-search search-icon float-end no-margin search-user" data-bs-toggle="tooltip" data-bs-placement="bottom" title="@T["Search"]"></span>
             </div>
             @if (ViewBag.AdSync > 0)
             {
@@ -252,7 +252,7 @@
                     <div class="warning-icon-container no-padding">
                         <span class="su su-warning-alt"></span>
                     </div>
-                    <span class="no-padding text-warning">[[[User email address will be assigned from user principal name (UPN) or system-generated email address.]]]</span>
+                    <span class="no-padding text-warning">@T["User email address will be assigned from user principal name (UPN) or system-generated email address."]</span>
                 </div>
             }
             <div id="user_grid" @(ViewBag.AdSync > 0 ? "class= windows-ad-content-margin" : "")></div>

@@ -1,4 +1,4 @@
-﻿@using System.Globalization;
+@using System.Globalization;
 @{
     Layout = null;
     var globalAppSettings = _globalAppSettings;
@@ -121,7 +121,7 @@
                     var multiTabDashboardDetails = @Html.Raw(Json.Serialize(ViewBag.MultiTabDashboardDetails));
                     var version = "@ViewBag.VersionNumber"
         </script>
-        <title>@ViewBag.ItemName - [[[View Report]]] - @globalAppSettings.SystemSettings.OrganizationName</title>
+        <title>@ViewBag.ItemName - @T["View Report"] - @globalAppSettings.SystemSettings.OrganizationName</title>
     <link rel="icon" href="@Url.Content(ServerAppConfig.GetClientServiceUrl(globalAppSettings.SystemSettings.FavIcon, Context))" onerror="if (this.href != '@Url.Content("~/content/images/application/favicon.png")') this.href = '@Url.Content("~/content/images/application/favicon.png")';" />
         @await Html.PartialAsync("~/Views/Shared/_LoaderIcon.cshtml")
     </head>
@@ -182,7 +182,6 @@
                 <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/extensions/signature.dialog.css" />
                 <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/extensions/pdf.signature.reportitem.css" />
                 <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/extensions/shape.reportitem.css" />
-                <script src="https://cdn.syncfusion.com/ej2/ej2-navigations/dist/global/ej2-navigations.min.js" type="text/javascript"></script>
                 <script asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/report-viewer-ej-dependencies.js"></script>
                 <script asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/multi-tabbed-report-viewer-v2.js"></script>
                 <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/extensions/extension.config.js"></script>
@@ -200,7 +199,6 @@
                 <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/extensions/signature.dialog.css" />
                 <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/extensions/pdf.signature.reportitem.css" />
                 <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/extensions/shape.reportitem.css" />
-                <script src="https://cdn.syncfusion.com/ej2/ej2-navigations/dist/global/ej2-navigations.min.js" type="text/javascript"></script>
                 <script asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/report-viewer-ej-dependencies.min.js"></script>
                 <script asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/multi-tabbed-report-viewer-v2.min.js"></script>
                 <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/extensions/extension.config.js"></script>
@@ -234,7 +232,7 @@
                     <span id="message-content"></span>
                 </div>
                 <div class="close-div">
-                    <span id="close-content">[[[Close]]]</span>
+                    <span id="close-content">@T["Close"]</span>
                 </div>
             </div>
             <div id="messageBox">

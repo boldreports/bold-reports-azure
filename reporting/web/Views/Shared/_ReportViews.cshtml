@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 @inject ServerPrincipal _identityResponse
 
 @{
@@ -121,18 +121,18 @@
         <div class="col-md-12 header-menu header-pad-top header-menu-margin">
             <div class="col-6 no-padding">
                 <span class="su su-delete Head-icon"></span>
-                <span class="PopupTitle">[[[Delete View]]]</span>
+                <span class="PopupTitle">@T["Delete View"]</span>
             </div>
             <div class="col-6 no-padding">
-                <a href="#" title="[[[Close]]]" id="delete-item-dialog-close" class="PopupClose"><span class="su su-close"></span></a>
+                <a href="#" title="@T["Close"]" id="delete-item-dialog-close" class="PopupClose"><span class="su su-close"></span></a>
             </div>
         </div>
         <div class="dialogBody col-12 no-padding delete-dialog-body">
             <div>
                 <div class="deleteItem">
-                    <span id="delete-content"><span>[[[Are you sure you want to delete the view ]]] — </span><span id="delete_item_name" class="delete-item-body highlight-name delete_item_name"></span> ?</span>
-                    <span style="width: 354px; float: left" class="message-content text-center" id="delete-confirmation">[[[View has been deleted successfully]]]</span>
-                    <span style="width: 320px; float: left" class="message-content text-center" id="delete-error">[[[Try again later]]]</span>
+                    <span id="delete-content"><span>@T["Are you sure you want to delete the view "] — </span><span id="delete_item_name" class="delete-item-body highlight-name delete_item_name"></span> ?</span>
+                    <span style="width: 354px; float: left" class="message-content text-center" id="delete-confirmation">@T["View has been deleted successfully"]</span>
+                    <span style="width: 320px; float: left" class="message-content text-center" id="delete-error">@T["Try again later"]</span>
                 </div>
             </div>
         </div>
@@ -140,11 +140,11 @@
         <div class="col-12 dialogFooter no-right-padding no-left-padding">
             <div class="col-4"></div>
             <div class="col-8 no-padding rightAlign validationArea">
-                <input type="button" class="critical-action-button app-btn-danger rightAlign" value="[[[Yes]]]" id="delete_item" tabindex="1" />
-                <input type="button" id="CancelDelete" class="secondary-button app-btn-secondary rightAlign" value="[[[No]]]" tabindex="2" />
+                <input type="button" class="critical-action-button app-btn-danger rightAlign" value="@T["Yes"]" id="delete_item" tabindex="1" />
+                <input type="button" id="CancelDelete" class="secondary-button app-btn-secondary rightAlign" value="@T["No"]" tabindex="2" />
             </div>
             <div class="col-8 no-padding centerAlign successArea" style="display: none">
-                <input title="" type="button" id="ok-button" class="secondary-button app-btn-secondary PopupClose pull-center" value="[[[OK]]]" tabindex="3" />
+                <input title="" type="button" id="ok-button" class="secondary-button app-btn-secondary PopupClose pull-center" value="@T["OK"]" tabindex="3" />
             </div>
         </div>
     </div>

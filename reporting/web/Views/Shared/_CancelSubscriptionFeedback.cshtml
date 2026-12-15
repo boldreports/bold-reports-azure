@@ -1,4 +1,4 @@
-﻿
+
 @{
     Layout = null;
 }
@@ -29,51 +29,51 @@
         <input id="cancel-subscription-feedback-form-id" type="hidden" value="@FeedbackFormId.CancelSubscriptionFeedback">
         <div class="fluent-popup-header">
             <h4 class="popup-title">
-                <span>[[[Cancel subscription]]]</span>
-                <button type="button" id="close-feedback-popup" class="btn-close popup-close" title="[[[Close]]]" aria-label="Close">
+                <span>@T["Cancel subscription"]</span>
+                <button type="button" id="close-feedback-popup" class="btn-close popup-close" title="@T["Close"]" aria-label="Close">
                     <span class="su su-close"></span>
                 </button>
             </h4>
         </div>
         <div id="cancel-subscription-feedback-container" class="fluent-popup-body">
-            <label class="popup-label">[[[Sorry to see you go. Please give us some feedback so that we can improve.]]]</label>
+            <label class="popup-label">@T["Sorry to see you go. Please give us some feedback so that we can improve."]</label>
             <div class="feedback-reason-container">
                 <div class="reason-one">
                     @Html.CheckBox("DifficultToUse", new { @class = "material-checkbox reason-checkbox checkbox1", @value = CancelSubscriptionReason.DifficultToUse, @onchange = "onChangeReason()" })
-                    @Html.Label("DifficultToUse", "[[[Difficult to use]]]", new { @class = "toggle-space reason-lable" })
+                    @Html.Label("DifficultToUse", T["Difficult to use"].Value, new { @class = "toggle-space reason-lable" })
 
                 </div>
                 <div class="reason-two">
                     @Html.CheckBox("NotEnoughDataSources", new { @class = "material-checkbox reason-checkbox checkbox2", @value = CancelSubscriptionReason.NotEnoughDataSources, @onchange = "onChangeReason()" })
-                    @Html.Label("NotEnoughDataSources", "[[[Not enough data sources]]]", new { @class = "toggle-space reason-lable" })
+                    @Html.Label("NotEnoughDataSources", T["Not enough data sources"].Value, new { @class = "toggle-space reason-lable" })
                 </div>
                 <div class="reason-three">
                     @Html.CheckBox("IDidNotGetAroundToTrying", new { @class = "material-checkbox reason-checkbox checkbox3", @value = CancelSubscriptionReason.IDidNotGetAroundToTrying, @onchange = "onChangeReason()" })
-                    @Html.Label("IDidNotGetAroundToTrying", "[[[I didn't get around to trying]]]", new { @class = "toggle-space reason-lable" })
+                    @Html.Label("IDidNotGetAroundToTrying", T["I didn't get around to trying"].Value, new { @class = "toggle-space reason-lable" })
                 </div>
                 <div class="reason-four">
                     @Html.CheckBox("FoundAnotherProduct", new { @class = "material-checkbox reason-checkbox checkbox4", @value = CancelSubscriptionReason.FoundAnotherProduct, @onchange = "onChangeReason()" })
-                    @Html.Label("FoundAnotherProduct", "[[[Found another product]]]", new { @class = "toggle-space reason-lable" })
+                    @Html.Label("FoundAnotherProduct", T["Found another product"].Value, new { @class = "toggle-space reason-lable" })
                 </div>
                 <div class="reason-five">
                     @Html.CheckBox("Other", new { @class = "material-checkbox reason-checkbox checkbox5", @value = CancelSubscriptionReason.Other, @onchange = "onChangeReason()" })
-                    @Html.Label("Other", "[[[Other]]]", new { @class = "toggle-space reason-lable" })
+                    @Html.Label("Other", T["Other"].Value, new { @class = "toggle-space reason-lable" })
                 </div>
             </div>
             <div class="form-group">
-                <label class="popup-label" for="comment">[[[We appreciate any additional details you can provide]]]</label>
+                <label class="popup-label" for="comment">@T["We appreciate any additional details you can provide"]</label>
                 <textarea class="form-control textarea" maxlength="255" rows="5" id="comment"></textarea>
             </div>
             <span class="error-message"></span>
             <div id="cancel-subscription-feedback-checkbox">
                 @Html.CheckBox("cancel-subscription-feedback", true, new { @class = "material-checkbox" })
-                @Html.Label("cancel-subscription-feedback", "[[[May we contact you to follow up on your feedback?]]]", new { @class = "toggle-space reason-lable" })
+                @Html.Label("cancel-subscription-feedback", T["May we contact you to follow up on your feedback?"].Value, new { @class = "toggle-space reason-lable" })
             </div>
         </div>
         <div id="cancel-subscription-feedback-button" class="fluent-popup-footer">
             <div id="button-container" class="col-12">
-                <button type="button" id="ignore-button" class="app-button app-secondary-button app-btn-secondary cookie-button float-end">[[[Ignore]]]</button>
-                <button type="button" id="send-button" class="app-button app-primary-button app-btn-primary float-end" disabled="disabled">[[[Submit]]]</button>
+                <button type="button" id="ignore-button" class="app-button app-secondary-button app-btn-secondary cookie-button float-end">@T["Ignore"]</button>
+                <button type="button" id="send-button" class="app-button app-primary-button app-btn-primary float-end" disabled="disabled">@T["Submit"]</button>
             </div>
         </div>
     </div>

@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Mvc.Routing;
+@using Microsoft.AspNetCore.Mvc.Routing;
 @using Syncfusion.Server.Base.Helpers
 @using System.Collections.Generic
 @inject Microsoft.AspNetCore.Mvc.Infrastructure.IActionContextAccessor actionContextAccessor
@@ -43,7 +43,7 @@
 <html class="dashboard-server">
 <head>
     <meta name="viewport" content="width=device-width" />
-    <title>[[[Internal Server Error]]]</title>
+    <title>@T["Internal Server Error"]</title>
     <environment include="Development,CloudDevelopment">
         <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/theme/light.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/theme/light.css")" crossorigin="anonymous" />
         <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/layout.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/layout.css")" crossorigin="anonymous" />
@@ -88,9 +88,9 @@
                 <div class="error-image-center-1">
                     <img src="@reportServerResourceUrl/cdn/images/static/error-pages/v1/500.svg" />
                 </div>
-                <div class="error-type">[[[Internal Server Error (500)]]]</div>
+                <div class="error-type">@T["Internal Server Error (500)"]</div>
                 <div class="error-text">
-                    <span>[[[Sorry! The server has encountered an internal error and was unable to complete your request.]]]</span>
+                    <span>@T["Sorry! The server has encountered an internal error and was unable to complete your request."]</span>
 
                 </div>
                 @if (!string.IsNullOrWhiteSpace(errorMessage))
@@ -113,7 +113,7 @@
                         {
                             <textarea type="text" id="deploy-error-box" disabled>@errorMessage</textarea>
                         }
-                        <span class="su su-copy text focus" id="deploy-error-copy" data-bs-toggle="tooltip" title="[[[Click to copy]]]"></span>
+                        <span class="su su-copy text focus" id="deploy-error-copy" data-bs-toggle="tooltip" title="@T["Click to copy"]"></span>
                     </div>
                 }
                 <div class="take-me-back-to-home-page">
@@ -121,18 +121,18 @@
                     {
                         @if (isAdminUser && ServerAppConfig.IsSelfHosted)
                         {
-                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='" + @ServerAppConfig.GetClientServiceUrl(ServerAppConfig.InternalAppIdpUrl, Context) + "/ums/sites'>[[[Go to sites page]]]</a></span>
-                            <span class='error-text-color'>[[[ or ]]]</span>
+                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='@(ServerAppConfig.GetClientServiceUrl(ServerAppConfig.InternalAppIdpUrl, Context))/ums/sites'>@T["Go to sites page"]</a></span>
+                            <span class='error-text-color'>@T[" or "]</span>
                             <span class='error-page-cursor'>
-                                <a class='error-to-beck-text-color' href='https://www.@(GlobalAppSettings.BrandingDomain)/support' target='_blank'>[[[Create a support ticket]]]</a><span>[[[ with application logs by referring to this ]]]</span><a class='error-to-beck-text-color' href="@(ServerAppConfig.AppSettings.Documentation.BaseUri + errorandDebugHelpSiteUrl)" target='_blank'>[[[link]]]</a>
+                                <a class='error-to-beck-text-color' href='https://www.@(GlobalAppSettings.BrandingDomain)/support' target='_blank'>@T["Create a support ticket"]</a><span>@T[" with application logs by referring to this "]</span><a class='error-to-beck-text-color' href="@(ServerAppConfig.AppSettings.Documentation.BaseUri + errorandDebugHelpSiteUrl)" target='_blank'>@T["link"]</a>
 
                             </span>
                         }
                         @if (!ServerAppConfig.IsSelfHosted)
                         {
-                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='" + @ServerAppConfig.GetClientServiceUrl(ServerAppConfig.InternalAppIdpUrl, Context) + "/ums/sites'>[[[Go to sites page]]]</a></span>
-                            <span class='error-text-color'>[[[ or ]]]</span>
-                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='https://www.@(GlobalAppSettings.BrandingDomain)/support' target='_blank'>[[[Create a support ticket]]]</a></span>
+                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='@(ServerAppConfig.GetClientServiceUrl(ServerAppConfig.InternalAppIdpUrl, Context))/ums/sites'>@T["Go to sites page"]</a></span>
+                            <span class='error-text-color'>@T[" or "]</span>
+                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='https://www.@(GlobalAppSettings.BrandingDomain)/support' target='_blank'>@T["Create a support ticket"]</a></span>
                         }
                     }
                     else
@@ -153,20 +153,20 @@
                             }
                             else
                             {
-                                <span>[[[Site access is temporarily blocked because the database upgrade could not be safely completed. Review the application logs and resolve the upgrade issue before retrying.]]]</span>
+                                <span>@T["Site access is temporarily blocked because the database upgrade could not be safely completed. Review the application logs and resolve the upgrade issue before retrying."]</span>
                             }
                         }
                         else if (!isUpgradeExecutionError && isAdminUser && ServerAppConfig.IsSelfHosted && !ServerAppConfig.IsHideHelpLink)
                         {
-                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='@homePageUrl'>[[[Go to home page]]]</a></span>
-                            <span class='error-text-color'>[[[ or ]]]</span>
-                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='https://www.@(GlobalAppSettings.BrandingDomain)/support' target='_blank'>[[[Create a support ticket]]]</a><span>[[[ with application logs by referring to this ]]]</span><a class='error-to-beck-text-color' href="@(ServerAppConfig.AppSettings.Documentation.BaseUri + errorandDebugHelpSiteUrl)" target='_blank'>[[[link]]]</a></span>
+                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='@homePageUrl'>@T["Go to home page"]</a></span>
+                            <span class='error-text-color'>@T[" or "]</span>
+                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='https://www.@(GlobalAppSettings.BrandingDomain)/support' target='_blank'>@T["Create a support ticket"]</a><span>@T[" with application logs by referring to this "]</span><a class='error-to-beck-text-color' href="@(ServerAppConfig.AppSettings.Documentation.BaseUri + errorandDebugHelpSiteUrl)" target='_blank'>@T["link"]</a></span>
                         }
                         @if (!isUpgradeExecutionError && !ServerAppConfig.IsSelfHosted)
                         {
-                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='@homePageUrl'>[[[Go to home page]]]</a></span>
-                            <span class='error-text-color'>[[[ or ]]]</span>
-                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='https://www.@(GlobalAppSettings.BrandingDomain)/support' target='_blank'>[[[Create a support ticket]]]</a></span>
+                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='@homePageUrl'>@T["Go to home page"]</a></span>
+                            <span class='error-text-color'>@T[" or "]</span>
+                            <span class='error-page-cursor'><a class='error-to-beck-text-color' href='https://www.@(GlobalAppSettings.BrandingDomain)/support' target='_blank'>@T["Create a support ticket"]</a></span>
                         }
                     }
                 </div>

@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Environment;
+@using Syncfusion.Server.Base.Environment;
 @using Syncfusion.Server.Base.Helpers
 
 @{
@@ -34,7 +34,7 @@
 <head>
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" href="@favLogo" />
-    <title>[[[Registration]]] - @orgName Enterprise Reporting</title>
+    <title>@T["Registration"] - @orgName Enterprise Reporting</title>
     <environment include="Development,CloudDevelopment">
         <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/tenant-registration.js" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/scripts/tenant-registration.js")" crossorigin="anonymous"></script>
         <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/layout.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/layout.css")" crossorigin="anonymous" />
@@ -148,8 +148,8 @@
                 <img class="boldbi-logo" src="@headerLogo" />
             </div>
             <div class="deploy-tenant-bg">
-                <div class="text-h1 deployment-content">[[[Registering your site...]]]</div>
-                <div class="text-body deployment-content-small">[[[Sit back and relax. We’ll let you know when your setup is ready to go!]]]</div>
+                <div class="text-h1 deployment-content">@T["Registering your site..."]</div>
+                <div class="text-body deployment-content-small">@T["Sit back and relax. We’ll let you know when your setup is ready to go!"]</div>
                 <div class="deployment-container">
                     <div class="circle-progress">
                         <div class="wrapper">
@@ -158,12 +158,12 @@
                         </div>
                     </div>
                 </div>
-                <div id="deployment-status" class="text-body deployment-content-small">[[[Fetching site information...]]]</div>
+                <div id="deployment-status" class="text-body deployment-content-small">@T["Fetching site information..."]</div>
             </div>
         </div>
     </div>
     <footer class="deployment-footer">
-        <span class="footer-content">[[[Powered by]]]</span><img class="footer-logo" src="@reportServerResourceUrl/cdn/images/application/boldreports/footer_logo.svg" />
+        <span class="footer-content">@T["Powered by"]</span><img class="footer-logo" src="@reportServerResourceUrl/cdn/images/application/boldreports/footer_logo.svg" />
     </footer>
 
     <header class="deployment-header d-none">
@@ -178,8 +178,8 @@
                 <div id="user-profile-picture">
                     <div class="profile-pic-tag" data-type="user" data-image-size="100" data-bs-toggle="tooltip" data-bs-placement="top"></div>
                 </div>
-                <div class="user-name">[[[Hello, ]]]<span></span></div>
-                <div class="welcome-content">[[[Welcome to]]] @GlobalAppSettings.BrandingDisplayName Enterprise Reporting</div>
+                <div class="user-name">@T["Hello, "]<span></span></div>
+                <div class="welcome-content">@T["Welcome to"] @GlobalAppSettings.BrandingDisplayName Enterprise Reporting</div>
                 <div class="tenant-parent-container">
                     <a class="admin-link-container" href="@idpUrl/@ServerAppConfig.TenantManagementHostName/sites">
                         <table class="admin-options">
@@ -188,12 +188,12 @@
                                     <img src="@reportServerResourceUrl/cdn/images/application/boldreports/manage_tenant.svg" />
                                 </td>
                                 <td class="action-title">
-                                    <div>[[[Manage your Sites]]]</div>
+                                    <div>@T["Manage your Sites"]</div>
                                 </td>
                             </tr>
                             <tr>
                                 <td class="action-description">
-                                    [[[Manage permissions for the sites you created.]]]
+                                    @T["Manage permissions for the sites you created."]
                                     <a class="su-arrow-right"></a>
                                 </td>
                             </tr>
@@ -208,12 +208,12 @@
                                     <img src="@reportServerResourceUrl/cdn/images/application/boldreports/goto_dashboard.svg" />
                                 </td>
                                 <td class="action-title">
-                                    <div>[[[Go to Reports]]]</div>
+                                    <div>@T["Go to Reports"]</div>
                                 </td>
                             </tr>
                             <tr>
                                 <td class="action-description">
-                                    [[[Get started creating reports.]]]
+                                    @T["Get started creating reports."]
                                     <a class="su-arrow-right"></a>
                                 </td>
                             </tr>

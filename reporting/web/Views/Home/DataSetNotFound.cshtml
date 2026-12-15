@@ -1,4 +1,4 @@
-﻿@using System.Configuration
+@using System.Configuration
 @using Syncfusion.Server.Base.Environment
 @using Syncfusion.Server.Base.Helpers
 
@@ -6,7 +6,7 @@
     Layout = null;
     var cdnLink = (Context.Request.PathBase.ToString().Equals("/") ? string.Empty : Context.Request.PathBase.ToString()) + ServerAppConfig.AppSettings.EndPoints.CdnLink + "/images";
     var globalAppSettings = _globalAppSettings;
-    ViewBag.Title = "[[[Dataset Not Found]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Dataset Not Found"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
     var faviconFallbackPath = reportServerResourceUrl + "/cdn/images/application/" + ServerAppConfig.AppSettings.AppBranding.Identifier + "/" + IconFileNames.Favicon;
     var loginLogoFallbackPath = reportServerResourceUrl + "/cdn/images/application/" + ServerAppConfig.AppSettings.AppBranding.Identifier + "/" + IconFileNames.LoginLogo;
@@ -66,10 +66,10 @@
                 </div>
                 <div class="error-type">Dataset not found</div>
                 <div class="error-text">
-                    [[[Sorry! The dataset you’re looking for isn’t available. It might have been moved or deleted.]]]<br>
-                    [[[Please contact your site administrator for help.]]]
+                    @T["Sorry! The dataset you’re looking for isn’t available. It might have been moved or deleted."]<br>
+                    @T["Please contact your site administrator for help."]
                 </div>
-                <div class="take-me-back-to-home-page"><span class="error-page-cursor"><a class="error-to-beck-text-color" href="@Url.Action("DataSets", "DataSets")">[[[Take me back to home page]]]</a></span></div>
+                <div class="take-me-back-to-home-page"><span class="error-page-cursor"><a class="error-to-beck-text-color" href="@Url.Action("DataSets", "DataSets")">@T["Take me back to home page"]</a></span></div>
             </div>
         </div>
     </div>

@@ -1,4 +1,4 @@
-﻿@using Newtonsoft.Json
+@using Newtonsoft.Json
 @{
     ViewBag.Title = "EmailActivityLogs";
     var isSelfHosted = @Json.Serialize(ServerAppConfig.IsSelfHosted);
@@ -32,20 +32,20 @@
 
 <script type="text/x-jsrender" id="optionsForTemplate">
     <div class="dropdown actions-container context-menu" >
-        <span class="dropdown-toggle option-icon" title="[[[Actions]]]" data-bs-toggle="dropdown">
-                <span title="[[[Actions]]]" data-bs-toggle="tooltip" class="su su-options"> </span>
+        <span class="dropdown-toggle option-icon" title="@T["Actions"]" data-bs-toggle="dropdown">
+                <span title="@T["Actions"]" data-bs-toggle="tooltip" class="su su-options"> </span>
         </span>
         <ul class="dropdown-menu email-menu" role="menu">
             <li class="menu-group">
-                <a class="mark-as-default" title="[[[Set default template]]]" data-template-id="{{:TemplateId}}" data-bs-toggle="tooltip">
+                <a class="mark-as-default" title="@T["Set default template"]" data-template-id="{{:TemplateId}}" data-bs-toggle="tooltip">
                     <i class="su su-nav-settings"></i>
-                    <span class="menu-text">[[[Set default template]]]</span>
+                    <span class="menu-text">@T["Set default template"]</span>
                 </a>
             </li>
             <li class="menu-group">
-                <a data-bs-toggle="tooltip" title="[[[View]]]" href="@Url.Action("SpecificEventEmailTemplate" , "Administration")?templateId={{:TemplateId}}">
+                <a data-bs-toggle="tooltip" title="@T["View"]" href="@Url.Action("SpecificEventEmailTemplate" , "Administration")?templateId={{:TemplateId}}">
                     <i class="su su-eye"></i>
-                    <span class="menu-text">[[[View]]]</span>
+                    <span class="menu-text">@T["View"]</span>
                 </a>
             </li>
         </ul>
@@ -57,9 +57,9 @@
     <div class="dialog" id="template-add-dialog">
         <form class="dialog-body col-12 no-padding add-template-dialog-form" id="dialog-container" style="display: none" autocomplete="off">
             <div class="col-12" id="mark-default-division" style=display:none>
-                <div class="col-12 no-padding text-label">[[[Please select a template to set as the default for this event.]]]</div>
+                <div class="col-12 no-padding text-label">@T["Please select a template to set as the default for this event."]</div>
                 <div class="col-12 no-padding dropup">
-                    <select id="mark-as-default-list" class="selectpicker" data-live-search="true" data-size="5" placeholder="[[[select a template to make it as the default template]]]">
+                    <select id="mark-as-default-list" class="selectpicker" data-live-search="true" data-size="5" placeholder="@T["select a template to make it as the default template"]">
                     </select>
                 </div>
             </div>
@@ -69,9 +69,9 @@
 </div>
 
 <script type="text/x-jsrender" id="configure">
-    <span title="{{if CustomEmailTemplate === 'Enabled'}}[[['Edit']]]{{else}}[[['Configure']]]{{/if}}" data-bs-toggle="dropdown">
+    <span title="{{if CustomEmailTemplate === 'Enabled'}}@T["'Edit'"]{{else}}@T["'Configure'"]{{/if}}" data-bs-toggle="dropdown">
         <a href="@Url.Action("EmailConfigure", "Administration")?templateId={{:TemplateId}}" class="configure-email">
-            <span>{{if CustomEmailTemplate === 'Enabled'}}[[['Edit']]]{{else}}[[['Configure']]]{{/if}}</span>
+            <span>{{if CustomEmailTemplate === 'Enabled'}}@T["'Edit'"]{{else}}@T["'Configure'"]{{/if}}</span>
         </a>
     </span>
 </script>
@@ -96,11 +96,11 @@
             this.model.indexes = {}; /* Additional property*/
         },
         columns: [
-            { field: 'EmailTemplateName', headerText: "[[[Template]]]", type: "string", width: 30, allowFiltering: false, allowSorting: true, templateID: "#email-template-name", visible: isSelfHosted },
-            { field: 'Description', headerText: "[[[Description]]]", type: "string", width: 60, allowFiltering: false, allowSorting: true, templateID: "#description", visible: isSelfHosted },
+            { field: 'EmailTemplateName', headerText: "@T["Template"]", type: "string", width: 30, allowFiltering: false, allowSorting: true, templateID: "#email-template-name", visible: isSelfHosted },
+            { field: 'Description', headerText: "@T["Description"]", type: "string", width: 60, allowFiltering: false, allowSorting: true, templateID: "#description", visible: isSelfHosted },
             {
                 field: 'TemplateUsed',
-                headerText: "[[[Default Template]]]",
+                headerText: "@T["Default Template"]",
                 type: 'string',
                 width: 30,
                 allowFiltering: false,

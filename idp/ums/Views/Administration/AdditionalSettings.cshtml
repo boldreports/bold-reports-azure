@@ -1,10 +1,13 @@
-﻿@{
+@{
     ViewBag.Title = T["Configuration"].Value + " - " + GlobalAppSettings.SystemSettings.OrganizationName;
     bool? updateConfigValues = ViewBag.Result;
     List<SelectListItem> values = ViewBag.EditableFiles;
     var content = ViewBag.FileData;
     bool? isValidFile = ViewBag.ValidFile;
     bool? isValidSite = ViewBag.IsValidSiteName;
+    List<string> applyToRolesErrors = ViewBag.ApplyToRolesValidationErrors ?? new List<string>();
+    List<string> applyToRolesWarnings = ViewBag.ApplyToRolesWarnings ?? new List<string>();
+    bool isApplyToRolesWarningPending = ViewBag.IsApplyToRolesWarningPending != null && (bool)ViewBag.IsApplyToRolesWarningPending;
 }
 @section styles{
     <link rel="stylesheet" href="~/bundles/css/additional-settings.css" integrity="@IntegrityTagHelper.GetIntegrity("bundles/css/additional-settings.css")" crossorigin="anonymous" asp-append-version="true" />
@@ -29,14 +32,155 @@
             var isValidFile = "@isValidFile";
             var isValidSiteName = "@isValidSite"
             var selectedPath = "@ViewBag.FilePath";
+            var applyToRolesErrors = @Json.Serialize(applyToRolesErrors);
+            var applyToRolesWarnings = @Json.Serialize(applyToRolesWarnings);
+            var isApplyToRolesWarningPending = @Json.Serialize(isApplyToRolesWarningPending);
+            var applyToRolesDismissedKey = "applyToRolesValidationDismissed:" + (selectedFileName || "").toLowerCase();
             var runtimeConfigurationUpdatedMessage = @Json.Serialize(T["Configuration saved successfully. Changes may take up to 30 seconds to apply across all services in multi-node deployments."].Value);
             $(document).ready(function () {
+                $("#look-and-feel-form").on("submit.applyToRolesDismissal", function () {
+                    sessionStorage.removeItem(applyToRolesDismissedKey);
+                });
+                function showApplyToRolesDialog(messages, confirmationRequired) {
+                    var dialogContent = document.createElement("div");
+                    if (confirmationRequired && messages.length > 0) {
+                        var pathSeparatorIndex = messages[0].indexOf(": ");
+                        var messageLine = document.createElement("p");
+                        if (messages.length > 1) {
+                            var paths = [];
+                            messages.forEach(function (message) {
+                                var separatorIndex = message.indexOf(": ");
+                                if (separatorIndex >= 0) {
+                                    paths.push(message.substring(0, separatorIndex));
+                                }
+                            });
+                            var path = document.createElement("strong");
+                            path.textContent = paths.join(", ") + ":";
+                            messageLine.appendChild(path);
+                            messageLine.appendChild(document.createTextNode(" " + window.Server.App.LocalizationContent.ApplyToRolesMultipleWarningMessage));
+                        }
+                        else if (pathSeparatorIndex >= 0) {
+                            messageLine.appendChild(document.createTextNode(" " + messages[0].substring(pathSeparatorIndex + 2)));
+                        }
+                        dialogContent.appendChild(messageLine);
+                    }
+                    else {
+                        messages.forEach(function (message) {
+                            var messageLine = document.createElement("p");
+                            var pathSeparatorIndex = message.indexOf(": ");
+                            var containsIndex = message.indexOf(" contains ");
+                            var pathEndIndex = pathSeparatorIndex >= 0 ? pathSeparatorIndex : containsIndex;
+                            if (pathEndIndex >= 0) {
+                                var path = document.createElement("strong");
+                                var pathTextEndIndex = pathSeparatorIndex >= 0 ? pathSeparatorIndex + 1 : pathEndIndex;
+                                var messageTextStartIndex = pathSeparatorIndex >= 0 ? pathSeparatorIndex + 2 : pathEndIndex;
+                                path.textContent = message.substring(0, pathTextEndIndex);
+                                messageLine.appendChild(path);
+                                messageLine.appendChild(document.createTextNode((pathSeparatorIndex >= 0 ? " " : "") + message.substring(messageTextStartIndex)));
+                            }
+                            else {
+                                messageLine.textContent = message;
+                            }
+                            dialogContent.appendChild(messageLine);
+                        });
+                    }
+                    if (confirmationRequired) {
+                        var confirmationLine = document.createElement("p");
+                        confirmationLine.textContent = window.Server.App.LocalizationContent.DoYouWantToContinue;
+                        dialogContent.appendChild(confirmationLine);
+                    }
+
+                    var dialogHost = document.createElement("div");
+                    document.body.appendChild(dialogHost);
+
+                    var saveConfirmed = false;
+                    var dialog = new ej.popups.Dialog({
+                        header: confirmationRequired ? window.Server.App.LocalizationContent.ConfigurationWarning : window.Server.App.LocalizationContent.ConfigurationError,
+                        content: dialogContent,
+                        showCloseIcon: !confirmationRequired,
+                        buttons: confirmationRequired ? [
+                            {
+                                click: function () { dialog.hide(); },
+                                buttonModel: { content: window.Server.App.LocalizationContent.NoButton }
+                            },
+                            {
+                                click: function () {
+                                    saveConfirmed = true;
+                                    dialog.hide();
+                                    document.getElementById("confirm-apply-to-roles-warning").value = "true";
+                                    document.getElementById("save-files").click();
+                                },
+                                buttonModel: { content: window.Server.App.LocalizationContent.YesButton, isPrimary: true }
+                            }
+                        ] : [
+                            {
+                                click: function () { dialog.hide(); },
+                                buttonModel: { content: window.Server.App.LocalizationContent.OKButton }
+                            }
+                        ],
+                        width: "472px",
+                        height: "auto",
+                        isModal: true,
+                        animationSettings: { effect: "Zoom" },
+                        close: function () {
+                            if (!saveConfirmed) {
+                                sessionStorage.setItem(applyToRolesDismissedKey, "true");
+                            }
+                        },
+                        visible: false
+                    });
+                    dialog.appendTo(dialogHost);
+                    var dialogFooterButtons = dialog.element.querySelectorAll(".e-footer-content .e-btn");
+                    if (dialogFooterButtons.length > 0) {
+                        dialogFooterButtons[dialogFooterButtons.length - 1].style.marginRight = "5px";
+                    }
+                    dialog.show();
+                }
+
+                function showPendingApplyToRolesValidation() {
+                    if (applyToRolesErrors != null && applyToRolesErrors.length > 0) {
+                        showApplyToRolesDialog(applyToRolesErrors, false);
+                    }
+                    else if (isApplyToRolesWarningPending && applyToRolesWarnings != null && applyToRolesWarnings.length > 0) {
+                        showApplyToRolesDialog(applyToRolesWarnings, true);
+                    }
+                }
+
+                var hasApplyToRolesValidation = (applyToRolesErrors != null && applyToRolesErrors.length > 0) ||
+                    (isApplyToRolesWarningPending && applyToRolesWarnings != null && applyToRolesWarnings.length > 0);
+                if (hasApplyToRolesValidation && sessionStorage.getItem(applyToRolesDismissedKey) === "true") {
+                    $.ajax({
+                        type: "POST",
+                        url: loadFileUrl,
+                        data: { fileName: selectedFileName },
+                        success: function (result) {
+                            if (result && result.Result) {
+                                var fileDropdown = document.getElementById("edit-files").ej2_instances[0];
+                                fileDropdown.text = selectedFileName;
+                                fileDropdown.dataBind();
+                                document.getElementById("text-area-content").ej2_instances[0].value = result.Data;
+                                $(".file-name").val(selectedFileName);
+                            }
+                            else {
+                                showPendingApplyToRolesValidation();
+                            }
+                        },
+                        error: showPendingApplyToRolesValidation
+                    });
+                    return;
+                }
 
                 if (isRequestSuccess.toLowerCase() === "true" && isValidFile.toLowerCase() === "true" && isValidSiteName.toLowerCase() === "true") {
                     var successMessage = selectedFileName && selectedFileName.toLowerCase() === "config.json"
                         ? runtimeConfigurationUpdatedMessage
                         : window.Server.App.LocalizationContent.ConfigurationUpdated;
                     SuccessAlert(window.Server.App.LocalizationContent.Configuration, successMessage, 7000);
+                }
+                else if (applyToRolesErrors != null && applyToRolesErrors.length > 0) {
+                    showApplyToRolesDialog(applyToRolesErrors, false);
+                }
+                else if (isApplyToRolesWarningPending && applyToRolesWarnings != null && applyToRolesWarnings.length > 0) {
+                    showApplyToRolesDialog(applyToRolesWarnings, true);
                 }
                 else if (isValidFile.toLowerCase() === "false")
                 {
@@ -84,6 +228,7 @@
             <form id="look-and-feel-form" class="form-horizontal" method="post" action="config-editor" autocomplete="off">
                 @Html.AntiForgeryToken()
                 <input type="hidden" class="file-name" value="@ViewBag.FileName" name="fileName" />
+                <input type="hidden" id="confirm-apply-to-roles-warning" name="confirmApplyToRolesWarning" value="false" />
                 <div class="col-12 float-start no-padding">
                     <div class="col-lg-12 col-sm-12 col-12 col-md-12 float-start no-padding edit-files">
                         @Html.Label("search-files", T["Search your files"].Value, new { @class = "app-textbox-label col-lg-12" })

@@ -68,15 +68,15 @@
                     if (ViewBag.InActiveUser)
                     {
                         <div class="error-text">
-                            [[[You are logged in as]]] <strong>@email</strong>, [[[but your account is not yet activated in the site]]] <strong>@(new Uri(globalAppSettings.SystemSettings.BaseUrl.TrimEnd('/')))</strong>.<br>
-                            [[[Please contact your system administrator to activate your account.]]]
+                            @T["You are logged in as"] <strong>@email</strong>, T["but your account is not yet activated in the site"] <strong>@(new Uri(globalAppSettings.SystemSettings.BaseUrl.TrimEnd('/')))</strong>.<br>
+                            @T["Please contact your system administrator to activate your account."]
                         </div>
                     }
                     else
                     {
                         <div class="error-text">
-                            [[[You are logged in as]]] <strong>@email</strong>, [[[but you do not have access to the site]]] <strong>@(new Uri(globalAppSettings.SystemSettings.BaseUrl.TrimEnd('/')))</strong>.<br>
-                            [[[If you should have access to this site, contact your system administrator.]]]
+                            @T["You are logged in as"] <strong>@email</strong>, T["but you do not have access to the site"] <strong>@(new Uri(globalAppSettings.SystemSettings.BaseUrl.TrimEnd('/')))</strong>.<br>
+                            @T["If you should have access to this site, contact your system administrator."]
                         </div>
                     }
                 }
@@ -91,12 +91,13 @@
                     @if (ViewBag.ErrorType == "access_denied")
                     {
                         <span class="error-page-cursor">
-                            <a class="error-to-beck-text-color" href="@(new Uri(globalAppSettings.SystemSettings.BaseUrl.TrimEnd('/')+ "/accounts/logout"))">[[[Try a different account]]]</a>
+                            <a class="error-to-beck-text-color" href="@Url.Action("Logout", "Accounts")">@T["Try a different account"]</a>
                         </span>
                     }
                     else if (ViewBag.ErrorType == "http_error_404")
                     {
-                        <span class="error-page-cursor"><a class="error-to-beck-text-color" href="@(new Uri(globalAppSettings.SystemSettings.BaseUrl.TrimEnd('/')+ "/reports"))">[[[Take me back to home page]]]</a></span>
+                        <span class="error-page-cursor"><a class="error-to-beck-text-color" href="@(new Uri(globalAppSettings.SystemSettings.BaseUrl.TrimEnd('/')+ "/reports"))">@T["Take me back to home page"]</a></span>
+                        <span class="error-page-cursor"><a class="error-to-beck-text-color" href="@Url.Action("Logout", "Accounts")">@T["Take me back to home page"]</a></span>
                     }
                 </div>
             </div>

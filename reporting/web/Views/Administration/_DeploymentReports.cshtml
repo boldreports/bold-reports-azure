@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @{
     ViewBag.Title = "DeploymentReports";
@@ -17,7 +17,6 @@
     var getReportUrl = "@Url.Action("GetItems", "reports")";
     var getCategories = "@Url.Action("RefreshCategoryList", "Reports")";
     var tenantItemUrl = "@Url.Action("getcategory", "items")";
-    var getCategoryUrl = "@Url.Action("GetCategories", "scheduler")"
     var enableRenderSameTab = @ServerAppConfig.SameTabReportRender.ToString().ToLower();
 </script>
 
@@ -42,35 +41,35 @@
 </script>
 <script type="text/x-jsrender" id="actionstemplate">
     <div class="grid-content">
-        <span><a href="javascript:void(0);" class="remove-dashboard grid-content" title="" data-username="{{:DisplayName}}" data-itemId="{{:ItemId}}">[[[Remove]]]</a></span>
+        <span><a href="javascript:void(0);" class="remove-dashboard grid-content" title="" data-username="{{:DisplayName}}" data-itemId="{{:ItemId}}">@T["Remove"]</a></span>
     </div>
 </script>
 <script type="text/x-jsrender" id="locked-template-report">
     {{if IsReportLocked == true}}
-    [[[Disabled]]]
+    @T["Disabled"]
     {{else}}
-    [[[Enabled]]]
+    @T["Enabled"]
     {{/if}}
 </script>
 <script type="text/x-jsrender" id="locked-template-dataset">
     {{if IsDatasetLocked == true}}
-    [[[Disabled]]]
+    @T["Disabled"]
     {{else}}
-    [[[Enabled]]]
+    @T["Enabled"]
     {{/if}}
 </script>
 <script type="text/x-jsrender" id="locked-template-datasource">
     {{if IsDatasourceLocked == true}}
-    [[[Disabled]]]
+    @T["Disabled"]
     {{else}}
-    [[[Enabled]]]
+    @T["Enabled"]
     {{/if}}
 </script>
 <script type="text/x-jsrender" id="make-report-Public">
     {{if IsMakeReportPublic != true}}
-    [[[Disabled]]]
+    @T["Disabled"]
     {{else}}
-    [[[Enabled]]]
+    @T["Enabled"]
     {{/if}}
 </script>
 <div id="deployment-report-body" class="admin-page-body">
@@ -78,16 +77,16 @@
         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
                 <h3 id="deployment-reports-label" style="margin: 0 0 6px 0; font-size: 16px !important; font-weight: 700 !important;">
-                    [[[Deployment Reports]]]
+                    @T["Deployment Reports"]
                 </h3>
                 <div class="info-message">
-                    <span>[[[Reports created in this site can be published to other site deployment.]]]</span>
+                    <span>@T["Reports created in this site can be published to other site deployment."]</span>
                 </div>
             </div>
 
             <div id="deployment-button" class="button-section">
                 <button class="primary-button app-btn-primary" id="add-report" title="Add Report">
-                    <span>[[[Add Report]]]</span>
+                    <span>@T["Add Report"]</span>
                 </button>
             </div>
         </div>

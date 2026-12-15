@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 @using Newtonsoft.Json
 @using Syncfusion.Server.Base.Environment
 @using Syncfusion.Server.Base.Helpers
@@ -58,11 +58,11 @@
     <meta name="viewport" content="width=device-width" />
     @if (ViewBag.ReportPartName != null)
     {
-        <title>@ViewBag.ReportPartName - [[[Design Report Part]]] - @globalAppSettings.SystemSettings.OrganizationName</title>
+        <title>@ViewBag.ReportPartName - @T["Design Report Part"] - @globalAppSettings.SystemSettings.OrganizationName</title>
     }
     else
     {
-        <title>Untitled - [[[Design Report Part]]] - @globalAppSettings.SystemSettings.OrganizationName</title>
+        <title>Untitled - @T["Design Report Part"] - @globalAppSettings.SystemSettings.OrganizationName</title>
     }
     <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="~/js/localizationcontent.js?c=@System.Globalization.CultureInfo.CurrentCulture"></script>
     @if (ServerAppConfig.IsSelfHosted)
@@ -397,6 +397,7 @@
         var reportPartName = decodeHtmlAsString("@reportPartName");
         var datasetName = "@ViewBag.datasetId";
         var description = decodeHtmlAsString("@description");
+		var comments = '';
         var isEdit = "@ViewBag.isEdit";
         var isDraft = "@ViewBag.IsDraft";
         isDraft = isDraft.toLowerCase();
@@ -435,6 +436,7 @@
             isEditReport = true;
         }
         var isSubmit = true;
+		var enableVersionComment = true;
 
         $(document).ready(function () {
             var faviconLinkElement = document.getElementById("favicon-link");
@@ -452,7 +454,7 @@
 
             if (!@isSelfHosted.ToString().ToLower())
             {
-                getAccessToken(function (token) {
+                authorizeDesigner(function (token) {
                     renderDesigner(token || null);
                 });
             } else {
@@ -534,6 +536,9 @@
                     items: ej.ReportDesigner.ToolbarItems.All & ~ej.ReportDesigner.ToolbarItems.New
                         & ~ej.ReportDesigner.ToolbarItems.Open & ~ej.ReportDesigner.ToolbarItems.Save
                         & ~ej.ReportDesigner.ToolbarItems.Preview & ~ej.ReportDesigner.ToolbarItems.EditDesign
+                },
+                aiAssistSettings: {
+                    enable: true
                 },
                 permissionSettings: {
                     dataSource: datasourcePermission,
@@ -711,11 +716,16 @@
             if (args.headers) {
                 args.headers.push({ Key: 'ReportId', Value: reportPartId });
             }
+            if (args.actionType === 'ControlInitialization' && args.headers && window.aiServiceKey && window.aiServiceUrl) {
+                args.headers.push({ Key: 'AiServiceKey', Value: window.aiServiceKey });
+                args.headers.push({ Key: 'AiServiceUrl', Value: window.aiServiceUrl });
+            }
             if (args.actionType === 'OpenReportPart' || args.actionType === 'SaveReportPart'
                 || args.actionType === 'CreateReportPart' || args.actionType === 'HasDraftReport') {
                 var reportServerData = {
                     'reportName': reportPartName,
                     'description': description,
+					'comments': comments,
                     'isEdit': isEditReport,
                     'isReportPart': true,
                     'isDraft': isDraft === 'true'
@@ -726,7 +736,7 @@
 
             if (args.actionType === 'CreateDraftReport') {
                 $('#' + controlId + '_design_header_draft_icon').removeClass('e-designer-draft-status-success').addClass('e-designer-draft-status-progress');
-                $('#' + controlId + '_design_header_draft_status').text("[[[Saving draft...]]]");
+                $('#' + controlId + '_design_header_draft_status').text("@T["Saving draft..."]");
             }
             _injectKeys(args);
         }
@@ -769,6 +779,7 @@
                 reportPartName = partInfo && partInfo.partName ? partInfo.partName : reportPartName;
                 reportPartId = partInfo && partInfo.partId ? partInfo.partId : reportPartId;
                 description = partInfo && partInfo.partDescription ? partInfo.partDescription : description;
+				comments = partInfo && partInfo.partComment ? partInfo.partComment  : comments;
                 version = partInfo && partInfo.partVersion ? partInfo.partVersion : null;
                 if (partInfo && partInfo.itemId) {
                     var designer = $('#' + controlId).data('boldReportDesigner');
@@ -838,6 +849,7 @@
         function newUntitledReportPart() {
             var designer = $('#' + controlId).data('boldReportDesigner');
             description = null;
+			comments = null;
             datasetName = null;
             reportPartName = 'Untitled';
             isEditReport = false;
@@ -861,18 +873,33 @@
             var partInfo = {
                 partId: reportPartId,
                 partName: designer.reportFileName,
-                description: description
+                description: description,
+				comments: comments
             };
             if (args && args.name === 'click') {
                 var partItem = designer.designerPanel.designArea.find("[partid='" + reportPartId + "']");
                 if (isDraft === 'false' && partItem.length == 1 && (reportPartName === designer.reportFileName)) {
                     partInfo.partItem = partItem;
-                    designer.saveReportPart(partInfo);
+					if (enableVersionComment) {
+						designer.openVersionCommentDialog('ReportPart', function (args) {
+							if (args && args.comments) {
+								partInfo.comments = args.comments;
+								comments = args.comments;
+							} else {
+								partInfo.comments = '';
+								comments = '';
+							}
+							designer.saveReportPart(partInfo);
+						});
+					} else {
+						designer.saveReportPart(partInfo);
+					}
+                    
                 } else {
-                    designer.showReportPartPublish(partInfo);
+                    designer.showReportPartPublish(partInfo, enableVersionComment);
                 }
             } else if (args && args.name === 'select' && args.item && args.item.value === 'reportpart') {
-                designer.showReportPartPublish(partInfo);
+                designer.showReportPartPublish(partInfo, enableVersionComment);
             }
         }
 
@@ -1019,14 +1046,14 @@
             });
             var designEle = ej.buildTag(
                 'span.e-rptdesigner-header-design e-userselect e-rptdesigner-header-selection e-designer-fontfamily e-rptdesigner-header-txtoverflow',
-                "[[[Design]]]",
+                "@T["Design"]",
                 {},
                 {
                     'id': controlId + '_design_header_designview'
                 });
             var previewEle = ej.buildTag(
                 'span.e-rptdesigner-header-preview e-userselect e-designer-fontfamily e-rptdesigner-header-txtoverflow',
-                "[[[Preview]]]",
+                "@T["Preview"]",
                 {},
                 {
                     'id': controlId + '_design_header_preview'
@@ -1129,7 +1156,7 @@
                 updateRelativeTime(updateTime);
             } else {
                 $('#' + controlId + '_design_header_draft_icon').addClass('e-designer-draft-status-progress').removeClass('e-designer-draft-status-success');
-                $('#' + controlId + '_design_header_draft_status').text("[[[Draft save failed]]]");
+                $('#' + controlId + '_design_header_draft_status').text("@T["Draft save failed"]");
             }
         }
 
@@ -1139,7 +1166,7 @@
                 updateTime = currentTime;
             }
             $('#' + controlId + '_design_header_draft_icon').removeClass('e-designer-draft-status-progress').addClass('e-designer-draft-status-success');
-            $('#' + controlId + '_design_header_draft_status').text("[[[Draft auto-saved ]]]" + getRelativeTime(currentTime, new Date(updateTime)));
+            $('#' + controlId + '_design_header_draft_status').text("@T["Draft auto-saved "]" + getRelativeTime(currentTime, new Date(updateTime)));
         }
 
         function getRelativeTime(currentTime, updateTime) {
@@ -1147,19 +1174,19 @@
             var elapsedHours = Math.floor(elapsedMinutes / 60);
             var elapsedDays = Math.floor(elapsedHours / 24);
             if (elapsedMinutes < 1) {
-                return "[[[just now]]]";
+                return "@T["just now"]";
             } else if (elapsedMinutes < 2) {
-                return "[[[a minute ago]]]";
+                return "@T["a minute ago"]";
             } else if (elapsedMinutes < 60) {
-                return elapsedMinutes + "[[[minutes ago]]]";
+                return elapsedMinutes + "@T["minutes ago"]";
             } else if (elapsedMinutes < 120) {
-                return "[[[an hour ago]]]";
+                return "@T["an hour ago"]";
             } else if (elapsedHours < 24) {
-                return elapsedHours + "[[[hours ago]]]";
+                return elapsedHours + "@T["hours ago"]";
             } else if (elapsedDays < 2) {
-                return "[[[yesterday]]]";
+                return "@T["yesterday"]";
             } else {
-                return elapsedDays + "[[[days ago]]]";
+                return elapsedDays + "@T["days ago"]";
             }
         }
 

@@ -1,4 +1,4 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 <!DOCTYPE html>
 @{ 
@@ -18,7 +18,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0">
     <title>
-        [[[Add New Report]]]
+        @T["Add New Report"]
     </title>
     <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/essentialjs/ej2-dropdowntree.min.js"></script>
     <script nonce="@Context.Items["ScriptNonce"]">
@@ -78,27 +78,27 @@ var addmultiplerdlreportUrl = "@Url.Action("AddMultipleRdlReport", "reports")";
     <div id="createReportPopupHolder" class="add-report-module dialog">
         <input type="hidden" name="selectedFolderId" id="selectedFolderId" value="" />
         <input type="hidden" id="publishedFileName" value="none">
-        <input type="hidden" id="rdl_filename" value="[[[Browse file path]]]">
+        <input type="hidden" id="rdl_filename" value="@T["Browse file path"]">
         <div class="col-md-12 dialog-header">
             <span class="su su-report Head-icon"></span>            
             @{
                 if (ViewBag.Action == "Upload")
                 {
-                    <span class="PopupTitle">[[[Upload Report(s)]]]</span>
+                    <span class="PopupTitle">@T["Upload Report(s)"]</span>
                 }
                 else if(ViewBag.Action == "Create")
                 {
-                    <span class="PopupTitle">[[[Create Report]]]</span>
+                    <span class="PopupTitle">@T["Create Report"]</span>
                 }
             }
-            <a href="#" class="PopupClose close-new-rdl-add-popup" title="[[[Close]]]" data-bs-toggle="tooltip" data-bs-placement="bottom"><span class="su su-close"></span></a>
+            <a href="#" class="PopupClose close-new-rdl-add-popup" title="@T["Close"]" data-bs-toggle="tooltip" data-bs-placement="bottom"><span class="su su-close"></span></a>
         </div>
         <form id='new_rdl_tab_content' class='dialog-body col-12 no-padding add-report-form' autocomplete="off">
             <div class='col-12 padding-bottom20 new-rdl-content-holder' id='new_rdl_content_holder'>
                 <table cellspacing='10' cellpadding='0' border='0' width='100%'>
                     <tr>
                         <td class="col-2">
-                            <div class="bottom-margin35 float-end">[[[Category]]]<span class="mandatory">*</span></div>
+                            <div class="bottom-margin35 float-end">@T["Category"]<span class="mandatory">*</span></div>
                         </td>
                         <td class="col-12">
                             <div class="input-group @(canCreateCategory ? "can-create-category" : "")">
@@ -108,23 +108,23 @@ var addmultiplerdlreportUrl = "@Url.Action("AddMultipleRdlReport", "reports")";
                                 </div>
                                 @if (Model.Count == 0)
                                 {
-                                    <span id="emtpyCategoryList" class="validation-messages">* [[[Please create a category to group the report]]]</span>
+                                    <span id="emtpyCategoryList" class="validation-messages">* @T["Please create a category to group the report"]</span>
                                 }
                                 @if (canCreateCategory)
                                 {
                                     <span class="input-group-btn no-padding" style="vertical-align: top" id="add-new-category" data-target=".add-report-form #CategoryList">
-                                        <button class="btn btn-default" style="padding:4px 10px; height:34px" type="button" title="[[[Add new Category]]]" data-toggle="tooltip"><span class="su-add"></span></button>
+                                        <button class="btn btn-default" style="padding:4px 10px; height:34px" type="button" title="@T["Add new Category"]" data-toggle="tooltip"><span class="su-add"></span></button>
                                     </span>
                                 }
                             </div>
                             @if (Model.Count == 0)
                             {
-                                <span id="emtpyCategoryList" class="validation-messages">* [[[Please create a category to group the report]]]</span>
+                                <span id="emtpyCategoryList" class="validation-messages">* @T["Please create a category to group the report"]</span>
                             }
                         </td>
                     </tr>
                     <tr>
-                        <td class="col-2"><div class="bottom-margin30 float-end">[[[Name]]]<span class="mandatory">*</span></div></td>
+                        <td class="col-2"><div class="bottom-margin30 float-end">@T["Name"]<span class="mandatory">*</span></div></td>
                         <td class="col-12">
                             <div>
                                 <input type='text' autofocus="" class='form-control bottom-margin30 edit-field text' name='file_name' id='file_name' maxlength="255" />
@@ -135,11 +135,11 @@ var addmultiplerdlreportUrl = "@Url.Action("AddMultipleRdlReport", "reports")";
                         </td>
                     </tr>
                     <tr>
-                        <td class="col-2"><div class="bottom-margin30 float-end">[[[Description]]]</div></td>
+                        <td class="col-2"><div class="bottom-margin30 float-end">@T["Description"]</div></td>
                         <td class="col-12">
                             <textarea style="resize: none;" id='file-description' class='form-control bottom-margin35 text' maxlength="1024"></textarea>
                             <span class="notification help-text">
-                                <span class="help-text-mandatory">*</span>[[[1024 characters maximum]]]
+                                <span class="help-text-mandatory">*</span>@T["1024 characters maximum"]
                             </span>
                         </td>
                     </tr>
@@ -147,7 +147,7 @@ var addmultiplerdlreportUrl = "@Url.Action("AddMultipleRdlReport", "reports")";
                         if (ViewBag.Action == "Upload")
                         {
                             <tr>
-                                <td class="col-2"><div class="bottom-margin35 float-end">[[[RDL File(s)]]]<span class="mandatory">*</span></div></td>
+                                <td class="col-2"><div class="bottom-margin35 float-end">@T["RDL File(s)"]<span class="mandatory">*</span></div></td>
                                 <td class="col-12">
                                     <iframe id="report_upload_iframe" class="bottom-margin30" style="height: 35px" src="@Url.Action("UploadReportView", "Reports", new { allowMultiple = "true", isEditReport = "false" })" scrolling="no" tabindex="-1"></iframe>
                                     <span id="uploadValidation"></span>
@@ -159,26 +159,26 @@ var addmultiplerdlreportUrl = "@Url.Action("AddMultipleRdlReport", "reports")";
                         {
                             <tr>
                                 <td class="col-2">
-                                    <div class="bottom-margin35 float-end">[[[Dataset]]]</div>
+                                    <div class="bottom-margin35 float-end">@T["Dataset"]</div>
                                 </td>
                                 <td class="col-12">
                                     <div class="dropup">
-                                        <select id="selected-dataset" data-live-search="true" title='[[[Select Dataset]]]' name="dataset-name" class="selectpicker form-control bottom-margin30" data-none-results-text="[[[No results match]]]" data-size="3">
-                                            <option value="" selected="selected">[[[Select Dataset]]]</option>
+                                        <select id="selected-dataset" data-live-search="true" title='@T["Select Dataset"]' name="dataset-name" class="selectpicker form-control bottom-margin30" data-none-results-text="@T["No results match"]" data-size="3">
+                                            <option value="" selected="selected">@T["Select Dataset"]</option>
                                             @for (var item = 0; item < datasetList.Count; item++)
                                             {
                                                 var selected = @selectedDataset == @datasetList[item].Id ? "selected" : "";
                                                 //<option value="@datasetList[item].Id" @selected>@datasetList[item].Name</option>
                                             }
                                         </select>
-                                        <span id="DatasetMessage" class="ErrorMessage hide">[[[Please select Dataset]]]</span>
+                                        <span id="DatasetMessage" class="ErrorMessage hide">@T["Please select Dataset"]</span>
                                     </div>
                                 </td>
                             </tr>
                         }
                     }
                     <tr>
-                        <td class="col-2"><div class="bottom-margin40 float-end">[[[Tag Name]]]</div></td>
+                        <td class="col-2"><div class="bottom-margin40 float-end">@T["Tag Name"]</div></td>
                         <td class="col-12">
                             <div id="taginfo" class="add-report-page-taginfo" style="border-radius:4px;">
                                 <input type='text' class='form-control dropdown-border' id="taglist" name="taglist" />
@@ -197,14 +197,14 @@ var addmultiplerdlreportUrl = "@Url.Action("AddMultipleRdlReport", "reports")";
                         <!-- Report list items will be populated by JavaScript -->
                     </ul>
                     <div id="report-list-empty" class="report-list-empty" style="display: none;">
-                        No reports uploaded yet
+                        @T["No reports uploaded yet"]
                     </div>
                 </div>
             </div>
 
             <div class="report-details-container col-md-8">
                 <div id="report-details-empty" class="report-details-empty">
-                    Select a report from the list to view and edit its details
+                    @T["Select a report from the list to view and edit its details"]
                 </div>
                 
                 <div id="report-details-content" class='dialog-body col-12' style="display: none;">
@@ -212,20 +212,20 @@ var addmultiplerdlreportUrl = "@Url.Action("AddMultipleRdlReport", "reports")";
                         <table cellspacing='10' cellpadding='0' border='0' width='100%'>
                             <tr>
                                 <td class="col-2">
-                                    <div class="bottom-margin35 float-end">[[[Category]]]<span class="mandatory">*</span></div>
+                                    <div class="bottom-margin35 float-end">@T["Category"]<span class="mandatory">*</span></div>
                                 </td>
                                 <td class="col-12">
                                     <div class="input-group @(canCreateCategory ? "can-create-category" : "")">
                                          <input id="report-category-select" class='form-control bottom-margin30 text' />
                                         @* <select id="report-category-select"
                                                 data-live-search="true"
-                                                title="[[[Select category]]]"
+                                                title="@T["Select category"]"
                                                 name="categoryId"
                                                 class="selectpicker form-control bottom-margin30"
-                                                data-none-results-text="[[[No results match]]]"
+                                                data-none-results-text="@T["No results match"]"
                                                 data-size="5"
                                                 style="width:100%; margin-bottom:15px;">
-                                            <option value="" selected="selected" class="hide-option" disabled="disabled">[[[Select category]]]</option>
+                                            <option value="" selected="selected" class="hide-option" disabled="disabled">@T["Select category"]</option>
                                         </select> *@
                                         @if (canCreateCategory)
                                         {
@@ -233,18 +233,18 @@ var addmultiplerdlreportUrl = "@Url.Action("AddMultipleRdlReport", "reports")";
                                                 <button class="btn btn-default"
                                                         type="button"
                                                         data-bs-toggle="tooltip"
-                                                        aria-label="Add new Category"
-                                                        title="[[[Add new Category]]]">
+                                                        aria-label="@T["Add new Category"]"
+                                                        title="@T["Add new Category"]">
                                                     <span class="su-add"></span>
                                                 </button>
                                             </div>
                                         }                                
                                     </div>
-                                    <span id="report-category-message" class="validation-messages d-none">[[[Please select category]]]</span>
+                                    <span id="report-category-message" class="validation-messages d-none">@T["Please select category"]</span>
                                 </td>
                             </tr>
                             <tr>
-                                <td class="col-2"><div class="bottom-margin30 float-end">[[[Name]]]<span class="mandatory">*</span></div></td>
+                                <td class="col-2"><div class="bottom-margin30 float-end">@T["Name"]<span class="mandatory">*</span></div></td>
                                 <td class="col-12">
                                     <div>
                                         <input type='text' class='form-control bottom-margin30 edit-field text' name='report_name' id='report-name-input' maxlength="255" />
@@ -254,16 +254,16 @@ var addmultiplerdlreportUrl = "@Url.Action("AddMultipleRdlReport", "reports")";
                                 </td>
                             </tr>
                             <tr>
-                                <td class="col-2"><div class="bottom-margin30 float-end">[[[Description]]]</div></td>
+                                <td class="col-2"><div class="bottom-margin30 float-end">@T["Description"]</div></td>
                                 <td class="col-12">
                                     <textarea style="resize: none;" id='report-description-input' class='form-control bottom-margin35 text' maxlength="1024"></textarea>
                                     <span class="notification help-text">
-                                        <span class="help-text-mandatory">*</span>[[[1024 characters maximum]]]
+                                        <span class="help-text-mandatory">*</span>@T["1024 characters maximum"]
                                     </span>
                                 </td>
                             </tr>
                             <tr>
-                                <td class="col-2"><div class="bottom-margin40 float-end">[[[Tag Name]]]</div></td>
+                                <td class="col-2"><div class="bottom-margin40 float-end">@T["Tag Name"]</div></td>
                                 <td class="col-12">
                                     <div id="report-taginfo" class="add-report-page-taginfo" style="border-radius:4px;">
                                         <input type='text' class='form-control dropdown-border' id="report-taglist" name="report-taglist" />
@@ -274,11 +274,11 @@ var addmultiplerdlreportUrl = "@Url.Action("AddMultipleRdlReport", "reports")";
                         </table>
 
                         <div class="col-md-12 DisplayNone no-padding" id="datasource_list">
-                            <h4>[[[Select Data Source(s)]]]</h4>
+                            <h4>@T["Select Data Source(s)"]</h4>
                             <table id="datasource_list_table"></table>
                         </div>
                         <div class="col-md-12 DisplayNone no-padding" id="dataset_list">
-                            <h4>[[[Select Dataset(s)]]]</h4>
+                            <h4>@T["Select Dataset(s)"]</h4>
                             <table id="dataset_list_table"></table>
                         </div>
                         <div id="automap-message"></div>
@@ -300,17 +300,17 @@ var addmultiplerdlreportUrl = "@Url.Action("AddMultipleRdlReport", "reports")";
             @{
                     if (ViewBag.Action == "Create")
                     {
-                        <input type="button" title="" value="[[[Create]]]" id="create-report-in-designer" class="btn primary-button app-btn-primary small-right-margin"disabled>
+                        <input type="button" title="" value="@T["Create"]" id="create-report-in-designer" class="btn primary-button app-btn-primary small-right-margin" disabled>
                     }
 
                     else if (ViewBag.Action == "Upload")
                     {
-                        <input type="button" title="" value="[[[Next]]]" id="map_data" class="btn primary-button app-btn-primary small-right-margin" disabled>
+                        <input type="button" title="" value="@T["Next"]" id="map_data" class="btn primary-button app-btn-primary small-right-margin" disabled>
                         
-                        <input type="button" title="" value="[[[Save]]]" id="publish_report" class="btn primary-button app-btn-primary small-right-margin" style="display:none;" disabled>
+                        <input type="button" title="" value="@T["Save"]" id="publish_report" class="btn primary-button app-btn-primary small-right-margin" style="display:none;" disabled>
                     }
                 }                
-                <input type="button" title="" value="[[[Cancel]]]" id="cancel-rdl-add-popup" class="btn secondary-button app-btn-secondary NoStyleCloseClick">
+                <input type="button" title="" value="@T["Cancel"]" id="cancel-rdl-add-popup" class="btn secondary-button app-btn-secondary NoStyleCloseClick">
             </div>
         </div>
     </div>

@@ -1010,7 +1010,8 @@ function messageBox(messageIcon, messageHeader, messageText, type, successCallba
             });
         }
         $(".message-box-close").html(closeIcon);
-        $("#messageBox").find(".e-footer-content").append(errorButton, successButton);
+        errorButton.css({ "margin-left": "0", "margin-right": "10px" });
+        $("#messageBox").find(".e-footer-content").append(successButton, errorButton);
         $("#messageBox").unbind("keydown");
     }
     else {

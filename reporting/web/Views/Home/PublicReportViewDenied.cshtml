@@ -1,10 +1,10 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 @inject ServerPrincipal _identityResponse
 
 @{
     var globalAppSettings = _globalAppSettings;
 
-    ViewBag.Title = "[[[ReportView Denied]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["ReportView Denied"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     ViewBag.PublicView = false;
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
 
@@ -71,12 +71,12 @@
                 @if (ViewBag.IsAdmin == true)
                 {
                     <div class="col-12 text-center" style="color: #ff0000; margin-top: 60px; font-size: 30px">
-                        [[[ Public Reports are disabled in ]]] <a href="@Url.Action("ReportSettings", "Administration")">[[[report settings.]]]</a>
+                        @T[" Public Reports are disabled in "] <a href="@Url.Action("ReportSettings", "Administration")">@T["report settings."]</a>
                     </div>
                 }
                 else
                 {
-                    <div class="col-12 text-center" style="color: #ff0000; margin-top: 60px; font-size: 30px">[[[Public reports are disabled by the System Administrator. Please contact your System Administrator to enable this.]]]</div>
+                    <div class="col-12 text-center" style="color: #ff0000; margin-top: 60px; font-size: 30px">@T["Public reports are disabled by the System Administrator. Please contact your System Administrator to enable this."]</div>
                 }
             </div>
         </div>

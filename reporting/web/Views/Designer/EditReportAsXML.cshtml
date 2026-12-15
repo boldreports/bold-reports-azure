@@ -93,7 +93,7 @@
             if (shouldRunBeforeUnload) {
                 var editedXmlContent = editor.getValue();
                 if (!areXmlStringsEqual(originalXmlContent, editedXmlContent)) {
-                    var confirmationMessage = "[[[You have made modifications. Do you want to close without publishing?]]]";
+                    var confirmationMessage = "@T["You have made modifications. Do you want to close without publishing?"]";
                     (e || window.event).returnValue = confirmationMessage;
                     return confirmationMessage;
                 }
@@ -104,7 +104,7 @@
             var editedXmlContent = editor.getValue();
             var xmlValidation = validateXML(editedXmlContent);
             if (!xmlValidation.isValid) {
-                alertDialog.header = "[[[Invalid XML]]]";
+                alertDialog.header = "@T["Invalid XML"]";
                 showXmlAlertDlg(xmlValidation.err);
                 return;
             }
@@ -148,11 +148,11 @@
                 }),
                 success: function (data) {
                     if (data && typeof data === 'string' && data.indexOf('Sf_Exception') !== -1) {
-                        alertDialog.header = "[[[Error: Action Required]]]";
-                        showAlertDlg(data.replace('Sf_Exception - ', ''));
+                        alertDialog.header = "@T["Error: Action Required"]";
+                        showXmlAlertDlg(data.replace('Sf_Exception - ', ''));
                     } else if (data && typeof data === 'object' && data.Data && data.Data.indexOf('Sf_Exception') !== -1) {
-                        alertDialog.header = "[[[Error: Action Required]]]";
-                        showAlertDlg(data.Data.replace('Sf_Exception - ', ''));
+                        alertDialog.header = "@T["Error: Action Required"]";
+                        showXmlAlertDlg(data.Data.replace('Sf_Exception - ', ''));
                     }
                     else {
                         originalXmlContent = editedXmlContent;
@@ -160,7 +160,7 @@
                     }
                 },
                 error: function (jqXHR, textStatus, errorThrown) {
-                    alertDialog.header = "[[[Request Error]]]";
+                    alertDialog.header = "@T["Request Error"]";
                     showXmlAlertDlg(jqXHR.responseJSON ? jqXHR.responseJSON.message : errorThrown);
                 },
                 complete: function () {
@@ -170,6 +170,7 @@
                 }
             });
         }
+
 
         function getDataSourceMap(xmlString) {
             let mappingInfo = [];
@@ -212,13 +213,13 @@
             var className;
             var toastTitle;
             if (status) {
-                toastMessage = false ? "[[[Report has been saved successfully.]]]" : "[[[Report has been published successfully.]]]";
+                toastMessage = false ? "@T["Report has been saved successfully."]" : "@T["Report has been published successfully."]";
                 className = 'e-toast-success';
-                toastTitle = "[[[Success!]]]";
+                toastTitle = "@T["Success!"]";
             } else {
-                toastMessage = false ? "[[[An error occurred  while saving the report.]]]" : "[[[An error occurred while publishing the report.]]]";
+                toastMessage = false ? "@T["An error occurred  while saving the report."]" : "@T["An error occurred while publishing the report."]";
                 className = 'e-toast-danger';
-                toastTitle = "[[[Error!]]]"
+                toastTitle = "@T["Error!"]"
             }
             var toast = new ejs.notifications.Toast({
                 title: toastTitle,

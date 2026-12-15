@@ -4,14 +4,128 @@
         <name>Syncfusion.Server.API</name>
     </assembly>
     <members>
-        <member name="M:Syncfusion.Server.API.Controllers.AccountsController.ValidateServiceAccessJson(Syncfusion.Server.Base.DataClasses.ApiRequest)">
+        <member name="M:Syncfusion.Server.API.ActionFilters.ApiItemAddActionFilterAttribute.IsOwnDefaultCategoryReport(System.Object,Syncfusion.Server.Base.Item.IItemManagement,System.Int32)">
+            <summary>
+            Returns true when the request's ItemId is a report in the user's own My Reports category.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.ActionFilters.ApiItemAddActionFilterAttribute.IsOwnDefaultCategoryTarget(System.Object,Syncfusion.Server.Base.Item.IItemManagement,System.Int32)">
+            <summary>
+            Returns true when the request adds an item to the user's own MyReports category.
+            </summary>
+        </member>
+        <member name="T:Syncfusion.Server.API.ActionFilters.ApiResponseCacheActionFilterAttribute">
+            <summary>
+            Action filter that transparently caches the response of the decorated action inside the
+            process' <see cref="T:Microsoft.Extensions.Caching.Memory.IMemoryCache"/> instance, so that repeated, identical requests for a
+            short-lived endpoint can be served without re-executing the action body.
+            </summary>
+            <remarks>
+            <para>
+            The cache key is derived from the HTTP method, the controller/action identity and the bound
+            action arguments (i.e. the values already resolved by model binding), so it does not need to
+            read the raw request stream and remains stable regardless of query string/body/route source.
+            </para>
+            <para>
+            Only successful (2xx) responses are cached. Responses that represent a business failure
+            (e.g. <see cref="T:Syncfusion.Server.Base.DataClasses.ApiResponse"/> with <c>Status</c>/<c>ApiStatus</c> set to <c>false</c>, or a
+            Newtonsoft <see cref="T:Newtonsoft.Json.Linq.JObject"/> containing an <c>error</c> property, as used by the OAuth
+            token endpoint) are never cached, so failed logins/requests are always re-evaluated.
+            </para>
+            <para>
+            Caching is restricted to requests made by an administrator (<see cref="P:Syncfusion.Server.Base.ServerPrincipal.IsAdmin"/>).
+            Non-admin requests always bypass the cache entirely (no read, no write), so one user's response
+            data can never be looked up or reused by another, non-admin, user. Because administrators are an
+            elevated, equivalent-access role, a response cached for one admin can safely be served to any other
+            admin that issues the same request (subject to <see cref="P:Syncfusion.Server.API.ActionFilters.ApiResponseCacheActionFilterAttribute.VaryByUser"/>).
+            </para>
+            <para>
+            The cache key includes the current tenant id (resolved from <c>HttpContext.Items["SiteId"]</c>,
+            which <c>TenantResolverMiddleware</c> populates from the configured tenant before any action filter
+            runs), so a response cached for one tenant is never served to a request bound for another tenant.
+            If no tenant is resolvable, the filter bypasses the cache entirely rather than risk cross-tenant
+            data leakage.
+            </para>
+            <para>
+            The cache expiration (absolute and sliding) is read from
+            <see cref="P:Syncfusion.Server.Base.Environment.ServerAppConfig.DefaultAbsoluteExpirationInMinutes"/> and
+            <see cref="P:Syncfusion.Server.Base.Environment.ServerAppConfig.DefaultSlidingExpirationInMinutes"/> on every cache write, so the
+            configured values can be changed via <c>config.xml</c> and take effect on the next cache miss
+            without a process restart.
+            </para>
+            </remarks>
+        </member>
+        <member name="P:Syncfusion.Server.API.ActionFilters.ApiResponseCacheActionFilterAttribute.VaryByUser">
+            <summary>
+            Gets or sets a value indicating whether the cached response must be scoped to the
+            currently authenticated user (<c>true</c>) or shared across every caller that sends the
+            same request data (<c>false</c>, the default - a common cache).
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.ActionFilters.ApiResponseCacheActionFilterAttribute.GetCurrentTenantSegment(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext)">
+            <summary>
+            Resolves the current tenant id from <c>HttpContext.Items["SiteId"]</c> (set by
+            <c>TenantResolverMiddleware</c> from <c>globalAppSettings.SystemSettings.TenantId</c>) and
+            returns it as a compact 32-char hex string suitable for inclusion in a cache-key segment.
+            Returns <c>null</c> when no tenant is present or the stored value is not a valid Guid, so
+            callers can treat that case as a cache bypass.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.ActionFilters.ApiResponseCacheActionFilterAttribute.TryGetCacheableResponse(Microsoft.AspNetCore.Mvc.Filters.ActionExecutedContext,System.Object@)">
+            <summary>
+            Determines whether the outcome of the action execution represents a safely cacheable
+            response and, if so, returns the value that should be stored.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.ActionFilters.ApiResponseCacheActionFilterAttribute.CloneIfNeeded(System.Object)">
+            <summary>
+            Newtonsoft <see cref="T:Newtonsoft.Json.Linq.JToken"/> instances (e.g. <see cref="T:Newtonsoft.Json.Linq.JObject"/>) are mutable
+            reference types, so cached copies are deep-cloned on the way in and out of the cache to
+            guarantee that no caller can mutate a value shared by other requests.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.ActionFilters.ApiResponseCacheActionFilterAttribute.BuildCacheKey(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext,System.String)">
+            <summary>
+            Builds a deterministic, collision-resistant cache key for the current action invocation.
+            The tenant segment is included in both the raw key and the cache-key prefix so that two
+            requests that resolved to different tenants never share a cache entry.
+            </summary>
+        </member>
+        <member name="F:Syncfusion.Server.API.ActionFilters.ApiUserPermissionAccessActionFilter.AdminGroupName">
+            <summary>
+            Name of the system administrator group. In a shared database the admin
+            group is identified by name rather than by id.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.API.ActionFilters.ApiUserPermissionAccessActionFilter.SkipPermissionRowLookup">
+            <summary>
+            When true, the 'id' action argument is a user or group id (not a permission row id),
+            so only the UsersandGroups permission is required for non-admin callers.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.ActionFilters.ApiUserPermissionAccessActionFilter.ResolveGrantedEntities(System.Collections.Generic.IDictionary{System.String,System.Object})">
+            <summary>
+            Reads every PermissionEntity being granted from the request body, for
+            every shape the permission controllers accept. Returns an empty list
+            when no recognised grant payload is present (read/delete path).
+            Throws when a recognised shape carries an unparseable entity string —
+            failing closed rather than defaulting to entity 0.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.ActionFilters.ApiUserPermissionAccessActionFilter.IsEntityAllowedByNonAdmin(Syncfusion.Server.Base.DataClasses.PermissionEntity,System.Collections.Generic.Dictionary{System.Object,System.Boolean})">
+            <summary>
+            True when a non-admin caller (holding UsersandGroups) may grant the given
+            entity. Settings, user/permission/group rights always require admin.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.AccountsController.ValidateServiceAccessJson(Syncfusion.Server.Base.DataClasses.ApiRequest,System.Threading.CancellationToken)">
             <summary>
             API to validate the encrypted user id from dashboard service
             </summary>
             <param name="apiRequest">API Request from dashboard designer contains the encrypted string</param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.AccountsController.GetUserKeyJson(Syncfusion.Server.Base.DataClasses.UserToken)">
+        <member name="M:Syncfusion.Server.API.Controllers.AccountsController.GetUserKeyJson(Syncfusion.Server.Base.DataClasses.UserToken,System.Threading.CancellationToken)">
             <summary>
             API to validate the encrypted user id from dashboard service
             </summary>
@@ -23,21 +137,31 @@
             Controller for Designer Activity Log
             </summary>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ActivityLogController.AddActivityLog(Syncfusion.Server.Base.DataClasses.ActivityLog)">
+        <member name="M:Syncfusion.Server.API.Controllers.ActivityLogController.AddActivityLog(Syncfusion.Server.Base.DataClasses.ActivityLog,System.Threading.CancellationToken)">
             <summary>
             Add Activity Log
             </summary>
             <remarks></remarks>
             <returns>The response is sent as ApiResponse Object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ActivityLogController.AddItemActivityLog(Syncfusion.Server.Base.DataClasses.ApiItemActivityLogAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.ActivityLogController.AddItemActivityLog(Syncfusion.Server.Base.DataClasses.ApiItemActivityLogAdd,System.Threading.CancellationToken)">
             <summary>
             Add Activity Log
             </summary>
             <remarks></remarks>
             <returns>The response is sent as ApiResponse Object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.V4.ItemsController.GetDraftReport">
+        <member name="M:Syncfusion.Server.API.Controllers.AuthTokenVaultController.IsSsoUser">
+            <summary>
+            Validates whether the authenticated user is an SSO (OpenID) user and whether
+            token storage is enabled for their SSO provider.
+            Extracts the Bearer token from the Authorization header, delegates decryption to
+            AccountsController.DecryptToken() to obtain UserId, UserEmail, and ExpiresIn,
+            then checks DirectoryType and OpenID token storage settings.
+            Returns true only if the user is an OpenID Connect user and token storage is enabled.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.V4.ItemsController.GetDraftReport(System.Threading.CancellationToken)">
             <summary>
             Returns list of draft Reports from the server
             </summary>
@@ -46,7 +170,7 @@
             </remarks>
             <returns>The response is sent as ApiItemDetail object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.V4.UsersController.AddUserV4Json(Syncfusion.Server.Base.DataClasses.ApiUserAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.V4.UsersController.AddUserV4Json(Syncfusion.Server.Base.DataClasses.ApiUserAdd,System.Threading.CancellationToken)">
             <summary>
             Adds a user to the server.
             </summary>
@@ -54,7 +178,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.V4.UsersController.EditUserV4Json(System.String,Syncfusion.Server.Base.DataClasses.ApiUserEdit)">
+        <member name="M:Syncfusion.Server.API.Controllers.V4.UsersController.EditUserV4Json(System.String,Syncfusion.Server.Base.DataClasses.ApiUserEdit,System.Threading.CancellationToken)">
             <summary>
             Modifies information about the specified user.
             </summary>
@@ -63,7 +187,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.V4.UsersController.DeleteUser(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.V4.UsersController.DeleteUser(System.String,System.Threading.CancellationToken)">
             <summary>
             Deletes the specified user on the server.
             </summary>
@@ -71,7 +195,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.V4.UsersController.GetUserDetail(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.V4.UsersController.GetUserDetail(System.String,System.Threading.CancellationToken)">
             <summary>
             Returns user details on the server for a specified user.
             </summary>
@@ -83,7 +207,7 @@
             Controller for group operations
             </summary>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.AddGroupJson(Syncfusion.Server.Base.DataClasses.ApiGroupAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.AddGroupJson(Syncfusion.Server.Base.DataClasses.ApiGroupAdd,System.Threading.CancellationToken)">
             <summary>
             Adds a group to the server.
             </summary>
@@ -91,7 +215,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.DeleteGroup(System.Int32)">
+        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.DeleteGroup(System.Int32,System.Threading.CancellationToken)">
             <summary>
             Deletes the specified group on the server.
             </summary>
@@ -99,7 +223,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.EditGroupJson(System.Int32,Syncfusion.Server.Base.DataClasses.ApiGroupEdit)">
+        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.EditGroupJson(System.Int32,Syncfusion.Server.Base.DataClasses.ApiGroupEdit,System.Threading.CancellationToken)">
             <summary>
             Modifies information about a specified group.
             </summary>
@@ -108,7 +232,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.GetGroupDetail(System.Int32)">
+        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.GetGroupDetail(System.Int32,System.Threading.CancellationToken)">
             <summary>
             Returns group details on the server for a specified group.
             </summary>
@@ -116,7 +240,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiGroup object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.GetUsesFromGroup(System.Int32)">
+        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.GetUsesFromGroup(System.Int32,System.Threading.CancellationToken)">
             <summary>
             Returns a list of users on the server for the specified group.
             </summary>
@@ -124,7 +248,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiUserList object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.AddUserToGroupJson(System.Int32,Syncfusion.Server.Base.DataClasses.ApiGroupUsers)">
+        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.AddUserToGroupJson(System.Int32,Syncfusion.Server.Base.DataClasses.ApiGroupUsers,System.Threading.CancellationToken)">
             <summary>
             Adds a user to the specified group
             </summary>
@@ -132,7 +256,7 @@
             <param name="apiGroupUsers">User(s) added/removed from the group</param>
             <returns>User(s) was added successfully</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.AddUserToGroupJsonV3(System.String,Syncfusion.Server.Base.DataClasses.ApiGroupUsers)">
+        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.AddUserToGroupJsonV3(System.String,Syncfusion.Server.Base.DataClasses.ApiGroupUsers,System.Threading.CancellationToken)">
             <summary>
             Adds a user to the specified group
             </summary>
@@ -140,7 +264,7 @@
             <param name="apiGroupUsers">User(s) added/removed from the group</param>
             <returns>User(s) was added successfully</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.DeleteUserFromGroupJson(System.Int32,Syncfusion.Server.Base.DataClasses.ApiGroupUsers)">
+        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.DeleteUserFromGroupJson(System.Int32,Syncfusion.Server.Base.DataClasses.ApiGroupUsers,System.Threading.CancellationToken)">
             <summary>
             Deletes the user from the specified group
             </summary>
@@ -148,7 +272,7 @@
             <param name="apiGroupUsers">User(s) added/removed from the group</param>
             <returns>User(s) deleted</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.DeleteUserFromGroup(System.Int32,Syncfusion.Server.Base.DataClasses.ApiGroupUsers)">
+        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.DeleteUserFromGroup(System.Int32,Syncfusion.Server.Base.DataClasses.ApiGroupUsers,System.Threading.CancellationToken)">
             <summary>
             Deletes the user from the specified group
             </summary>
@@ -156,14 +280,14 @@
             <param name="apiGroupUsers">User(s) added/removed from the group</param>
             <returns>User(s) deleted</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.GetGroupsV2">
+        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.GetGroupsV2(System.Threading.CancellationToken)">
             <summary>
             Returns the list of groups on the server.
             </summary>
             <remarks></remarks>
             <returns>The response is sent as ApiGroupList Object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.GetGroupsV3">
+        <member name="M:Syncfusion.Server.API.Controllers.GroupsController.GetGroupsV3(System.Threading.CancellationToken)">
             <summary>
             Returns the list of groups on the server.
             </summary>
@@ -175,49 +299,49 @@
             Controller for internal operations
             </summary>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.AddItemViewJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.AddItemViewJson(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Add Dashboard views/filters in dashboard Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.ItemViewByItemIdJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.ItemViewByItemIdJson(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Get Dashboard views/filters from dashboard Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.ItemViewByViewIdJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.ItemViewByViewIdJson(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Get Dashboard views/filters from dashboard Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.ItemViewDeleteJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.ItemViewDeleteJson(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Delete Dashboard views/filters from dashboard Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.UpdateItemViewJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.UpdateItemViewJson(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Update Dashboard views/filters query string in dashboard Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.UpdateItemViewName(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.UpdateItemViewName(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Update Dashboard views/filters name in dashboard Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.DeleteItemPermissionJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.DeleteItemPermissionJson(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Api to delete the users and group permission for the corresponding item
             </summary>
@@ -225,14 +349,22 @@
             <remarks></remarks>
             <returns>The response is sent as item response object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.DownloadDataSourceJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.DownloadDataSourceJson(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Download Datasource in dashboard Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.UpdateDataSourceJson(Syncfusion.Server.Base.DataClasses.ApiDataSourceUpdate)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.GetSharedAssetsForMappingJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+            <summary>
+            Advanced (destination-aware) copy mapping only: lists the shared datasources or
+            datasets that the token's user can access in THIS (destination) tenant, including
+            write-permission info, so the source tenant's Advanced copy UI can offer a MAP
+            dropdown and validate NEW-mode name collisions/overwrite eligibility.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.UpdateDataSourceJson(Syncfusion.Server.Base.DataClasses.ApiDataSourceUpdate,System.Threading.CancellationToken)">
             <summary>
             Update the datasource to the server
             </summary>
@@ -242,28 +374,28 @@
             <param name="apiDataSourceUpdate">Details about the datasource passed will be updated to the specified datasource id.</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.GetSystemSettings">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.GetSystemSettings(System.Threading.CancellationToken)">
             <summary>
             Get system settings of the dashboard server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.GetWidgetsJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.GetWidgetsJson(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Get Widget files with permissions in dashboard Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.GetPublicItemsJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsApiController.GetPublicItemsJson(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Can get the public items by providing the corresponding item type
             </summary>
             <param name="itemRequest"></param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemDetail(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemDetail(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Returns item details from the server for a specified item
             </summary>
@@ -273,7 +405,7 @@
             <param name="id">Item ID</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemDetail(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemDetail(System.String,System.Threading.CancellationToken)">
             <summary>
             
             </summary>
@@ -281,7 +413,7 @@
             <param name="serverPath"></param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemDetailV3(System.String,System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemDetailByName(System.String,System.String)">
             <summary>
             
             </summary>
@@ -289,7 +421,36 @@
             <param name="serverPath"></param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetSharedDataSourcesJson(Syncfusion.Server.Base.DataClasses.ApiSharedDataSourceRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.IsItemExists(System.Guid)">
+            <summary>
+            Checks whether an active item exists for the given id. Used by the publish flow to validate the
+            destination item of a stored mapping; it does not depend on a user, so it also works with the
+            client credentials token used for external sites.
+            </summary>
+            <param name="id">Item ID</param>
+            <returns>Status is true when the item exists; Data holds its item type.</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetEmailTemplatesJson(Syncfusion.Server.Base.DataClasses.ApiEmailTemplateRequest)">
+            <summary>
+            Returns email templates grouped by their EmailTemplates enum display description.
+            </summary>
+            <param name="request">Optional template names and default-template filter.</param>
+            <returns>The response is sent as a dictionary keyed by the email template display name.</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetEnumDisplayDescription(System.Enum)">
+            <summary>
+            Returns the [Display(Description)] value of an enum member, falling back to DescriptionAttribute and the enum name.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemDetailV3(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            
+            </summary>
+            <param name="itemType"></param>
+            <param name="serverPath"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetSharedDataSourcesJson(Syncfusion.Server.Base.DataClasses.ApiSharedDataSourceRequest,System.Threading.CancellationToken)">
             <summary>
             Returns the list of shared data sources for the specified dashboard from the server
             </summary>
@@ -299,14 +460,14 @@
             <param name="apiSharedDataSourceRequest">Details about the dashboard passed to get their shared data sources.</param>
             <returns>The Response is sent as array of ApiSharedDataSourceResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateDashboardDataSourcesJson(Syncfusion.Server.Base.DataClasses.ApiDashboardDataSourceUpdate)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateDashboardDataSourcesJson(Syncfusion.Server.Base.DataClasses.ApiDashboardDataSourceUpdate,System.Threading.CancellationToken)">
             <summary>
             This method is to map the Dashboard Datasource
             </summary>
             <param name="itemRequest">DashboardDataSource object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetPublicItems(Syncfusion.Server.Base.DataClasses.ItemType)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetPublicItems(Syncfusion.Server.Base.DataClasses.ItemType,System.Threading.CancellationToken)">
             <summary>
             Returns the list of public items from the server
             </summary>
@@ -316,7 +477,7 @@
             <param name="itemType">Item type.</param>
             <returns>The response is sent as array of ApiPublicItems object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetFavoriteItems">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetFavoriteItems(System.Threading.CancellationToken)">
             <summary>
             Returns the list of favorite items from the server
             </summary>
@@ -325,14 +486,14 @@
             </remarks>
             <returns>The response is sent as array of ApiFavoriteitems object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetChildDashboards(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetChildDashboards(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Returns child dashboard details from the server for a specified multi-tabbed dashboard
             </summary>
             <param name="id">Item ID.</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddCategoryJson(Syncfusion.Server.Base.DataClasses.ApiCategoryAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddCategoryJson(Syncfusion.Server.Base.DataClasses.ApiCategoryAdd,System.Threading.CancellationToken)">
             <summary>
             Add a new category to the server
             </summary>
@@ -342,7 +503,7 @@
             <param name="apiCategoryAdd">Details about the category passed will be added to the server.</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.IsItemNameExistsJson(Syncfusion.Server.Base.DataClasses.ApiValidateItemName)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.IsItemNameExistsJson(Syncfusion.Server.Base.DataClasses.ApiValidateItemName,System.Threading.CancellationToken)">
             <summary>
             Checks whether the item name already exists in the server
             </summary>
@@ -352,7 +513,7 @@
             <param name="apiValidateItemName">Details about the item passed will be checked on the server.</param>
             <returns>The response is sent as boolean</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateCategoryJson(Syncfusion.Server.Base.DataClasses.ApiCategoryUpdate)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateCategoryJson(Syncfusion.Server.Base.DataClasses.ApiCategoryUpdate,System.Threading.CancellationToken)">
             <summary>
             Update category to the server
             </summary>
@@ -362,7 +523,7 @@
             <param name="apiCategoryUpdate">Details about the category passed will be updated to the specified category id.</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.DeleteItem(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.DeleteItem(System.String,System.Threading.CancellationToken)">
             <summary>
             Deletes the specified items on the server
             </summary>
@@ -372,14 +533,14 @@
             <param name="id">Item ID.</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateCategoryv3(Syncfusion.Server.Base.DataClasses.ApiCategoryUpdateV3)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateCategoryv3(Syncfusion.Server.Base.DataClasses.ApiCategoryUpdateV3,System.Threading.CancellationToken)">
             <summary>
             
             </summary>
             <param name="apiCategoryUpdateV3"></param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.DeleteItemV3(System.String,System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.DeleteItemV3(System.String,System.String,System.Threading.CancellationToken)">
             <summary>
             
             </summary>
@@ -387,70 +548,70 @@
             <param name="serverPath"></param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddReport(Syncfusion.Server.Base.DataClasses.ApiReportAddV5)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddReport(Syncfusion.Server.Base.DataClasses.ApiReportAddV5,System.Threading.CancellationToken)">
             <summary>
             Add report.
             </summary>
             <param name="apiReportAddV5">Report details</param>
             <returns>The response is sent as ApiItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ReportAdd(Syncfusion.Server.Base.DataClasses.ApiReportAddV6)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ReportAdd(Syncfusion.Server.Base.DataClasses.ApiReportAddV6,System.Threading.CancellationToken)">
             <summary>
             Add report.
             </summary>
             <param name="apiReportAddV6">Report details</param>
             <returns>The response is sent as ApiItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ReportAddV2(Syncfusion.Server.Base.DataClasses.ApiCopyReportRequestV4)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ReportAddV2(Syncfusion.Server.Base.DataClasses.ApiCopyReportRequestV4,System.Threading.CancellationToken)">
             <summary>
             Add report.
             </summary>
             <param name="apiReportAddV6">Report details</param>
             <returns>The response is sent as ApiItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.CopyMultipleReportToTenant(System.Collections.Generic.List{Syncfusion.Server.Base.DataClasses.ApiReportAddV6})">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.CopyMultipleReportToTenant(System.Collections.Generic.List{Syncfusion.Server.Base.DataClasses.ApiReportAddV6},System.Threading.CancellationToken)">
             <summary>
             Add report.
             </summary>
             <param name="apiReportAddV6">Report details</param>
             <returns>The response is sent as ApiItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddDataSource(Syncfusion.Server.Base.DataClasses.ApiReportDataSourceAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddDataSource(Syncfusion.Server.Base.DataClasses.ApiReportDataSourceAdd,System.Threading.CancellationToken)">
             <summary>
             Add a new datasource to the server.
             </summary>
             <param name="apiReportDataSourceAdd">Datasource details</param>
             <returns>The response is sent as ApiItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddDataSet(Syncfusion.Server.Base.DataClasses.ApiReportDataSetAddV5)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddDataSet(Syncfusion.Server.Base.DataClasses.ApiReportDataSetAddV5,System.Threading.CancellationToken)">
             <summary>
             Add dataset.
             </summary>
             <param name="apiReportDataSetAddV5">Dataset details</param>
             <returns>The response is sent as ApiItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateReport(Syncfusion.Server.Base.DataClasses.ApiReportUpdateV5)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateReport(Syncfusion.Server.Base.DataClasses.ApiReportUpdateV5,System.Threading.CancellationToken)">
             <summary>
             Update report.
             </summary>
             <param name="apiReportUpdateV5">Report details</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateDataSource(Syncfusion.Server.Base.DataClasses.ApiReportDataSourceUpdateV5)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateDataSource(Syncfusion.Server.Base.DataClasses.ApiReportDataSourceUpdateV5,System.Threading.CancellationToken)">
             <summary>
             Update datasource.
             </summary>
             <param name="apiReportDataSourceUpdateV5">Datasource details</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateDataSet(Syncfusion.Server.Base.DataClasses.ApiReportDataSetUpdateV5)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateDataSet(Syncfusion.Server.Base.DataClasses.ApiReportDataSetUpdateV5,System.Threading.CancellationToken)">
             <summary>
             Update dataset.
             </summary>
             <param name="apiReportDataSetUpdateV5">Dataset details</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItems(Syncfusion.Server.Base.DataClasses.ItemType,System.String,System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItems(Syncfusion.Server.Base.DataClasses.ItemType,System.String,System.String,System.Threading.CancellationToken)">
             <summary>
             Returns list of items from the server.
             </summary>
@@ -458,7 +619,7 @@
             <param name="serverPath">Category path</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemsV4(Syncfusion.Server.Base.DataClasses.ItemType,System.String,System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemsV4(Syncfusion.Server.Base.DataClasses.ItemType,System.String,System.String,System.Threading.CancellationToken)">
             <summary>
             Returns list of items from the server.
             </summary>
@@ -466,14 +627,14 @@
             <param name="serverPath">Category path</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ItemDownloadJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ItemDownloadJson(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             To download the items for user
             </summary>
             <param name="itemRequest">Item request for download item</param>
             <returns>To return api item download responses</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddSchedule(Syncfusion.Server.Base.DataClasses.ApiScheduleRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddSchedule(Syncfusion.Server.Base.DataClasses.ApiScheduleRequest,System.Threading.CancellationToken)">
             <summary>
             Add Schedule
             </summary>
@@ -481,7 +642,7 @@
             <param name="apiScheduleRequest">Details about the schedule passed will be added to the server.</param>
             <returns>The response is sent as a ApiScheduleResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddScheduleV3(Syncfusion.Server.Base.DataClasses.ApiScheduleRequestV3)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddScheduleV3(Syncfusion.Server.Base.DataClasses.ApiScheduleRequestV3,System.Threading.CancellationToken)">
             <summary>
             Add Schedule
             </summary>
@@ -489,7 +650,7 @@
             <param name="apiScheduleRequest">Details about the schedule passed will be added to the server.</param>
             <returns>The response is sent as a ApiScheduleResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddScheduleV4(Syncfusion.Server.Base.DataClasses.ApiScheduleRequestV4)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddScheduleV4(Syncfusion.Server.Base.DataClasses.ApiScheduleRequestV4,System.Threading.CancellationToken)">
             <summary>
             Add Schedule
             </summary>
@@ -497,7 +658,7 @@
             <param name="apiScheduleRequest">Details about the schedule passed will be added to the server.</param>
             <returns>The response is sent as a ApiScheduleResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddScheduleV5(Syncfusion.Server.Base.DataClasses.ApiScheduleRequestV5)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddScheduleV5(Syncfusion.Server.Base.DataClasses.ApiScheduleRequestV5,System.Threading.CancellationToken)">
             <summary>
             Add Schedule
             </summary>
@@ -505,7 +666,7 @@
             <param name="apiScheduleRequest">Details about the schedule passed will be added to the server.</param>
             <returns>The response is sent as a ApiScheduleResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateSchedule(System.Guid,Syncfusion.Server.Base.DataClasses.ApiUpdateScheduleRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateSchedule(System.Guid,Syncfusion.Server.Base.DataClasses.ApiUpdateScheduleRequest,System.Threading.CancellationToken)">
             <summary>
             Update Schedule
             </summary>
@@ -514,7 +675,7 @@
             <param name="apiUpdateScheduleRequest">Details about the schedule passed will be updated to the server.</param>
             <returns>The response is sent as a ApiScheduleResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateScheduleV3(System.String,Syncfusion.Server.Base.DataClasses.ApiUpdateScheduleRequestV3)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateScheduleV3(System.String,Syncfusion.Server.Base.DataClasses.ApiUpdateScheduleRequestV3,System.Threading.CancellationToken)">
             <summary>
             
             </summary>
@@ -522,7 +683,7 @@
             <param name="apiUpdateScheduleRequestV3"></param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateScheduleV4(System.Guid,Syncfusion.Server.Base.DataClasses.ApiUpdateScheduleRequestV4)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateScheduleV4(System.Guid,Syncfusion.Server.Base.DataClasses.ApiUpdateScheduleRequestV4,System.Threading.CancellationToken)">
             <summary>
             Update Schedule
             </summary>
@@ -531,7 +692,7 @@
             <param name="apiUpdateScheduleRequestV4">Details about the schedule passed will be updated to the server.</param>
             <returns>The response is sent as a ApiScheduleResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateScheduleV5(System.Guid,Syncfusion.Server.Base.DataClasses.ApiUpdateScheduleRequestV5)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateScheduleV5(System.Guid,Syncfusion.Server.Base.DataClasses.ApiUpdateScheduleRequestV5,System.Threading.CancellationToken)">
             <summary>
             Update Schedule
             </summary>
@@ -540,20 +701,20 @@
             <param name="apiUpdateScheduleRequestV4">Details about the schedule passed will be updated to the server.</param>
             <returns>The response is sent as a ApiScheduleResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ScheduleDownloadJson(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ScheduleDownloadJson(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             To download the items for user
             </summary>
             <param name="itemRequest">Item request for download item</param>
             <returns>To return api item download responses</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetScheduleItems">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetScheduleItems(System.Threading.CancellationToken)">
             <summary>
             Returns list of scheduled items from the server.
             </summary>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetScheduleItemDetail(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetScheduleItemDetail(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Returns scheduled item details from the server for a specified item
             </summary>
@@ -563,14 +724,14 @@
             <param name="id">Item ID</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetScheduleItemDetailV3(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetScheduleItemDetailV3(System.String,System.Threading.CancellationToken)">
             <summary>
             
             </summary>
             <param name="scheduleName"></param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetScheduleItemDetailV5(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetScheduleItemDetailV5(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Returns scheduled item details from the server for a specified item
             </summary>
@@ -580,7 +741,7 @@
             <param name="id">Item ID</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.RunScheduleReport(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.RunScheduleReport(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Run Scheduled Report
             </summary>
@@ -588,14 +749,22 @@
             <param name="scheduleId">Schedule ID</param>
             <returns>Response is sent as a ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.RunScheduleReportV3(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateScheduleStatusInBulk(Syncfusion.Server.Base.DataClasses.ApiBulkScheduleStatusRequest)">
+            <summary>
+            Enable or Disable Schedules in Bulk
+            </summary>
+            <remarks>Users who have write access for the schedules can enable or disable multiple schedules in a single request. Every schedule is processed independently, and only the schedules that failed are returned in the response.</remarks>
+            <param name="apiBulkScheduleStatusRequest">Action (Enable or Disable) and the IDs of the schedules.</param>
+            <returns>The response is sent as ApiBulkScheduleStatusResponse object</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.RunScheduleReportV3(System.String,System.Threading.CancellationToken)">
             <summary>
             
             </summary>
             <param name="scheduleName"></param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemLocation(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemLocation(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Get Item Location
             </summary>
@@ -603,7 +772,7 @@
             <param name="itemId">Item ID</param>
             <returns>The response is sent as a string</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemLocationV3(System.String,System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemLocationV3(System.String,System.String,System.Threading.CancellationToken)">
             <summary>
             
             </summary>
@@ -611,16 +780,21 @@
             <param name="serverPath"></param>
             <returns></returns>
         </member>
-        <!-- Badly formed XML comment ignored for member "M:Syncfusion.Server.API.Controllers.ItemsController.ExportReport(Syncfusion.Server.Base.DataClasses.ApiExportReport)" -->
-        <!-- Badly formed XML comment ignored for member "M:Syncfusion.Server.API.Controllers.ItemsController.ExportReportWithFilters(System.Guid,System.String,Syncfusion.Server.Base.DataClasses.ExportFilterParameters)" -->
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ExportReportV3Json(Syncfusion.Server.Base.DataClasses.ApiExportReportV3)">
+        <!-- Badly formed XML comment ignored for member "M:Syncfusion.Server.API.Controllers.ItemsController.ExportReport(Syncfusion.Server.Base.DataClasses.ApiExportReport,System.Threading.CancellationToken)" -->
+        <!-- Badly formed XML comment ignored for member "M:Syncfusion.Server.API.Controllers.ItemsController.ExportReportWithFilters(System.Guid,System.String,Syncfusion.Server.Base.DataClasses.ExportFilterParameters,System.Threading.CancellationToken)" -->
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ExportReportV3Json(Syncfusion.Server.Base.DataClasses.ApiExportReportV3,System.Threading.CancellationToken)">
             <summary>
             
             </summary>
             <param name="apiExportReportV3"></param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ChangeDatasourceV4(System.String,Syncfusion.Server.Base.DataClasses.ApiCopyDataset)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetExportTypeInfo(System.String)">
+            <summary>
+            Maps an export type to the file extension and MIME Content-Type used by the file endpoint.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.ChangeDatasourceV4(System.String,Syncfusion.Server.Base.DataClasses.ApiCopyDataset,System.Threading.CancellationToken)">
             <summary>
             Change Datasource.
             </summary>
@@ -628,21 +802,21 @@
             <param name="apiCopyDataset">Details about the dataset for which datasource has to be changed</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddReportV4(Syncfusion.Server.Base.DataClasses.ApiReportAddV4)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddReportV4(Syncfusion.Server.Base.DataClasses.ApiReportAddV4,System.Threading.CancellationToken)">
             <summary>
             Add report.
             </summary>
             <param name="apiReportAddV4">Report details</param>
             <returns>The response is sent as ApiItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateReportV4(Syncfusion.Server.Base.DataClasses.ApiReportUpdateV4)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.UpdateReportV4(Syncfusion.Server.Base.DataClasses.ApiReportUpdateV4,System.Threading.CancellationToken)">
             <summary>
             Update report.
             </summary>
             <param name="apiReportUpdateV4">Report details</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemsV2(System.Int32,Syncfusion.Server.Base.DataClasses.ItemType,System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.GetItemsV2(System.Int32,Syncfusion.Server.Base.DataClasses.ItemType,System.String,System.Threading.CancellationToken)">
             <summary>
             Returns list of items from the server.
             </summary>
@@ -650,13 +824,13 @@
             <param name="serverPath">Category path</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddSampleReportsByNameJson(Syncfusion.Server.Base.DataClasses.ApiSampleReportAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemsController.AddSampleReportsByNameJson(Syncfusion.Server.Base.DataClasses.ApiSampleReportAdd,System.Threading.CancellationToken)">
             <summary> Add a new sample report to the server </summary>
             <remarks> Users who have create access for reports, can add a new category to the server by providing respective category details in the request body. </remarks>
             <param name="apiSampleReportAdd">Details about the sample report passed will be added to the server.</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.GetUserPermissions(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.GetUserPermissions(System.String,System.Threading.CancellationToken)">
             <summary>
             Return list of permissions of user
             </summary>
@@ -666,7 +840,7 @@
             <param name="id">User ID.</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.GetGroupPermission(System.Int32)">
+        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.GetGroupPermission(System.Int32,System.Threading.CancellationToken)">
             <summary>
             Return list of permissions of group
             </summary>
@@ -676,35 +850,73 @@
             <param name="id">Group ID.</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.AddUserPermissionJson(Syncfusion.Server.Base.DataClasses.ApiUserPermissionAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.GetGroupPermissions(System.String)">
+            <summary>
+            Return permissions for all groups or a specified subset of groups.
+            </summary>
+            <remarks>
+            When no <paramref name="groupIds"/> query parameter is supplied, permissions for all
+            accessible groups are returned. When one or more group IDs are supplied as a
+            comma-separated list (e.g. ?groupIds=1,2,3), only those groups are returned.
+            Duplicate IDs are silently ignored. Invalid IDs appear in the response as error messages.
+            Recommended maximum: 500 group IDs per request.
+            </remarks>
+            <param name="groupIds">Optional comma-separated list of group IDs.</param>
+            <returns>A grouped response keyed by group ID.</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.ValidateGroupPermissionTarget(System.Int32)">
+            <summary>
+            Verifies that the target group of a group-permission grant is not the
+            system administrator group.
+            <para>
+            The entity being granted is already validated by
+            <see cref="T:Syncfusion.Server.API.ActionFilters.ApiUserPermissionAccessActionFilter"/>, which owns the
+            "a delegated user may only grant what they hold" policy. This check
+            covers what that filter cannot see: the filter inspects only the
+            permission entity, never the group the permission is written onto. A
+            delegated user may legitimately grant report permissions, but must not
+            be able to attach them to the system administrator group.
+            </para>
+            </summary>
+            <param name="groupId">Group id the permission is being granted to.</param>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.IsAdminGroup(System.Int32)">
+            <summary>
+            Determines whether the given group is the system administrator group. The
+            admin group is identified by id in a per-tenant database and by name in a
+            shared database.
+            </summary>
+            <param name="groupId">Group id to verify.</param>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.AddUserPermissionJson(Syncfusion.Server.Base.DataClasses.ApiUserPermissionAdd,System.Threading.CancellationToken)">
             <summary>
             Add a user permission to the server.
             </summary>
             <param name="permissionRequest">User permission details</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.AddUserPermission(Syncfusion.Server.Base.DataClasses.ApiUserPermissionAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.AddUserPermission(Syncfusion.Server.Base.DataClasses.ApiUserPermissionAdd,System.Threading.CancellationToken)">
             <summary>
             Add a user permission to the server.
             </summary>
             <param name="permissionRequest">User permission details</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.AddGroupPermissionJson(Syncfusion.Server.Base.DataClasses.ApiGroupPermissionAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.AddGroupPermissionJson(Syncfusion.Server.Base.DataClasses.ApiGroupPermissionAdd,System.Threading.CancellationToken)">
             <summary>
             Add a group permission to the server.
             </summary>
             <param name="permissionRequest">Group permission details</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.AddGroupPermission(Syncfusion.Server.Base.DataClasses.ApiGroupPermissionAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.AddGroupPermission(Syncfusion.Server.Base.DataClasses.ApiGroupPermissionAdd,System.Threading.CancellationToken)">
             <summary>
             Add a group permission to the server.
             </summary>
             <param name="permissionRequest">Group permission details</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.DeleteUserPermission(System.Int32)">
+        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.DeleteUserPermission(System.Int32,System.Threading.CancellationToken)">
             <summary>
             Delete user permission from the server
             </summary>
@@ -714,7 +926,7 @@
             <param name="id">User permission ID.</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.DeleteGroupPermission(System.Int32)">
+        <member name="M:Syncfusion.Server.API.Controllers.PermissionController.DeleteGroupPermission(System.Int32,System.Threading.CancellationToken)">
             <summary>
             Delete group permission from the server
             </summary>
@@ -724,7 +936,7 @@
             <param name="id">Group permission ID.</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ReportPartController.DeleteReportPart(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.ReportPartController.DeleteReportPart(System.String,System.Threading.CancellationToken)">
             <summary>
             Deletes the specified report part on the server
             </summary>
@@ -741,74 +953,116 @@
             Get schema from provided report name
             </summary>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.DownloadDataSource(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.OnActionExecutionAsync(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext,Microsoft.AspNetCore.Mvc.Filters.ActionExecutionDelegate)">
+            <summary>
+            Resolves the tenant configuration asynchronously before the action (and its action filters) executes.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.DownloadDataSource(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             The method will get the data source location and convert the xml to bytes
             </summary>
             <param name="itemRequest">ItemRequest Class Object</param>
             <returns>Class type ItemResponse</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.GetDataset(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.GetDataset(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             The method will get the dataset location and convert the report data set to bytes
             </summary>
             <param name="itemRequest">Request with item request Class object</param>
             <returns>Class type ItemResponse</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.GetDataSource(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.GetDataSource(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Get data source definition by data source guid id
             </summary>
             <param name="apiRequest">ItemRequest Class object</param>
             <returns>Class type Item Response</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.SystemSettingsController.GetPublicSettings">
+        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.AddReportPerformanceMetrics(Syncfusion.Server.Base.DataClasses.ApiAddReportMetricsRequest)">
+            <summary>
+            Add Report Performance Metrics Log
+            </summary>
+            <returns>The response is sent as ApiResponse Object</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.AddReportExportMetrics(Syncfusion.Server.Base.DataClasses.ApiAddReportExportMetricsRequest)">
+            <summary>
+            Add Report Export Metrics Log
+            </summary>
+            <returns>The response is sent as ApiResponse Object</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.AddActiveViewerSession(Syncfusion.Server.Base.DataClasses.ApiAddActiveViewerSessionRequest)">
+            <summary>
+            Add or refresh an active report viewer session.
+            </summary>
+            <returns>The response is sent as ApiResponse Object</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.DeleteActiveViewerSession(Syncfusion.Server.Base.DataClasses.ApiDeleteActiveViewerSessionRequest)">
+            <summary>
+            Remove an active report viewer session.
+            </summary>
+            <returns>The response is sent as ApiResponse Object</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ReportServer.ReportServerApiController.InvalidateApiCache(Syncfusion.Server.Base.DataClasses.ApiCacheInvalidationTriggerRequest)">
+            <summary>
+            Invalidates the in-memory IDP tenant info cache when a tenant is deleted or suspended
+            </summary>
+            <param name="apiCacheInvalidationTriggerRequest">Cache invalidation request</param>
+            <returns>The response is sent as ApiResponse Object</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.SystemSettingsController.GetPublicSettings(System.Threading.CancellationToken)">
             <summary>
             Get Public Settings
             </summary>
             <remarks></remarks>
             <returns>The response is sent as ApiResponse Object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.SystemSettingsController.GetCORSSettings">
+        <member name="M:Syncfusion.Server.API.Controllers.SystemSettingsController.GetCORSSettings(System.Threading.CancellationToken)">
             <summary>
             Get CORS Settings
             </summary>
             <returns>The response is sent as ApiCorsSettings Object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.SystemSettingsController.UpdateCorsSettingsJson(Syncfusion.Server.Base.DataClasses.ApiCorsSettings)">
+        <member name="M:Syncfusion.Server.API.Controllers.SystemSettingsController.UpdateCorsSettingsJson(Syncfusion.Server.Base.DataClasses.ApiCorsSettings,System.Threading.CancellationToken)">
             <summary>
             Update CORS settings
             </summary>
             <param name="apiCorsSettings">Cors settings</param>
             <returns>The response is sent as ApiResponse Object</returns>
         </member>
+        <member name="M:Syncfusion.Server.API.Controllers.SystemSettingsController.GetSecuritySettings">
+            <summary>
+            Gets all security settings.
+            </summary>
+            <returns>The response is sent as an ApiResponse object.</returns>
+        </member>
         <member name="T:Syncfusion.Server.API.Controllers.TenantController">
             <summary>
             Controller for Tenant related actions
             </summary>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.TenantController.SuspendTenant">
+        <member name="M:Syncfusion.Server.API.Controllers.TenantController.SuspendTenant(System.Threading.CancellationToken)">
             <summary>
             Suspend tenant
             </summary>
             <remarks></remarks>
             <returns>The response is sent as ApiResponse Object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.TenantController.DeleteTenant">
+        <member name="M:Syncfusion.Server.API.Controllers.TenantController.DeleteTenant(System.Threading.CancellationToken)">
             <summary>
             Delete tenant
             </summary>
             <remarks></remarks>
             <returns>The response is sent as ApiResponse Object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.TenantController.ActivateTenant">
+        <member name="M:Syncfusion.Server.API.Controllers.TenantController.ActivateTenant(System.Threading.CancellationToken)">
             <summary>
             Activate tenant
             </summary>
             <remarks></remarks>
             <returns>The response is sent as ApiResponse Object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.TenantController.UpdateTenantNameJson(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.TenantController.UpdateTenantNameJson(System.String,System.Threading.CancellationToken)">
             <summary>
             Update tenant name
             </summary>
@@ -816,7 +1070,7 @@
             <returns>The response is sent as ApiResponse Object</returns>
             [HttpPut]
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.TenantController.AddUsersJson(System.Object)">
+        <member name="M:Syncfusion.Server.API.Controllers.TenantController.AddUsersJson(System.Object,System.Threading.CancellationToken)">
             <summary>
             Adds list of users to the server.
             </summary>
@@ -824,7 +1078,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UserManagementController.IsUserPresentInGroupJson(Syncfusion.Server.Base.DataClasses.Group)">
+        <member name="M:Syncfusion.Server.API.Controllers.UserManagementController.IsUserPresentInGroupJson(Syncfusion.Server.Base.DataClasses.Group,System.Threading.CancellationToken)">
             <summary>
             Check the group whether the corresponding user is exist or not.
             </summary>
@@ -836,7 +1090,7 @@
             Controller for user operations
             </summary>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UsersController.AddUserV2Json(Syncfusion.Server.Base.DataClasses.ApiUserAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.UsersController.AddUserV2Json(Syncfusion.Server.Base.DataClasses.ApiUserAdd,System.Threading.CancellationToken)">
             <summary>
             Adds a user to the server.
             </summary>
@@ -844,7 +1098,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UsersController.AddUserV5Json(Syncfusion.Server.Base.DataClasses.ApiUserAddV5)">
+        <member name="M:Syncfusion.Server.API.Controllers.UsersController.AddUserV5Json(Syncfusion.Server.Base.DataClasses.ApiUserAddV5,System.Threading.CancellationToken)">
             <summary>
             Adds a user to the server.
             </summary>
@@ -852,7 +1106,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UsersController.DeleteUser(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.UsersController.DeleteUser(System.String,System.Threading.CancellationToken)">
             <summary>
             Deletes the specified user on the server.
             </summary>
@@ -860,7 +1114,7 @@
             <remarks></remarks>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UsersController.EditUserJson(System.String,Syncfusion.Server.Base.DataClasses.ApiUserEdit)">
+        <member name="M:Syncfusion.Server.API.Controllers.UsersController.EditUserJson(System.String,Syncfusion.Server.Base.DataClasses.ApiUserEdit,System.Threading.CancellationToken)">
             <summary>
             Modifies information about the specified user.
             </summary>
@@ -869,28 +1123,28 @@
             <remarks></remarks>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UsersController.GetUsers">
+        <member name="M:Syncfusion.Server.API.Controllers.UsersController.GetUsers(System.Threading.CancellationToken)">
             <summary>
             Returns the list of users on the server.
             </summary>
             <remarks></remarks>
             <returns>Returns the ApiUserList object contains the list of users</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UsersController.GetUsersV3">
+        <member name="M:Syncfusion.Server.API.Controllers.UsersController.GetUsersV3(System.Threading.CancellationToken)">
             <summary>
             Returns the list of users on the server.
             </summary>
             <remarks></remarks>
             <returns>Returns the ApiUserList object contains the list of users</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UsersController.GetUserDetailV2(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.UsersController.GetUserDetailV2(System.String,System.Threading.CancellationToken)">
             <summary>
             Returns user details on the server for a specified user.
             </summary>
             <param name="user">Email address of the user.</param>
             <returns>The response is sent as ApiUserDetail object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UsersController.GetUserDetailV3(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.UsersController.GetUserDetailV3(System.String,System.Threading.CancellationToken)">
             <summary>
             Returns user details on the server for a specified user.
             </summary>
@@ -903,14 +1157,14 @@
             </summary>
             <returns>The response is sent as ApiDownloadCsvTemplate object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UsersController.CsvUserImportJson(Syncfusion.Server.Base.DataClasses.ApiCsvUserImportRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.UsersController.CsvUserImportJson(Syncfusion.Server.Base.DataClasses.ApiCsvUserImportRequest,System.Threading.CancellationToken)">
             <summary>
             Adds bulk users from CSV file to the server.
             </summary>
             <param name="apiCsvUserImportRequest">Contains CSV user import request.</param>
             <returns>The response is sent as ApiCsvUserImportResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UsersController.ActivateDeactivateuserJson(System.String,Syncfusion.Server.Base.DataClasses.ApiUserActivationRequest)">
+        <member name="M:Syncfusion.Server.API.Controllers.UsersController.ActivateDeactivateuserJson(System.String,Syncfusion.Server.Base.DataClasses.ApiUserActivationRequest,System.Threading.CancellationToken)">
             <summary>
             Activate or deactivate user account.
             </summary>
@@ -918,14 +1172,14 @@
             <param name="activationRequest">User activation or deactivation request</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.UsersController.GetGroupsOfUser(System.String)">
+        <member name="M:Syncfusion.Server.API.Controllers.UsersController.GetGroupsOfUser(System.String,System.Threading.CancellationToken)">
             <summary>
             Returns group details of a specified user from the server.
             </summary>
             <param name="user">User ID or Email address of the user.</param>
             <returns>Group details retrieved successfully.</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.V2.DataSourceController.AddDataSourceFile(Syncfusion.Server.Base.DataClasses.ApiDataSourceAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.V2.DataSourceController.AddDataSourceFile(Syncfusion.Server.Base.DataClasses.ApiDataSourceAdd,System.Threading.CancellationToken)">
             <summary>
             Add a new data source to the server
             </summary>
@@ -935,7 +1189,7 @@
             <param name="apiDataSourceAdd">Details about the data source passed will be added to the server.</param>
             <returns>The response is sent as ApiItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.V2.DataSourceController.UpdateDataSourceFile(Syncfusion.Server.Base.DataClasses.ApiDataSourceUpdate)">
+        <member name="M:Syncfusion.Server.API.Controllers.V2.DataSourceController.UpdateDataSourceFile(Syncfusion.Server.Base.DataClasses.ApiDataSourceUpdate,System.Threading.CancellationToken)">
             <summary>
             Update the data source to the server
             </summary>
@@ -945,7 +1199,30 @@
             <param name="apiDataSourceUpdate">Details about the data source passed will be updated to the specified data source id.</param>
             <returns>The response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemViewsController.AddItemViewJson(Syncfusion.Server.Base.DataClasses.ApiItemViewsAdd)">
+        <member name="M:Syncfusion.Server.API.Controllers.v4.AdministrationController.GetAuthenticationSettings">
+            <summary>
+            Get all Authentication Settings (General, Authentication Control,
+            OAuth 2.0, OpenID Connect and JWT) in a single aggregated response.
+            The body is grouped by Authentication Settings UI tab.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.v4.AdministrationController.UpdateAuthenticationSettingsJson(Syncfusion.Server.Base.DataClasses.ApiAuthenticationSettingsV5)">
+            <summary>
+            JSON variant of the Authentication Settings update endpoint that supports
+            clients sending application/json content with raw bodies.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.v4.AdministrationController.UpdateAuthenticationSettings(Syncfusion.Server.Base.DataClasses.ApiAuthenticationSettingsV5)">
+            <summary>
+            Save or update Authentication Settings.
+            Supports both first-time save and update scenarios.
+            Supports partial updates: sections (General / AuthenticationControl /
+            OAuth / OpenId / JWT) that are null in the request are left unchanged;
+            individual fields within a tab that are null are also left unchanged.
+            If a configuration does not exist on the target tenant, it is created.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Controllers.ItemViewsController.AddItemViewJson(Syncfusion.Server.Base.DataClasses.ApiItemViewsAdd,System.Threading.CancellationToken)">
             <summary>
             Add Dashboard View
             </summary>
@@ -955,7 +1232,7 @@
             <param name="apiItemViewsAdd">Details about the dashboard filter to save the view.</param>
             <returns>The Response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemViewsController.UpdateItemViewJson(Syncfusion.Server.Base.DataClasses.ApiItemViewsUpdate)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemViewsController.UpdateItemViewJson(Syncfusion.Server.Base.DataClasses.ApiItemViewsUpdate,System.Threading.CancellationToken)">
             <summary>
             Edit Dashboard View
             </summary>
@@ -965,7 +1242,7 @@
             <param name="apiItemViewsUpdate">Details about the dashboard filter to edit the view.</param>
             <returns>The Response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemViewsController.ItemViewDelete(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemViewsController.ItemViewDelete(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Delete Dashboard View
             </summary>
@@ -975,7 +1252,7 @@
             <param name="id">View ID</param>
             <returns>The Response is sent as ApiResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemViewsController.ItemViewByViewId(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemViewsController.ItemViewByViewId(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Get Dashboard View Detail
             </summary>
@@ -985,7 +1262,7 @@
             <param name="id">View ID</param>
             <returns>The Response is sent as ApiItemViewResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Controllers.ItemViewsController.ItemViewsByItemId(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Controllers.ItemViewsController.ItemViewsByItemId(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Get Dashboard Views
             </summary>
@@ -1000,7 +1277,22 @@
             Application Builder Extensions Class.
             </summary>
         </member>
-        <member name="M:Syncfusion.Server.API.ClaimsFactory.CreateIdentityAsync(Syncfusion.Server.Base.DataClasses.User,System.String,System.String,Microsoft.AspNetCore.Http.HttpContext)">
+        <member name="T:Syncfusion.Server.API.Extensions.KafkaHealthCheckExtensions">
+            <summary>
+            Kafka Health Check Extensions for API Service
+            This extension is specific to the API service and registers a Kafka connectivity health check.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Extensions.KafkaHealthCheckExtensions.AddApiKafkaHealthCheck(Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Adds a Kafka health check to the health checks builder.
+            Checks if the Kafka broker is reachable using the configured connection settings.
+            </summary>
+            <param name="healthChecksBuilder">The health checks builder.</param>
+            <param name="configuration">The application configuration.</param>
+            <returns>The health checks builder for chaining.</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.ClaimsFactory.CreateIdentityAsync(Syncfusion.Server.Base.DataClasses.User,System.String,System.String,Microsoft.AspNetCore.Http.HttpContext,System.Threading.CancellationToken)">
             <summary>
                 Create a ClaimsIdentity from a user
             </summary>
@@ -1009,7 +1301,7 @@
             <returns></returns>
             
         </member>
-        <member name="M:Syncfusion.Server.API.ClaimsFactory.CreateIdentityAsync(Syncfusion.Server.Base.DataClasses.TenantInfo,System.String)">
+        <member name="M:Syncfusion.Server.API.ClaimsFactory.CreateIdentityAsync(Syncfusion.Server.Base.DataClasses.TenantInfo,System.String,System.Threading.CancellationToken)">
             <summary>
                 Create a ClaimsIdentity from a application
             </summary>
@@ -1023,91 +1315,125 @@
             Note: Whenever license checking needed, Copy - paste the below method in the same assembly where your validation happens. Since, moving this method to base and reusing will result in issues due to build team checking assembly signing.
             </summary>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.PublishWidget(Syncfusion.Server.Base.DataClasses.ApiWidgetAdd)">
+        <member name="T:Syncfusion.Server.API.Models.ApiAuthenticationSettingsHelper">
+            <summary>
+            Aggregates the Authentication Settings UI data into the V5.0 API model
+            and maps the V5.0 API model to the underlying AuthSettings /
+            TenantAuthControl entities used by the existing IDP-backed services.
+            Reuses the existing SystemManagement services so the V5.0 API behaves
+            identically to the Web module.
+            </summary>
+        </member>
+        <member name="T:Syncfusion.Server.API.Models.ApiSecuritySettingsResponse">
+            <summary>
+            Represents the security settings returned by the consolidated security settings API.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.API.Models.ApiSecuritySettingsResponse.ContentSecurityPolicySettings">
+            <summary>
+            Gets or sets the content security policy settings.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.API.Models.ApiSecuritySettingsResponse.QueryExecutionPolicySettings">
+            <summary>
+            Gets or sets the query execution policy settings.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.API.Models.ApiSecuritySettingsResponse.IsXFrameOptions">
+            <summary>
+            Gets or sets whether X-Frame-Options is enabled.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.API.Models.ApiSecuritySettingsResponse.IpWhitelistSettings">
+            <summary>
+            Gets or sets the IP whitelist settings.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.PublishWidget(Syncfusion.Server.Base.DataClasses.ApiWidgetAdd,System.Threading.CancellationToken)">
             <summary>
             Add Dashboard in dashboard Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.UpdateWidget(Syncfusion.Server.Base.DataClasses.ApiWidgetUpdate)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.UpdateWidget(Syncfusion.Server.Base.DataClasses.ApiWidgetUpdate,System.Threading.CancellationToken)">
             <summary>
             Update Widget in dashboard Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.AddItemView(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.AddItemView(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Add Dashboard Filter/view from the dashboard viewer
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.GetItemViewsByItemId(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.GetItemViewsByItemId(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Get Dashboard Filter/view by item id from the dashboard viewer
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.GetItemViewsByViewId(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.GetItemViewsByViewId(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Get Dashboard Filter/view by view id from the dashboard viewer
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.DeleteItemView(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.DeleteItemView(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Delete Dashboard Filter/view from the dashboard viewer
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.UpdateItemViewQueryString(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.UpdateItemViewQueryString(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Update Dashboard Filter/view query string from the dashboard viewer
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.UpdateItemViewName(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.UpdateItemViewName(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Update Dashboard Filter/view Name from the dashboard viewer
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.UpdateItemView(Syncfusion.Server.Base.DataClasses.ItemRequest)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.UpdateItemView(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Threading.CancellationToken)">
             <summary>
             Update Dashboard filter/view name, query string from the dashboard viewer
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.IsNameExists(Syncfusion.Server.Base.DataClasses.ApiValidateItemName)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.IsNameExists(Syncfusion.Server.Base.DataClasses.ApiValidateItemName,System.Threading.CancellationToken)">
             <summary>
             validates the requested name for the existance of item
             </summary>
             <param name="itemRequest">validation details</param>
             <returns>Returns the existance of requested name from the server</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.PublishFile(Syncfusion.Server.Base.DataClasses.ApiFileAdd)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.PublishFile(Syncfusion.Server.Base.DataClasses.ApiFileAdd,System.Threading.CancellationToken)">
             <summary>
             publishing file in the Server
             </summary>
             <param name="itemRequest">contains the details of the file</param>
             <returns>Response is sent as itemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.DownloadFileById(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.DownloadFileById(System.Guid,System.Threading.CancellationToken)">
             <summary>
             The method will get the file and convert to bytes as response
             </summary>
             <param name="itemRequest">Request object from report designer</param>
             <returns>Class type ItemResponse</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.GetItemLocation(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.GetItemLocation(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Get Item Location
             </summary>
@@ -1115,14 +1441,28 @@
             <param name="itemId">Item id</param>
             <returns>The response is sent as a string</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ItemsModel.DownloadItemById(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.DownloadItemById(System.Guid,System.Threading.CancellationToken)">
             <summary>
             We can download the items from API for report server viewer
             </summary>
             <param name="itemId">Item id for particular item to download</param>
             <returns>The response sent has a ItemDownloadResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ReportServer.DataSetManager.GetDataSourceDetailsbyDataSetId(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Models.ItemsModel.ValidateExportFilterParameters(System.Guid,System.Collections.Generic.Dictionary{System.String,System.Collections.Generic.List{System.String}})">
+            <summary>
+            Validates the filter parameters supplied to an export request against the
+            report's declared parameters.
+            </summary>
+            <param name="reportId">Report ID the filter parameters belong to.</param>
+            <param name="filterParameters">Filter parameter names and their values.</param>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.PublishModel.GetItemDetailsByNameOrDefault(System.String,Syncfusion.Server.Base.DataClasses.ItemType)">
+            <summary>
+            Returns the active item with the given name and type, or null when there is none
+            (the underlying lookup throws for a missing dataset).
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.ReportServer.DataSetManager.GetDataSourceDetailsbyDataSetId(System.Guid,System.Threading.CancellationToken)">
             <summary>
             This method is used to get the data source details of the dataset
             </summary>
@@ -1186,49 +1526,49 @@
             <see cref="M:Syncfusion.Server.Base.Scheduler.ScheduleJobProcessor.CancelExport"/> if the export runs too long.
             </summary>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.PublishReport(Syncfusion.Server.Base.DataClasses.ApiReportAdd)">
+        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.PublishReport(Syncfusion.Server.Base.DataClasses.ApiReportAdd,System.Threading.CancellationToken)">
             <summary>
             Add RDL report in Reports Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.PublishDataSource(Syncfusion.Server.Base.DataClasses.ApiReportDataSourceAdd)">
+        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.PublishDataSource(Syncfusion.Server.Base.DataClasses.ApiReportDataSourceAdd,System.Threading.CancellationToken)">
             <summary>
             Add data source in Reports Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.PublishDataSet(Syncfusion.Server.Base.DataClasses.ApiReportDataSetAdd)">
+        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.PublishDataSet(Syncfusion.Server.Base.DataClasses.ApiReportDataSetAdd,System.Threading.CancellationToken)">
             <summary>
             Add dataset in Reports Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.ChangeDatasourceinDataSet(Syncfusion.Server.Base.DataClasses.ApiReportDataSetAdd,System.Guid,System.Boolean)">
+        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.ChangeDatasourceinDataSet(Syncfusion.Server.Base.DataClasses.ApiReportDataSetAdd,System.Guid,System.Boolean,System.Threading.CancellationToken)">
             <summary>
             Change datasource in dataset file
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.AddWebApiDatasource(Syncfusion.Server.Base.DataClasses.ApiReportDataSourceAdd)">
+        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.AddWebApiDatasource(Syncfusion.Server.Base.DataClasses.ApiReportDataSourceAdd,System.Threading.CancellationToken)">
             <summary>
             This method is used to add WebApi data source
             </summary>
             <param name="apiReportDataSourceAddV2">WebApi Datasource Definition details</param>
             <returns>ApiItemResponse</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.UpdateReport(Syncfusion.Server.Base.DataClasses.ApiReportUpdate,System.Boolean)">
+        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.UpdateReport(Syncfusion.Server.Base.DataClasses.ApiReportUpdate,System.Boolean,System.Threading.CancellationToken)">
             <summary>
             Update RDL report in Reports Server
             </summary>
             <param name="itemRequest">ItemRequest object which is sent as request</param>
             <returns>The response is sent as ItemResponse object</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.UpdateDataSource(Syncfusion.Server.Base.DataClasses.ApiReportDataSourceUpdate)">
+        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.UpdateDataSource(Syncfusion.Server.Base.DataClasses.ApiReportDataSourceUpdate,System.Threading.CancellationToken)">
             <summary>
             Update data source in Reports Server
             </summary>
@@ -1277,15 +1617,15 @@
             </summary>
             <param name="apiReportDataSourceAddV2">WebApi Datasource Definition details</param>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.MapWebApiDatasourceDetails(Syncfusion.Server.Base.DataClasses.WebApiConnectionString)">
+        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.MapWebApiDatasourceDetails(Syncfusion.Server.Base.DataClasses.WebApiConnectionString,System.Threading.CancellationToken)">
             <summary>
             This method is used to Map the values for connection string in WebApi data source
             </summary>
             <param name="apiReportDataSourceAddV2">WebApi Datasource Definition details</param>
             <returns>Object</returns>
         </member>
-        <!-- Badly formed XML comment ignored for member "M:Syncfusion.Server.API.Models.ReportServer.Designer.UpdateDataSet(Syncfusion.Server.Base.DataClasses.ApiReportDataSetUpdate)" -->
-        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.GetDataSourceDefinitionById(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Boolean)">
+        <!-- Badly formed XML comment ignored for member "M:Syncfusion.Server.API.Models.ReportServer.Designer.UpdateDataSet(Syncfusion.Server.Base.DataClasses.ApiReportDataSetUpdate,System.Threading.CancellationToken)" -->
+        <member name="M:Syncfusion.Server.API.Models.ReportServer.Designer.GetDataSourceDefinitionById(Syncfusion.Server.Base.DataClasses.ItemRequest,System.Boolean,System.Threading.CancellationToken)">
             <summary>
             Get data source definition by data source guid id
             </summary>
@@ -1310,7 +1650,7 @@
             </summary>
             <param name="apiUpdateScheduleRequestV5">The update schedule request V5 DTO.</param>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.AddSchedule(Syncfusion.Server.Base.DataClasses.ApiScheduleRequest,System.Boolean,System.Collections.Generic.List{Syncfusion.Server.Base.DataClasses.ApiReportParameter})">
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.AddSchedule(Syncfusion.Server.Base.DataClasses.ApiScheduleRequest,System.Boolean,System.Collections.Generic.List{Syncfusion.Server.Base.DataClasses.ApiReportParameter},System.Threading.CancellationToken)">
             <summary>
             
             </summary>
@@ -1324,7 +1664,7 @@
             <param name="value"></param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.AddScheduleV5(Syncfusion.Server.Base.DataClasses.ApiScheduleRequestV5,System.Boolean,System.Collections.Generic.List{Syncfusion.Server.Base.DataClasses.ApiReportParameter})">
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.AddScheduleV5(Syncfusion.Server.Base.DataClasses.ApiScheduleRequestV5,System.Boolean,System.Collections.Generic.List{Syncfusion.Server.Base.DataClasses.ApiReportParameter},System.Threading.CancellationToken)">
             <summary>
             Adds a new schedule based on the specified schedule request, validates configuration, manages export options,
             sets up user/group/external recipient subscriptions, and handles permissions for the scheduled report.
@@ -1353,7 +1693,44 @@
             <param name="reportParameter">Parameter Values provided by user</param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.SubscribeUsers(System.Guid,System.Collections.Generic.List{System.String},System.Int32,System.Boolean)">
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.ValidateScheduleCustomAttributes(System.Collections.Generic.List{Syncfusion.Server.Base.DataClasses.ApiCustomAttribute},System.Int32)">
+            <summary>
+            Validates the schedule custom attribute entries supplied in the V5 API request.
+            </summary>
+            <param name="customAttributes">List of custom attributes submitted in the request.</param>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.GetEffectiveCustomAttributeKeySet(System.Int32)">
+            <summary>
+            Returns the case-insensitive set of custom attribute keys currently available to the user
+            (user + global + group + site). Mirrors the composition used by
+            <c>ScheduleReportWriter.GetUserAttributes</c> so that schedule attribute keys are validated
+            against exactly the same effective set that will be used at schedule-execution time.
+            </summary>
+            <param name="userId">Id of the user owning the schedule.</param>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.AddScheduleCustomAttributes(System.Guid,System.Collections.Generic.List{Syncfusion.Server.Base.DataClasses.ApiCustomAttribute})">
+            <summary>
+            Persists the supplied schedule custom attributes into the BOLDRS_ScheduleAttributes table
+            as a single row, mirroring the storage pattern used for <c>BOLDRS_ScheduleParameter</c>.
+            The list of attributes is serialized to JSON and encrypted before being stored in the
+            <c>CustomAttributes</c> column.
+            </summary>
+            <param name="scheduleId">Schedule identifier (FK to BOLDRS_Item.Id).</param>
+            <param name="customAttributes">List of custom attributes to insert.</param>
+            <returns>Result indicating success/failure of the insertion.</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.UpdateScheduleCustomAttributes(System.Guid,System.Collections.Generic.List{Syncfusion.Server.Base.DataClasses.ApiCustomAttribute})">
+            <summary>
+            Replaces the custom attributes for an existing schedule, mirroring the
+            <c>UpdateAddScheduleReportParameter</c> pattern used by <c>BOLDRS_ScheduleParameter</c>.
+            The list of attributes is serialized to JSON and encrypted before being written to the
+            <c>CustomAttributes</c> column on the existing row for the schedule.
+            </summary>
+            <param name="scheduleId">Schedule identifier (FK to BOLDRS_Item.Id).</param>
+            <param name="customAttributes">List of custom attributes to persist. Pass null or empty to clear all attributes.</param>
+            <returns>Result indicating success/failure of the replacement.</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.SubscribeUsers(System.Guid,System.Collections.Generic.List{System.String},System.Int32,System.Boolean,System.Threading.CancellationToken)">
             <summary>
             Adding subscribed users to the table.
             </summary>
@@ -1361,12 +1738,79 @@
             <param name="userList">list of users</param>
             <returns>Retruns the invalid user list. deleted user, user not in server and in-active users are considered as invalid users</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.RunScheduledReport(System.Guid)">
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.RunScheduledReport(System.Guid,System.Threading.CancellationToken)">
             <summary>
             We can run the scheduled report from API by providing the schedule ID.
             </summary>
             <param name="scheduleId">Schedule ID</param>
             <returns>Returns success response as ApiResponse object</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.UpdateScheduleStatusInBulk(Syncfusion.Server.Base.DataClasses.ApiBulkScheduleStatusRequest)">
+            <summary>
+            Enables or disables multiple schedules. Each schedule is processed independently and failures are reported per schedule.
+            </summary>
+            <param name="request">Action and schedule IDs.</param>
+            <returns>Summary with the details of the schedules that failed.</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.ProcessScheduleStatusChange(System.String,System.Boolean)">
+            <summary>
+            Validates and enables or disables a single schedule.
+            </summary>
+            <returns>Null when the schedule was updated, otherwise the reason it was not.</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.IsScheduleCompleted(Syncfusion.Server.Base.DataClasses.ScheduleItem)">
+            <summary>
+            A schedule is completed when its end date has passed or it has run the configured number of times.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.SchedulerManagementModel.BuildSpecificDatesMonthsWireDto(System.Collections.Generic.List{Syncfusion.Server.Base.DataClasses.DateMonthCombination})">
+            <summary>
+            Converts the internal <see cref="T:System.Collections.Generic.List`1"/> stored
+            on a saved <see cref="T:Syncfusion.Server.Base.DataClasses.MonthlySchedule"/> back into the V5 wire DTO
+            shape (<see cref="T:Syncfusion.Server.Base.DataClasses.ApiMonthlyScheduleSpecificDatesMonths"/>) so
+            clients can read the saved schedule in the same shape they sent it.
+            </summary>
+            <param name="internalList">
+            The internal list of <see cref="T:Syncfusion.Server.Base.DataClasses.DateMonthCombination"/> instances.
+            </param>
+            <returns>
+            A populated <see cref="T:Syncfusion.Server.Base.DataClasses.ApiMonthlyScheduleSpecificDatesMonths"/>
+            (with <c>RecurrenceType</c> set to <c>FixedDates</c> or
+            <c>RelativeDates</c>), or <c>null</c> if the list is empty.
+            </returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.ScheduleValidationHelper.ExportTypesValidation(System.Collections.Generic.List{System.String})">
+            <summary>
+            Validates the list of export types provided in the ExportTypes property of the schedule request.
+            Each element is parsed case-insensitively against the ExportType enum. Empty, whitespace, null
+            or duplicate entries are rejected with the offending element reported in the log.
+            </summary>
+            <param name="exportTypes">List of export types to validate.</param>
+            <returns>The validated list of export types.</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.ScheduleValidationHelper.ExportTypeValidation(System.String,System.Collections.Generic.List{System.String})">
+            <summary>
+            Validates the export type selection of a schedule request where the singular ExportType property
+            and the plural ExportTypes property are mutually exclusive. When both are provided the request is
+            rejected, when only the plural list is provided each element is validated, and when only the
+            singular value is provided it is validated. When neither is provided the request is rejected.
+            </summary>
+            <param name="exportType">Singular export type provided in the request.</param>
+            <param name="exportTypes">Plural export types provided in the request.</param>
+            <returns>The validated list of export types.</returns>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.ScheduleValidationHelper.SpecificDatesMonthsValidation(Syncfusion.Server.Base.DataClasses.ApiMonthlyScheduleSpecificDatesMonths)">
+            <summary>
+            Validates the "Specific Dates &amp; Months" wire payload.
+            </summary>
+            <param name="payload">The new <see cref="T:Syncfusion.Server.Base.DataClasses.ApiMonthlyScheduleSpecificDatesMonths"/> DTO.</param>
+        </member>
+        <member name="M:Syncfusion.Server.API.Models.SystemSettingsModel.GetAuthSettingsFromIdp">
+            <summary>
+            Reads the current authentication settings from the IDP so that
+            UpdateJwtSettings can decide whether the incoming request is a
+            first-time creation or a partial update.
+            </summary>
         </member>
         <member name="M:Syncfusion.Server.API.Models.UserManagementModel.GetDataTableFromCsvFile(System.String)">
             <summary>
@@ -1375,7 +1819,7 @@
             <param name="csvFilePath">file path of the csv</param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.UserManagementModel.AddUserInGroup(System.Collections.Generic.List{System.Int32},System.Int32)">
+        <member name="M:Syncfusion.Server.API.Models.UserManagementModel.AddUserInGroup(System.Collections.Generic.List{System.Int32},System.Int32,System.Threading.CancellationToken)">
             <summary>
             Add list of user's in the specified group
             </summary>
@@ -1383,7 +1827,7 @@
             <param name="groupId">Group ID</param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.UserManagementModel.AddUserInGroupV2(Syncfusion.Server.Base.DataClasses.ApiGroupUsers,System.Int32)">
+        <member name="M:Syncfusion.Server.API.Models.UserManagementModel.AddUserInGroupV2(Syncfusion.Server.Base.DataClasses.ApiGroupUsers,System.Int32,System.Threading.CancellationToken)">
             <summary>
             Add list of user's in the specified group
             </summary>
@@ -1391,7 +1835,7 @@
             <param name="groupId">Group ID</param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.UserManagementModel.DeleteUserFromGroup(System.Collections.Generic.List{System.Int32},System.Int32)">
+        <member name="M:Syncfusion.Server.API.Models.UserManagementModel.DeleteUserFromGroup(System.Collections.Generic.List{System.Int32},System.Int32,System.Threading.CancellationToken)">
             <summary>
             Delete list of user's from the specified group
             </summary>
@@ -1399,14 +1843,14 @@
             <param name="groupId">Group ID</param>
             <returns></returns>
         </member>
-        <member name="M:Syncfusion.Server.API.Models.UserManagementModel.SubmitUsersBulkUpload(System.Collections.Generic.List{System.Collections.Generic.Dictionary{System.String,System.String}},System.String)">
+        <member name="M:Syncfusion.Server.API.Models.UserManagementModel.SubmitUsersBulkUpload(System.Collections.Generic.List{System.Collections.Generic.Dictionary{System.String,System.String}},System.String,System.Threading.CancellationToken)">
             <summary>
             validates the user details and add it to server if there is no error
             </summary>
             <param name="allUserList"></param>
             <returns>returns the errorneous users list</returns>
         </member>
-        <member name="M:Syncfusion.Server.API.ApiOAuthProvider.GenerateToken(Microsoft.AspNetCore.Http.HttpContext,Syncfusion.Server.Base.DataClasses.User,System.String,System.String,System.Nullable{System.Int32},System.String,System.Collections.Generic.List{System.Int32})">
+        <member name="M:Syncfusion.Server.API.ApiOAuthProvider.GenerateToken(Microsoft.AspNetCore.Http.HttpContext,Syncfusion.Server.Base.DataClasses.User,System.String,System.String,System.Nullable{System.Int32},System.String,System.Collections.Generic.List{System.Int32},System.Boolean,System.String,System.String,System.Threading.CancellationToken)">
             <summary>
             Do not use this method for generation token unless needed.
             This is used only when this API application needs a new token to send to the client

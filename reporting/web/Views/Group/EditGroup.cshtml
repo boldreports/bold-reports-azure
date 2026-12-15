@@ -1,9 +1,9 @@
-﻿@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.Helpers
 
 @addTagHelper *, Microsoft.FeatureManagement.AspNetCore
 @{
     var globalAppSettings = _globalAppSettings;
-    ViewBag.Title = "[[[Groups]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["Groups"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.HelpSiteUrl = GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.EditGroup);
     var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
@@ -16,6 +16,7 @@
     bool isSingleDB = ViewBag.IsSingleDB;
     var customUI = _globalAppSettings.SystemSettings.CustomUI;
     var userImport = new UserImport();
+    var isSystemAdministratorGroup = Convert.ToInt32(Context.Request.Query["groupId"]) == 1 || string.Equals(groupDetails != null ? (string)groupDetails.GroupName : null, "System Administrator", StringComparison.Ordinal);
     if (customUI?.Profiles != null)
     {
         userImport = customUI?.Profiles[0]?.UserImport != null ? customUI?.Profiles[0]?.UserImport[0] : new UserImport();
@@ -84,7 +85,7 @@
                 columns: [
                     {
                         allowSorting: true,
-                        headerText: "[[[Name]]]",
+                        headerText: "@T["Name"]",
                         width: 100,
                         field: "DisplayName",
                         templateID: "#nametemplate",
@@ -94,7 +95,7 @@
                     },
                     {
                         allowSorting: true,
-                        headerText: "[[[Username]]]",
+                        headerText: "@T["Username"]",
                         width: 100,
                         field: "Username",
                         templateID: "#UsernameTemplate",
@@ -106,7 +107,7 @@
                     {
                         field: "Email",
                         templateID: "#emailtemplate",
-                        headerText: "[[[Email Address]]]",
+                        headerText: "@T["Email Address"]",
                         width: 180,
                         type: "string",
                         allowFiltering: true,
@@ -130,7 +131,7 @@
                 allowDraggable: true,
                 enableResize: false,
                 showHeader: false,
-                title: "[[[Delete Group]]]",
+                title: "@T["Delete Group"]",
                 enableModal: true,
                 closeOnEscape: true,
                 close: ''
@@ -179,22 +180,22 @@
         <span class="grid-content" title="{{:Email}}" data-bs-toggle="tooltip">{{:CanShowEmail ? Email : ""}}</span>
     </script>
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="nameheader">
-        <div class="item-name">[[[Name]]]</div>
+        <div class="item-name">@T["Name"]</div>
     </script>
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="UsernameHeader">
-        <div class="item-name">[[[Username]]]</div>
+        <div class="item-name">@T["Username"]</div>
     </script>
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="emailheader">
-        <div class="item-header">[[[Email Address]]]</div>
+        <div class="item-header">@T["Email Address"]</div>
     </script>
     <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="actionstemplate">
         {{if @Convert.ToInt32(Context.Request.Query["groupId"])!=1}}
         <div>
-            <span><a href="#" class="delete-user prevent-default-action" title="" data-username="{{:DisplayName}}" data-userid="{{:UserId}}"><i class="su su-close"></i> [[[Remove]]]</a></span>
+            <span><a href="#" class="delete-user prevent-default-action" title="" data-username="{{:DisplayName}}" data-userid="{{:UserId}}"><i class="su su-close"></i> @T["Remove"]</a></span>
         </div>
         {{else UserId != @ViewBag.CurrentUserId}}
         <div>
-            <span><a href="#" class="delete-user prevent-default-action" title="" data-username="{{:DisplayName}}" data-userid="{{:UserId}}"><i class="su su-close"></i> [[[Remove]]]</a></span>
+            <span><a href="#" class="delete-user prevent-default-action" title="" data-username="{{:DisplayName}}" data-userid="{{:UserId}}"><i class="su su-close"></i> @T["Remove"]</a></span>
         </div>
         {{/if}}
     </script>
@@ -205,7 +206,7 @@
             <div class="col-md-6 d-flex align-items-center p-0 flex-wrap">
                 <a class="back-button d-flex align-items-center me-2"
                    href="@Url.Action("viewgroup", "group")/@Context.Request.Query["groupId"]"
-                   data-bs-toggle="tooltip" data-bs-placement="top" title="[[[View Group]]]">
+                   data-bs-toggle="tooltip" data-bs-placement="top" title="@T["View Group"]">
                     <i class="su su-arrow-back back-navigaion img-size"></i>
                 </a>
                 <h2 id="group-heading-name" class="page-title adjust-style-for-backarrow header m-0"
@@ -218,8 +219,8 @@
                 <div class="dropdown d-inline-block">
                     <button class="btn dropdown-toggle primary-button app-btn-primary"
                             data-bs-toggle="dropdown"
-                            title="[[[Manage]]]">
-                        <span>[[[Manage]]]</span>
+                            title="@T["Manage"]">
+                        <span>@T["Manage"]</span>
                         <span class="caret"></span>
                     </button>
 
@@ -229,12 +230,12 @@
                             @if (ViewBag.IsLocalDirectory)
                             {
                                 <feature name=@FeatureManagement.Yokogawa>
-                                    <li id="add-user-button" title="[[[Add user]]]">
+                                    <li id="add-user-button" title="@T["Add user"]">
                                         <a href="#" class="dropdown-item prevent-default-action"
                                         data-bs-toggle="tooltip" data-bs-placement="top"
-                                        title="[[[Add user]]]">
+                                        title="@T["Add user"]">
                                             <i class="su su-user-add me-2"></i>
-                                            <span>[[[Add User]]]</span>
+                                            <span>@T["Add User"]</span>
                                         </a>
                                     </li>
                                 </feature>
@@ -243,12 +244,12 @@
                             <feature name=@FeatureManagement.Yokogawa negate="true">
                                 @if ((isAdmin || granularPermissions[PermissionEntity.UsersandGroups]) && ViewBag.IsLocalDirectory)
                                 {
-                                    <li id="add-user-button" title="[[[Add user]]]">
+                                    <li id="add-user-button" title="@T["Add user"]">
                                         <a href="#" class="dropdown-item prevent-default-action"
                                         data-bs-toggle="tooltip" data-bs-placement="top"
-                                        title="[[[Add user]]]">
+                                        title="@T["Add user"]">
                                             <i class="su su-user-add me-2"></i>
-                                            <span>[[[Add User]]]</span>
+                                            <span>@T["Add User"]</span>
                                         </a>
                                     </li>
                                 }
@@ -256,17 +257,17 @@
                         }
 
                         <feature name=@FeatureManagement.Yokogawa>
-                            @if (ViewBag.IsLocalDirectory && Convert.ToInt32(Context.Request.Query["groupId"]) != 1)
+                            @if (ViewBag.IsLocalDirectory && !isSystemAdministratorGroup)
                             {
                                 <li id="add-owner-button"
-                                    title="[[[Add Owner]]]"
+                                    title="@T["Add Owner"]"
                                     data-groupid="@Context.Request.Query["groupId"]"
                                     data-groupname="@groupDetails.GroupName">
                                     <a href="#" class="dropdown-item prevent-default-action"
                                        data-bs-toggle="tooltip" data-bs-placement="top"
-                                       title="[[[Add Owner]]]">
+                                       title="@T["Add Owner"]">
                                         <i class="su su-add-owner me-2"></i>
-                                        <span>[[[Add Owner]]]</span>
+                                        <span>@T["Add Owner"]</span>
                                     </a>
                                 </li>
                             }
@@ -278,24 +279,24 @@
                                 <a class="dropdown-item"
                                    href="@Url.Action("grouppermission", "permission")?groupId=@Context.Request.Query["groupId"]"
                                    data-bs-toggle="tooltip" data-bs-placement="top"
-                                   title="[[[Manage Permissions]]]">
+                                   title="@T["Manage Permissions"]">
                                     <i class="su su-manage-permission me-2"></i>
-                                    <span>[[[Manage Permissions]]]</span>
+                                    <span>@T["Manage Permissions"]</span>
                                 </a>
                             </li>
                         }
 
-                        @if ((isAdmin || granularPermissions[PermissionEntity.UsersandGroups] || granularPermissions[PermissionEntity.SpecificGroup]) && Convert.ToInt32(Context.Request.Query["groupId"]) != 1)
+                        @if ((isAdmin || granularPermissions[PermissionEntity.UsersandGroups] || granularPermissions[PermissionEntity.SpecificGroup]) && !isSystemAdministratorGroup)
                         {
                             <li id="delete-button" class="delete"
-                                title="[[[Delete Group]]]"
+                                title="@T["Delete Group"]"
                                 data-groupid="@Context.Request.Query["groupId"]"
                                 data-groupname="@groupDetails.GroupName">
                                 <a href="#" class="dropdown-item prevent-default-action"
                                    data-bs-toggle="tooltip" data-bs-placement="top"
-                                   title="[[[Delete Group]]]">
+                                   title="@T["Delete Group"]">
                                     <i class="su su-delete me-2"></i>
-                                    <span>[[[Delete Group]]]</span>
+                                    <span>@T["Delete Group"]</span>
                                 </a>
                             </li>
                         }
@@ -307,33 +308,33 @@
         <div class="active-directory-form col-lg-12 admin-page-body">
             <form class="tab-content col-12 group-form" id="info-container" autocomplete="off">
                 <div class="row">
-                    <div class="group-info-label col-2 float-end text-right">[[[Name]]]<span class="mandatory">*</span></div>
+                    <div class="group-info-label col-2 float-end text-right">@T["Name"]<span class="mandatory">*</span></div>
                     <div class="group-info-text col-md-6 float-end" id="group-name">
-                        <input type="text" autocomplete="off" placeholder="[[[Group name]]]" name="groupname" value="@groupDetails.GroupName" class="form-control NotificationContent" maxlength="60" id="group-info-name" />
-                        <span id="invalid-groupname" class="error-message" title="[[[Please enter group name]]]" data-content=""></span>
+                        <input type="text" autocomplete="off" placeholder="@T["Group name"]" name="groupname" value="@groupDetails.GroupName" class="form-control NotificationContent" maxlength="60" id="group-info-name" />
+                        <span id="invalid-groupname" class="error-message" title="@T["Please enter group name"]" data-content=""></span>
                     </div>
                 </div>
                 <div class="row">
-                    <div class="group-info-label col-md-2 col-2 float-end text-right ">[[[Description]]]</div>
+                    <div class="group-info-label col-md-2 col-2 float-end text-right ">@T["Description"]</div>
                     <div class="group-info-text col-md-6 float-end">
                         <textarea class="form-control notification-content" maxlength="1024" id="group-info-description">@groupDetails.GroupDescription</textarea>
                         <div id="required-content">
-                            [[[*1024 characters maximum]]]
+                            @T["*1024 characters maximum"]
                         </div>
                     </div>
                 </div>
                 <div class="group-info-label col-md-4 col-4 float-end"></div>
                 <div class="col-md-4 col-5 float-end margin-left">
                     <span id="group-edit-confirmation"></span>
-                    <input id="group-title-container-save-button" title="" class="group-save-button float-end primary-button app-btn-primary small-inner-margin no-margin" type="button" value="[[[Save]]]" name="save">
+                    <input id="group-title-container-save-button" title="" class="group-save-button float-end primary-button app-btn-primary small-inner-margin no-margin" type="button" value="@T["Save"]" name="save">
                 </div>
             </form>
             <input type="hidden" name="hiddengroupId" id="hidden-group-id" value="@Context.Request.Query["groupId"]" />
             <div id="people-container" class="tab-content col-md-12 col-12 page-inner-small-padding droppable">
                 <div class="col-12 float-end user-content">
-                    <span style="" class="user-list-text">[[[Add user]]] :</span>
+                    <span style="" class="user-list-text">@T["Add user"] :</span>
                     <div id="user-list-container">
-                        <select class="selectpicker" multiple autofocus="" data-size="8" data-none-results-text="[[[No results match]]]" data-live-search="true" data-actions-box="true" title='[[[Select user(s)]]]' id="user-list" style="float: right;">
+                        <select class="selectpicker" multiple autofocus="" data-size="8" data-none-results-text="@T["No results match"]" data-live-search="true" data-actions-box="true" title='@T["Select user(s)"]' id="user-list" style="float: right;">
                             @{
                                 var allUsersList = ((System.Collections.IEnumerable)ViewBag.allUser)?.Cast<dynamic>().OrderBy(u => (string)u.DisplayName) ?? Enumerable.Empty<dynamic>();
                             }
@@ -343,11 +344,11 @@
                             }
                         </select>
                     </div>
-                    <input id="user-save-button" disabled="" title="[[[Add selected user(s) to the group]]]" class="group-save-button primary-button app-btn-primary" type="button" value="[[[Add]]]" name="save" />
+                    <input id="user-save-button" disabled="" title="@T["Add selected user(s) to the group"]" class="group-save-button primary-button app-btn-primary" type="button" value="@T["Add"]" name="save" />
                     <div id="search-area" class="float-end">
-                        <input type="text" id="search-group-users" class="float-start no-margin" placeholder="[[[Search users]]]" autocomplete="off" />
-                        <span class="su su-inner-close close-icon float-end no-margin clear-search" id="clear-search" title="[[[Clear search]]]"></span>
-                        <span class="su su-search search-group-users float-end no-margin" title="[[[Search users]]]"></span>
+                        <input type="text" id="search-group-users" class="float-start no-margin" placeholder="@T["Search users"]" autocomplete="off" />
+                        <span class="su su-inner-close close-icon float-end no-margin clear-search" id="clear-search" title="@T["Clear search"]"></span>
+                        <span class="su su-search search-group-users float-end no-margin" title="@T["Search users"]"></span>
                     </div>
                 </div>
                 <div id="Grid" data-gridname="EditGroup" class="grid">

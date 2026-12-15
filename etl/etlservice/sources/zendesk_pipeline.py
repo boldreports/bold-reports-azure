@@ -76,7 +76,7 @@ def incremental_load_all_start_date() -> Any:
 def incremental_load_with_backloading() -> Any:
     """Backload historic data in ranges. In this method we load all tickets so far created since Jan 1st 2023 but one week at a time
     and then switch to incrementally loading new tickets.
-    This can useful to reduce the potiential failure window when loading large amounts of historic data.
+    This can useful to reduce the potential failure window when loading large amounts of historic data.
     This approach can be used with all incremental Zendesk sources.
     """
     pipeline = dlt.pipeline(

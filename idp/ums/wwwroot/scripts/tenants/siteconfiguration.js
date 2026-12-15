@@ -368,12 +368,7 @@ function changeTenantType(args) {
                 document.getElementById("branding-type").ej2_instances[0].list.querySelectorAll('li')[0].style.display = "none";
             }
 
-            document.getElementById("branding-type").ej2_instances[0].value = reportsProductname;
-            $(".isolation-part").addClass("d-none");
-            if (isBoldReportsTenantType()) {
-                $(".attribute-part-bi").addClass("d-none");
-                $(".attribute-part-report").removeClass("d-none");
-            }
+            document.getElementById("branding-type").ej2_instances[0].value = reportsProductname;       
             $(".data-security-note").html(window.Server.App.LocalizationContent.BoldReportsDataSecurityNote);
             document.getElementById("tenant-table-prefix").ej2_instances[0].value = defaultValues.DefaultPrefixForReports;
             document.getElementById("txt-server-prefix").ej2_instances[0].value = defaultValues.DefaultPrefixForReports;

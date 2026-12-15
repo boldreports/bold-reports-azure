@@ -34,11 +34,275 @@
 
     @await Html.PartialAsync("~/Views/Shared/_LoaderIcon.cshtml")
 
+    <style nonce="@Model">
+        /* ============================================================
+           Specific Dates & Months - direct-selection layout.
+           Both Fixed and Relative rows are always visible. The radio
+           toggles between them; the inactive row is dimmed + disabled
+           but still takes its space so the layout is stable.
+           ============================================================ */
+        #monthly-specific-dates-container {
+            display: none;
+            margin-top: 6px;
+        }
+
+        .specific-dates-direct {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .specific-dates-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 8px;
+            width: 100%;
+            min-height: 34px;
+            padding: 2px 0 2px 22px; /* indent so it visually nests under the parent radio */
+        }
+
+            .specific-dates-row > * { flex: 0 0 auto; min-width: 0; }
+            .specific-dates-row .specific-dates-dd { flex: 1 1 0; min-width: 0; }
+
+        .specific-dates-radio-label {
+            flex: 0 0 auto;
+            margin: 0 4px 0 0;
+            line-height: 22px;
+            white-space: nowrap;
+        }
+
+        .specific-dates-of-label {
+            flex: 0 0 auto;
+            margin: 0 4px;
+            line-height: 34px;
+            white-space: nowrap;
+        }
+
+        .specific-dates-dd { min-width: 110px; }
+
+            .specific-dates-dd .bootstrap-select { width: 100% !important; }
+            .specific-dates-dd .bootstrap-select > .dropdown-toggle {
+                width: 200px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+        .specific-dates-d
+        {
+            width: 200px;
+        }
+
+        /* Inactive row: stay fully enabled and fully visible. The radio
+           buttons enforce single-selection; we don't dim or disable. */
+
+        /* Responsive: tablet and below */
+        @@media (max-width: 991px) {
+            .specific-dates-row { flex-wrap: wrap; }
+            .specific-dates-row .specific-dates-dd { flex: 1 1 calc(50% - 8px); }
+            .specific-dates-of-label { line-height: 28px; }
+        }
+
+    </style>
+
     <script nonce="@Model">
          var getRecurrenceTypeUrl = "@Url.Action("GetRecurrenceType", "scheduler")";
          var getNextScheduleUrl = "@Url.Action("GetNextScheduleDate", "scheduler")";
         var isSandbox = @Json.Serialize(isSandbox);
         var scheduleTimeInterval = @Json.Serialize(scheduleTimeInterval);
+    </script>
+
+    <script nonce="@Model">
+        // ===================================================================
+        // Specific Dates & Months - direct-selection model
+        // ===================================================================
+        //   Public API:
+        //     window.SpecificDates.populate()        - (re)build option lists
+        //     window.SpecificDates.refresh()        - re-init bootstrap-selects
+        //     window.SpecificDates.getValue()       - read current selection
+        //     window.SpecificDates.setValue(model)  - restore a saved model
+        //     window.SpecificDates.clear()          - clear all selections
+        // ===================================================================
+        (function () {
+            var MONTHS = [
+                { v: 'JAN', t: 'Jan' },
+                { v: 'FEB', t: 'Feb' },
+                { v: 'MAR', t: 'Mar' },
+                { v: 'APR', t: 'Apr' },
+                { v: 'MAY', t: 'May' },
+                { v: 'JUN', t: 'Jun' },
+                { v: 'JUL', t: 'Jul' },
+                { v: 'AUG', t: 'Aug' },
+                { v: 'SEP', t: 'Sep' },
+                { v: 'OCT', t: 'Oct' },
+                { v: 'NOV', t: 'Nov' },
+                { v: 'DEC', t: 'Dec' }
+            ];
+            var WEEKS = [
+                { v: 'FIRST',  t: 'First'  },
+                { v: 'SECOND', t: 'Second' },
+                { v: 'THIRD',  t: 'Third'  },
+                { v: 'FOURTH', t: 'Fourth' },
+                { v: 'LAST',   t: 'Last'   }
+            ];
+            var DAY_TYPES = [
+                // Day / Weekday / Weekend Day were removed from the new
+                // "Specific Dates & Months" weekday dropdown.
+                // The legacy monthly-dow-day / yearly-dow-day dropdowns
+                // (CustomRecurrence flow) still show those values because
+                // they are sourced from recurrenceType.js.
+                { v: 'MONDAY',    t: 'Monday'      },
+                { v: 'TUESDAY',   t: 'Tuesday'     },
+                { v: 'WEDNESDAY', t: 'Wednesday'   },
+                { v: 'THURSDAY',  t: 'Thursday'    },
+                { v: 'FRIDAY',    t: 'Friday'      },
+                { v: 'SATURDAY',  t: 'Saturday'    },
+                { v: 'SUNDAY',    t: 'Sunday'      }
+            ];
+            var FIXED_DATES = (function () {
+                var arr = [];
+                for (var d = 1; d <= 31; d++) arr.push({ v: String(d), t: String(d) });
+                return arr;
+            })();
+
+            function buildOptions(selectId, items) {
+                var $sel = $('#' + selectId);
+                if (!$sel.length) return;
+                $sel.empty();
+                for (var i = 0; i < items.length; i++) {
+                    $sel.append($('<option></option>').val(items[i].v).text(items[i].t));
+                }
+            }
+
+            function refreshSelects() {
+                var $container = $('#monthly-specific-dates-container');
+                if (!$container.length) return;
+                // Only refresh when actually visible so widths measure correctly.
+                if (!$container.is(':visible')) return;
+
+                $container.find('select.selectpicker').each(function () {
+                    var $sel = $(this);
+                    if ($sel.parent().hasClass('bootstrap-select')) {
+                        $sel.selectpicker('destroy');
+                    }
+                    $sel.selectpicker();
+                });
+            }
+
+            function syncRowVisibility() {
+                // Both rows are always fully visible and fully enabled.
+                // The radio group "monthly-specific-date-mode" guarantees
+                // only one row's options are semantically active at a time;
+                // getValue() / setValue() read whichever radio is :checked.
+                // No dimming, no disabling - just a no-op kept for API
+                // compatibility with callers in recurrenceType.js.
+            }
+
+            function getActiveMonthSelectId() {
+                return $('#monthly-specific-date-relative').is(':checked')
+                    ? 'monthly-specific-months-rel'
+                    : 'monthly-specific-months';
+            }
+
+            function getValue() {
+                var fixedChecked  = $('#monthly-specific-date-fixed').is(':checked');
+                var relativeChecked = $('#monthly-specific-date-relative').is(':checked');
+                var monthSelId    = getActiveMonthSelectId();
+
+                if (relativeChecked) {
+                    return {
+                        dateType: 'RELATIVE',
+                        weeks:    $('#monthly-specific-week').val()      || [],
+                        dayTypes: $('#monthly-specific-weekday').val()   || [],
+                        months:   $('#' + monthSelId).val()              || []
+                    };
+                }
+                // default: FIXED (or no mode selected)
+                return {
+                    dateType:   'FIXED',
+                    fixedDates: $('#monthly-specific-day').val() || [],
+                    months:     $('#' + monthSelId).val()        || []
+                };
+            }
+
+            function setValue(model) {
+                if (!model || typeof model !== 'object') return;
+                var months = Array.isArray(model.months) ? model.months : [];
+                if (model.dateType === 'RELATIVE') {
+                    $('#monthly-specific-date-relative').prop('checked', true);
+                    syncRowVisibility();
+                    var weeks    = Array.isArray(model.weeks)    ? model.weeks    : [];
+                    var dayTypes = Array.isArray(model.dayTypes) ? model.dayTypes : [];
+                    $('#monthly-specific-week').selectpicker('val', weeks);
+                    $('#monthly-specific-weekday').selectpicker('val', dayTypes);
+                    $('#monthly-specific-months-rel').selectpicker('val', months);
+                } else {
+                    $('#monthly-specific-date-fixed').prop('checked', true);
+                    syncRowVisibility();
+                    var fixedDates = Array.isArray(model.fixedDates)
+                        ? model.fixedDates.map(String) : [];
+                    $('#monthly-specific-day').selectpicker('val', fixedDates);
+                    $('#monthly-specific-months').selectpicker('val', months);
+                }
+            }
+
+            function clear() {
+                $('#monthly-specific-date-fixed').prop('checked', true);
+                syncRowVisibility();
+                $('#monthly-specific-day').selectpicker('val', []);
+                $('#monthly-specific-week').selectpicker('val', []);
+                $('#monthly-specific-weekday').selectpicker('val', []);
+                $('#monthly-specific-months').selectpicker('val', []);
+                $('#monthly-specific-months-rel').selectpicker('val', []);
+            }
+
+            function populate() {
+                buildOptions('monthly-specific-day',       FIXED_DATES);
+                buildOptions('monthly-specific-week',      WEEKS);
+                buildOptions('monthly-specific-weekday',   DAY_TYPES);
+                buildOptions('monthly-specific-months',    MONTHS);
+                buildOptions('monthly-specific-months-rel', MONTHS);
+            }
+
+            // Init
+            $(function () {
+                populate();
+
+                // Mode change => show / hide the right row.
+                $(document).on('change', 'input[name="monthly-specific-date-mode"]', function () {
+                    syncRowVisibility();
+                });
+
+                // When the parent Monthly radio reveals the panel, refresh widths.
+                $(document).on('change', 'input[name="monthly"]', function () {
+                    if ($('#monthly-specific-dates').is(':checked')) {
+                        syncRowVisibility();
+                        setTimeout(refreshSelects, 0);
+                    }
+                });
+
+                // Observe style/class on the container so external .show() calls work too.
+                var container = document.getElementById('monthly-specific-dates-container');
+                if (container && window.MutationObserver) {
+                    new MutationObserver(function () { refreshSelects(); })
+                        .observe(container, { attributes: true,
+                                               attributeFilter: ['style', 'class'] });
+                }
+
+                // Initial row state.
+                syncRowVisibility();
+            });
+
+            // Public API
+            window.SpecificDates = {
+                populate: populate,
+                refresh:  refreshSelects,
+                getValue: getValue,
+                setValue: setValue,
+                clear:    clear
+            };
+        })();
     </script>
     @* <script nonce="@Model" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/essentialjs/ej.editor.min.js"></script> *@
     <script nonce="@Model" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/essentialjs/ej2.numerictextbox.min.js"></script>
@@ -56,29 +320,29 @@
 <body>
     <div id="time-intervals-div">
         <div class="col-sm-12 col-12 no-padding recurrence-field-row">
-            <div class="col-sm-1 col-1 no-padding type-label align-center margin-issue"><label>[[[Type]]]</label></div>
+            <div class="col-sm-1 col-1 no-padding type-label align-center margin-issue"><label>@T["Type"]</label></div>
             <div id="recurrence-type-container" class="col-sm-4 col-4 no-margin i-search-fields">
                 <select id="recurrence-type" class="selectpicker" title=""></select>
             </div>
             @if (isSandbox)
             {
-                <div id="hourly-schedule-limit"><span class="su su-info"></span><span class="hourly-schedule-limit-message">[[[Hourly schedule is not supported in Free Tier. Please contact support for this option.]]]</span></div>
+                <div id="hourly-schedule-limit"><span class="su su-info"></span><span class="hourly-schedule-limit-message">@T["Hourly schedule is not supported in Free Tier. Please contact support for this option."]</span></div>
             }
         </div>
         <div class="col-sm-12 col-12 no-padding recurrence-field-row" id="frequency">
 
             <div class="col-sm-12 col-12 no-padding" id="hourly-schedule-option">
                 <div class="col-sm-12 col-12 no-padding">
-                    <div class="col-sm-1 col-1 no-padding recurs-label align-center margin-issue"><label>[[[Recurs]]]</label></div>
+                    <div class="col-sm-1 col-1 no-padding recurs-label align-center margin-issue"><label>@T["Recurs"]</label></div>
                     <div class="col-10" id="daily-schedule">
                         <div class="float-start">
                             <div class="float-start">
-                                @Html.Label("every-x-hours", "[[[Every]]]", new { @class = "pointer normal-font notransition" })
+                                @Html.Label("every-x-hours", T["Every"].Value, new { @class = "pointer normal-font notransition" })
                             </div>
                             <div class="clspad float-start top-margin"><input type="text" class="time-width float-start validation-input col-sm-4 col-4 change-event" id="every-x-hours-value" /></div>
                             <div class="clspad float-start"><label for="every-x-hours" class="pointer normal-font float-start">HH:MM</label></div>
                             <div>
-                                <span class="frequency-error">[[[Please enter minimum 15 minutes]]]</span>
+                                <span class="frequency-error">@T["Please enter minimum 15 minutes"]</span>
                             </div>
                         </div>
                     </div>
@@ -87,32 +351,32 @@
         </div>
         <div class="col-sm-12 col-12 no-padding recurrence-field-row" id="daily-schedule-option">
             <div class="col-sm-12 col-12 no-padding">
-                <div class="col-sm-1 col-1 no-padding recurs-label align-center margin-issue"><label>[[[Recurs]]]</label></div>
+                <div class="col-sm-1 col-1 no-padding recurs-label align-center margin-issue"><label>@T["Recurs"]</label></div>
                 <div class="col-sm-10 col-10" id="daily-schedule">
                     <div class="float-start">
                         <div class="float-start">
                             @Html.RadioButton("daily-recurrence-type", " ", new { @class = "css-radio", @id = "daily-every-x-days" })
-                            @Html.Label("daily-every-x-days", "[[[Every]]]", new { @class = "pointer normal-font notransition" })
+                            @Html.Label("daily-every-x-days", T["Every"].Value, new { @class = "pointer normal-font notransition" })
                         </div>
                         <div class="clspad float-start top-margin"><input type="text" for="daily-every-x-days" class="form-control float-start change-event" id="every-x-days"></div>
-                        <div class="clspad float-start"><label for="daily-every-x-days" class="pointer normal-font float-start">[[[day(s)]]]</label></div>
+                        <div class="clspad float-start"><label for="daily-every-x-days" class="pointer normal-font float-start">@T["day(s)"]</label></div>
                     </div>
                     <div class="float-start clspadleft">
                         @Html.RadioButton("daily-recurrence-type", " ", new { @class = "css-radio", @id = "daily-weekdays" })
-                        @Html.Label("daily-weekdays", "[[[Every weekday]]]", new { @class = "pointer normal-font notransition" })
+                        @Html.Label("daily-weekdays", T["Every weekday"].Value, new { @class = "pointer normal-font notransition" })
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-sm-12 col-12 no-padding cls-options recurrence-field-row" id="weekly-schedule-option">
             <div class="col-sm-12 col-12 no-padding no-margin">
-                <div class="col-sm-1 col-1 recurs-label no-padding align-center margin-issue"><label>[[[Recurs]]]</label></div>
+                <div class="col-sm-1 col-1 recurs-label no-padding align-center margin-issue"><label>@T["Recurs"]</label></div>
                 <div class="col-sm-10 col-10">
-                    <label class="pointer normal-font float-start mar-top">[[[Every]]]</label>
+                    <label class="pointer normal-font float-start mar-top">@T["Every"]</label>
                     <div class="monthly-select float-start">
                         <input type="text" class="form-control float-start change-event" id="every-x-weeks">
                     </div>
-                    <label class="pointer normal-font button-left float-start mar-top">[[[week(s)]]]</label>
+                    <label class="pointer normal-font button-left float-start mar-top">@T["week(s)"]</label>
                 </div>
             </div>
             <div class="col-sm-12 col-12 no-padding no-margin change-event">
@@ -120,19 +384,19 @@
                 <div class="row col-sm-10 col-10" id="days-check-box">
                     <div id="enable-sunday" class="col-sm-2 col-2 no-padding no-margin">
                         @Html.CheckBox("sun", false, new { @class = "material-checkbox  float-start daygroup" })
-                        @Html.Label("sun", "[[[Sunday]]]", new { @class = "pointer normal-font" })
+                        @Html.Label("sun", T["Sunday"].Value, new { @class = "pointer normal-font" })
                     </div>
                     <div id="enable-monday" class="col-sm-2 col-2 no-padding no-margin">
                         @Html.CheckBox("mon", false, new { @class = "material-checkbox  float-start daygroup" })
-                        @Html.Label("mon", "[[[Monday]]]", new { @class = "pointer normal-font" })
+                        @Html.Label("mon", T["Monday"].Value, new { @class = "pointer normal-font" })
                     </div>
                     <div id="enable-tuesday" class="col-sm-2 col-2 no-padding no-margin">
                         @Html.CheckBox("tues", false, new { @class = "material-checkbox  float-start daygroup" })
-                        @Html.Label("tues", "[[[Tuesday]]]", new { @class = "pointer normal-font" })
+                        @Html.Label("tues", T["Tuesday"].Value, new { @class = "pointer normal-font" })
                     </div>
                     <div id="enable-wednesday" class="col-sm-2 col-3 no-padding no-margin">
                         @Html.CheckBox("wed", false, new { @class = "material-checkbox  float-start daygroup" })
-                        @Html.Label("wed", "[[[Wednesday]]]", new { @class = "pointer normal-font" })
+                        @Html.Label("wed", T["Wednesday"].Value, new { @class = "pointer normal-font" })
                     </div>
                 </div>
             </div>
@@ -141,15 +405,15 @@
                 <div class="row col-sm-10 col-10" id="days-check-box">
                     <div id="enable-thursday" class="col-sm-2 col-2 no-padding no-margin">
                         @Html.CheckBox("thu", false, new { @class = "material-checkbox float-start daygroup" })
-                        @Html.Label("thu", "[[[Thursday]]]", new { @class = "pointer normal-font" })
+                        @Html.Label("thu", T["Thursday"].Value, new { @class = "pointer normal-font" })
                     </div>
                     <div id="enable-friday" class="col-sm-2 col-2 no-padding no-margin">
                         @Html.CheckBox("fri", false, new { @class = "material-checkbox float-start daygroup" })
-                        @Html.Label("fri", "[[[Friday]]]", new { @class = "pointer normal-font" })
+                        @Html.Label("fri", T["Friday"].Value, new { @class = "pointer normal-font" })
                     </div>
                     <div id="enable-saturday" class="col-sm-2 col-2 no-padding no-margin">
                         @Html.CheckBox("sat", false, new { @class = "material-checkbox float-start daygroup" })
-                        @Html.Label("sat", "[[[Saturday]]]", new { @class = "pointer normal-font" })
+                        @Html.Label("sat", T["Saturday"].Value, new { @class = "pointer normal-font" })
                     </div>
                     <div class="col-sm-4 col-4 no-padding no-margin validate-error" id="weekly-day-error-container">
                         <div id="weekly-days-validator"></div>
@@ -159,16 +423,16 @@
         </div>
         <div class="col-sm-12 col-12 no-padding cls-options recurrence-field-row" id="monthly-schedule-option">
             <div class="col-sm-12 col-12 no-padding no-margin">
-                <div class="col-sm-1 col-1 no-padding recurs-label align-center margin-issue"><label>[[[Recurs]]]</label></div>
+                <div class="col-sm-1 col-1 no-padding recurs-label align-center margin-issue"><label>@T["Recurs"]</label></div>
                 <div class="col-sm-10 col-10">
                     @Html.RadioButton("monthly", " ", new { @class = "css-radio" })
-                    @Html.Label("monthly", "[[[Day]]]", new { @class = "pointer normal-font float-start mar-top notransition" })
+                    @Html.Label("monthly", T["Day"].Value, new { @class = "pointer normal-font float-start mar-top notransition" })
                     <div class="cls-day float-start"><input type="text" class="float-start change-event" id="monthly-date"></div>
-                    <label for="monthly" class="pointer normal-font float-start mar-top">[[[of every]]]</label>
+                    <label for="monthly" class="pointer normal-font float-start mar-top">@T["of every"]</label>
                     <div class="cls-day float-start">
                         <input type="text" class="change-event" id="monthly-every-x-months" />
                     </div>
-                    <label for="monthly" class="pointer normal-font float-start">[[[month(s)]]]</label>
+                    <label for="monthly" class="pointer normal-font float-start">@T["month(s)"]</label>
                 </div>
             </div>
             <div class="col-sm-12 col-12 no-padding">
@@ -176,7 +440,7 @@
                 <div class="col-sm-10 col-10">
                     <div class="float-start">
                         @Html.RadioButton("monthly", " ", new { @class = "css-radio", @id = "monthly-dow" })
-                        @Html.Label("monthly-dow", "[[[The]]]", new { @class = "pointer normal-font float-start notransition" })
+                        @Html.Label("monthly-dow", T["The"].Value, new { @class = "pointer normal-font float-start notransition" })
                     </div>
                     <div id="monthly-dow-week-container" class="i-search-fields monthly-select no-padding small-width bs-width float-start">
                         <select id="monthly-dow-week" data-width="110px" class="selectpicker schedule float-start change-event" data-size="5"></select>
@@ -185,27 +449,69 @@
                         <select id="monthly-dow-day" data-width="160px" class="selectpicker schedule float-start change-event" data-size="5"></select>
                     </div>
                     <div class="float-start">
-                        <label for="monthly-dow" class="pointer float-start normal-font button-left">[[[of every]]]</label>
+                        <label for="monthly-dow" class="pointer float-start normal-font button-left">@T["of every"]</label>
                         <div class="monthly-select top-margin float-start"><input type="text" id="monthly-dow-every-x-months" class="float-start change-event"></div>
-                        <label for="monthly-dow" class="float-start pointer normal-font button-left">[[[month(s)]]]</label>
+                        <label for="monthly-dow" class="float-start pointer normal-font button-left">@T["month(s)"]</label>
                     </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-12 no-padding">
+                <div class="col-sm-1 col-1 margin-issue"></div>
+                <div class="col-sm-10 col-10">
+                    <div class="float-start">
+                        @Html.RadioButton("monthly", " ", new { @class = "css-radio", @id = "monthly-specific-dates" })
+                        @Html.Label("monthly-specific-dates", T["Specific Dates & Months"].Value, new { @class = "pointer normal-font float-start notransition" })
+                    </div>
+                </div>
+            </div>
+            <div id="monthly-specific-dates-container" class="col-sm-12 col-12 no-padding specific-dates-container" style="display:none;">
+                <div class="col-sm-1 col-1 margin-issue"></div>
+                <div class="col-sm-10 col-10 specific-dates-direct">
+                    <div class="specific-dates-row" id="specific-dates-fixed-row">
+                        @Html.RadioButton("monthly-specific-date-mode", "fixed", new { @class = "css-radio", @id = "monthly-specific-date-fixed", @checked = "checked" })
+                        @Html.Label("monthly-specific-date-fixed", T["Day"].Value, new { @class = "pointer normal-font notransition specific-dates-radio-label" })
+                        <div class="i-search-fields specific-dates-d">
+                            <select id="monthly-specific-day" multiple data-width="100%" data-actions-box="true" data-selected-text-format="count > 2" class="selectpicker schedule change-event" data-size="6" data-live-search="true" title="@T["Select Date(s)"]" data-select-all-text="@T["Select All"]" data-deselect-all-text="@T["Deselect All"]"></select>
+                        </div>
+                        <label class="pointer normal-font specific-dates-of-label">@T["of Month(s):"]</label>
+                        <div class="i-search-fields specific-dates-dd">
+                            <select id="monthly-specific-months" multiple data-width="100%" data-actions-box="true" data-selected-text-format="count > 2" class="selectpicker schedule change-event" data-size="6" data-live-search="true" title="@T["Select Month(s)"]" data-select-all-text="@T["Select All"]" data-deselect-all-text="@T["Deselect All"]"></select>
+                        </div>
+                    </div>
+                    <div class="specific-dates-row" id="specific-dates-relative-row">
+                        @Html.RadioButton("monthly-specific-date-mode", "relative", new { @class = "css-radio", @id = "monthly-specific-date-relative" })
+                        @Html.Label("monthly-specific-date-relative", T["The"].Value, new { @class = "pointer normal-font notransition specific-dates-radio-label" })
+                        <div class="i-search-fields specific-dates-dd specific-dates-dd-week">
+                            <select id="monthly-specific-week" multiple data-width="100%" data-actions-box="true" data-selected-text-format="count > 2" class="selectpicker schedule change-event" data-size="5" title="@T["Select Week(s)"]" data-select-all-text="@T["Select All"]" data-deselect-all-text="@T["Deselect All"]"></select>
+                        </div>
+                        <div class="i-search-fields specific-dates-dd specific-dates-dd-day">
+                            <select id="monthly-specific-weekday" multiple data-width="100%" data-actions-box="true" data-selected-text-format="count > 2" class="selectpicker schedule change-event" data-size="5" title="@T["Select Day(s)"]" data-select-all-text="@T["Select All"]" data-deselect-all-text="@T["Deselect All"]"></select>
+                        </div>
+                        <label class="pointer normal-font specific-dates-of-label">@T["of Month(s):"]</label>
+                        <div class="i-search-fields specific-dates-dd">
+                            <select id="monthly-specific-months-rel" multiple data-width="100%" data-actions-box="true" data-selected-text-format="count > 2" class="selectpicker schedule change-event" data-size="6" data-live-search="true" title="@T["Select Month(s)"]" data-select-all-text="@T["Select All"]" data-deselect-all-text="@T["Deselect All"]"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-12 validate-error" id="monthly-specific-error-container" style="display:none;">
+                    <div id="monthly-specific-error"></div>
                 </div>
             </div>
         </div>
         <div class="col-sm-12 col-12 no-padding cls-options no-topmargin recurrence-field-row" id="yearly-schedule-option">
             <div class="col-sm-12 col-12 no-padding">
-                <div class="col-sm-1 col-1 no-padding recurs-label margin-issue"><label>[[[Recurs]]]</label></div>
+                <div class="col-sm-1 col-1 no-padding recurs-label margin-issue"><label>@T["Recurs"]</label></div>
                 <div class="col-sm-10 col-10">
-                    <label class="float-start normal-font mar-top">[[[Every]]]</label>
+                    <label class="float-start normal-font mar-top">@T["Every"]</label>
                     <div class="monthly-select float-start change-event"><input type="text" id="every-x-years"></div>
-                    <label class="float-start button-left normal-font mar-top">[[[year(s)]]]</label>
+                    <label class="float-start button-left normal-font mar-top">@T["year(s)"]</label>
                 </div>
             </div>
             <div class="col-sm-12 col-12 no-padding">
                 <div class="col-sm-1 col-1 margin-issue"></div>
                 <div class="col-sm-10 col-10">
                     @Html.RadioButton("yearly", " ", new { @class = "css-radio", @id = "yearly" })
-                    @Html.Label("yearly", "[[[The]]]", new { @class = "pointer normal-font float-start notransition" })
+                    @Html.Label("yearly", T["The"].Value, new { @class = "pointer normal-font float-start notransition" })
                     <div class="monthly-select float-start large-width">
                         <select id="yearly-month" class="selectpicker small-width schedule change-event" data-width="160px" data-size="5"></select>
                     </div>
@@ -216,7 +522,7 @@
                 <div class="col-sm-1 col-1 margin-issue"></div>
                 <div class="col-sm-10 col-10">
                     @Html.RadioButton("yearly", " ", new { @class = "css-radio", @id = "yearly-dow" })
-                    @Html.Label("yearly-dow", "[[[The]]]", new { @class = "pointer normal-font float-start notransition" })
+                    @Html.Label("yearly-dow", T["The"].Value, new { @class = "pointer normal-font float-start notransition" })
                     <div id="yearly-dow-week-container" class="no-margin i-search-fields float-start bs-month-width">
                         <div class="monthly-select small-width bs-width">
                             <select id="yearly-dow-week" data-width="110px" class="selectpicker float-start schedule change-event" data-size="5"></select>
@@ -228,7 +534,7 @@
                         </div>
                     </div>
                     <div id="yearly-dow-month-container" class="no-margin i-search-fields  float-start">
-                        <label class="pointer normal-font float-start button-left" for="yearly-dow">[[[of]]]</label>
+                        <label class="pointer normal-font float-start button-left" for="yearly-dow">@T["of"]</label>
                         <div class="monthly-select float-start large-width">
                             <select data-width="160px" id="yearly-dow-month" class="selectpicker float-start schedule change-event" data-size="5"></select>
                         </div>
@@ -239,12 +545,12 @@
 
         <div class="col-sm-12 col-12 no-padding recurrence-field-row" id="no-view-start">
 
-            <div class="col-sm-1 col-1 no-padding starts-label align-center margin-issue"><label class="end-label">[[[Starts on]]]</label></div>
+            <div class="col-sm-1 col-1 no-padding starts-label align-center margin-issue"><label class="end-label">@T["Starts on"]</label></div>
             <div class="col-sm-3 col-3">
                 <div class="float-start"><input type="text" class="form-control full-width" name="" id="start-date" readonly></div>
             </div>
             <input type="hidden" />
-            <div class="col-sm-7 col-7 " id="system-time">([[[Your time will be : ]]]<label class="normal-font" id="time"></label> - <label class="normal-font" id="zone"></label>)</div>
+            <div class="col-sm-7 col-7 " id="system-time">(@T["Your time will be : "]<label class="normal-font" id="time"></label> - <label class="normal-font" id="zone"></label>)</div>
             <input type="hidden" id="hour-difference" />
             <input type="hidden" id="minute-difference" />
             <div class="col-sm-12 col-12 validate-error" id="start-date-error-container">
@@ -253,23 +559,23 @@
             </div>
 
         </div>
-        <div id="time-zone" class="col-sm-12 col-12">([[[Application Time Zone:]]] @globalAppSettings.SystemSettings.TimeZone)</div>
+        <div id="time-zone" class="col-sm-12 col-12">(@T["Application Time Zone:"] @globalAppSettings.SystemSettings.TimeZone)</div>
         <div class="col-sm-12 col-12 no-padding recurrence-field-row" id="no-view-end">
-            <div class="col-sm-1 col-1 no-padding ends-label align-center margin-issue"><label>[[[Ends]]]</label></div>
+            <div class="col-sm-1 col-1 no-padding ends-label align-center margin-issue"><label>@T["Ends"]</label></div>
             <div id="schedule-end-type" class="col-sm-10 col-10 no-padding no-margin">
                 <div class="clsnever float-start">
                     @Html.RadioButton("end-type", "never", new { @class = "css-radio", @id = "no-end-date", @checked = "checked" })
-                    @Html.Label("no-end-date", "[[[Never]]]", new { @class = "pointer normal-font float-start notransition" })
+                    @Html.Label("no-end-date", T["Never"].Value, new { @class = "pointer normal-font float-start notransition" })
                 </div>
                 <div class="clsend float-start">
                     @Html.RadioButton("end-type", "endafter", new { @class = "css-radio", @id = "end-after" })
-                    @Html.Label("end-after", "[[[After]]]", new { @class = "pointer normal-font float-start notransition" })
+                    @Html.Label("end-after", T["After"].Value, new { @class = "pointer normal-font float-start notransition" })
                     <div class="float-start leftmargin top-margin" style="width:110px;"><input type="text" id="occurence-count" class="form-control float-start change-event"></div>
-                    <label for="end-after" class="pointer normal-font button-left float-start" style="padding-left:10px;">[[[Occurrences]]]</label>
+                    <label for="end-after" class="pointer normal-font button-left float-start" style="padding-left:10px;">@T["Occurrences"]</label>
                 </div>
                 <div class="clsend float-start">
                     @Html.RadioButton("end-type", "endBy", new { @class = "css-radio", @id = "endBy" })
-                    @Html.Label("endBy", "[[[On]]]", new { @class = "pointer normal-font float-start notransition" })
+                    @Html.Label("endBy", T["On"].Value, new { @class = "pointer normal-font float-start notransition" })
                     <div class="monthly-select float-start"><input type="text" class="form-control full-width float-start" name="" id="end-date" readonly></div>
                 </div>
                 <div class="clsend float-start validate-error" id="end-date-validator"></div>
@@ -290,4 +596,6 @@
     </environment>
 </body>
 </html>
+
+
 

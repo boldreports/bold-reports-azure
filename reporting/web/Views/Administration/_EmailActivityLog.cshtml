@@ -29,12 +29,12 @@
                 <input type="text" name="email-log-filter-date-range" class="form-control full-width e-control e-daterangepicker e-lib e-input e-keyboard" id="datePicker" readonly>
             </div>
             <div class="dropdown email-settings-drop-down float-start col-12">
-                @Html.DropDownList("emailEvent", ViewBag.EmailEvent  as IEnumerable<SelectListItem>, new { id = "email-event", @class = "selectpicker form-control", data_none_results_text = "[[[No results match]]]", data_size = "10", title = "[[[All Event]]]", data_live_search = "true", data_live_search_placeholder = "[[[Search]]]", })
+                @Html.DropDownList("emailEvent", ViewBag.EmailEvent  as IEnumerable<SelectListItem>, new { id = "email-event", @class = "selectpicker form-control", data_none_results_text = @T["No results match"].Value, data_size = "10", title = @T["All Event"].Value, data_live_search = "true", data_live_search_placeholder = @T["Search"].Value, })
             </div>
             <span>
-                <button type="button" id="apply-button" class="link-button btn float-start">[[[Apply]]]</button>
+                <button type="button" id="apply-button" class="link-button btn float-start">@T["Apply"]</button>
             </span>
-            <span id="reset">[[[Clear]]]</span>
+            <span id="reset">@T["Clear"]</span>
             <span class="separator float-start"></span>
             <span class="su su-synchronize float-start" id="refresh"></span>
         </div>
@@ -45,9 +45,9 @@
 </div>
 
 <script type="text/x-jsrender" id="options">
-    <span title="[[[View]]]" data-toggle="dropdown">
+    <span title="@T["View"]" data-toggle="dropdown">
         <a href="javascript:void(0);" class="email-log-info" data-email>
-            <span>[[[View]]]</span>
+            <span>@T["View"]</span>
         </a>
     </span>
 </script>
@@ -85,15 +85,15 @@
         });
         },
         columns: [
-            { field: 'Event', headerText: [[['Event']]], type: "string", width: 120, allowFiltering: false, allowSorting: true },
-            { field: 'ModifiedDateString', headerText: [[['Date']]], type: "string", width: 80, allowFiltering: false, allowSorting: true },
-            { field: 'RecipientEmail', headerText: [[['Recipient']]], type: "string", width: 120, allowFiltering: true, allowSorting: true },
-            { field: 'InitiatedBy', headerText: [[['Initiated By']]], type: "string", width: 120, allowFiltering: false, allowSorting: true },
-            { field: 'Status', headerText: [[['Status']]], type: "string", width: 80, allowFiltering: true, allowSorting: false },
+            { field: 'Event', headerText: @T["'Event'"], type: "string", width: 120, allowFiltering: false, allowSorting: true },
+            { field: 'ModifiedDateString', headerText: @T["'Date'"], type: "string", width: 80, allowFiltering: false, allowSorting: true },
+            { field: 'RecipientEmail', headerText: @T["'Recipient'"], type: "string", width: 120, allowFiltering: true, allowSorting: true },
+            { field: 'InitiatedBy', headerText: @T["'Initiated By'"], type: "string", width: 120, allowFiltering: false, allowSorting: true },
+            { field: 'Status', headerText: @T["'Status'"], type: "string", width: 80, allowFiltering: true, allowSorting: false },
             {
                 template: true,
                 allowSorting: false,
-                headerText: [[['Actions']]],
+                headerText: @T["'Actions'"],
                 templateID: "#options",
                 width: 75,
                 allowFiltering: false

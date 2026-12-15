@@ -1,4 +1,4 @@
-﻿@using System.Configuration
+@using System.Configuration
 @using Syncfusion.Server.Base.Helpers
 @model NotificationSettings
 
@@ -8,7 +8,7 @@
 
     var userDetail = (User)ViewBag.UserDetail;
     var groupList = ViewBag.GroupList;
-    ViewBag.Title = "[[[My Profile]]] - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.Title = T["My Profile"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
     var idpProfileUrl = ViewBag.IdpProfileUrl;
     var idpChangePasswordUrl = ViewBag.IdpChangePasswordUrl;
     var isProfileUpdateSuccess = ViewBag.IsProfileUpdateSuccess;
@@ -54,16 +54,16 @@
 
         window.onload = function (e) {
             if (successMessage.toLowerCase() === "true" && successMessage != null) {
-                SuccessAlert("[[[Update Profile]]]", "[[[User profile has been updated successfully.]]]", 7000);
+                SuccessAlert("@T["Update Profile"]", T["User profile has been updated successfully."], 7000);
             }
             else if (failureMessage.toLowerCase() === "true" && failureMessage != null) {
-                WarningAlert("[[[Update Profile]]]", "[[[User profile update failed.]]]", 7000);
+                WarningAlert("@T["Update Profile"]", "@T["User profile update failed."]", 7000);
             }
             else if (passwordSuccessMessage.toLowerCase() === "true" && passwordSuccessMessage != null) {
-                SuccessAlert("[[[Update Password]]]", "[[[Password has been updated successfully.]]]", 7000);
+                SuccessAlert("@T["Update Password"]", "@T["Password has been updated successfully."]", 7000);
             }
             else if (passwordFailureMessage.toLowerCase() === "true" && passwordFailureMessage != null) {
-                WarningAlert("[[[Update Password]]]", "[[[Password update failed.]]]", 7000);
+                WarningAlert("@T["Update Password"]", "@T["Password update failed."]", 7000);
             }
         }
 
@@ -114,19 +114,19 @@
 @section MainSection{
     @await Html.PartialAsync("_ProfileMenu")
     <div id="edit-profile-base-div" class="col-lg-12 col-sm-12 col-md-12 col-12 ">
-        <input type="hidden" class="page-name" data-content="[[[USER PROFILE]]]">
+        <input type="hidden" class="page-name" data-content="@T["USER PROFILE"]">
         <input type="hidden" id="user-id" value="@identityResponse.User.Email;" />
         <span id="is-aduser">@ViewBag.IsAdUser</span>
         <span id="logged-user">@ViewBag.LoggedUser</span>
         <div class="col-lg-12 col-sm-12 col-md-12 col-12 no-padding admin-page-container" id="user-profile-master">
             <div id="edit-profile-heading-div" class="d-flex justify-content-between admin-page-header">
                 <hgroup>
-                    <h1 class="section-heading page-title header mb-0 ">[[[MY PROFILE]]]</h1>
+                    <h1 class="section-heading page-title header mb-0 ">@T["MY PROFILE"]</h1>
                 </hgroup>
                 <div class="button-section">
                     @if (!ViewBag.IsAdUser)
                     {
-                        <a href="@idpChangePasswordUrl" class="link-button app-btn-link float-end edit-password" title="">[[[Change Password]]]</a>
+                        <a href="@idpChangePasswordUrl" class="link-button app-btn-link float-end edit-password" title="">@T["Change Password"]</a>
                     }
                 </div>
             </div>
@@ -140,34 +140,34 @@
                         @if (ServerAppConfig.IsSelfHosted)
                         {
                             <div class="row form-group no-padding">
-                                <label class="label-panel text-right app-textbox-label">[[[Username]]]</label>
+                                <label class="label-panel text-right app-textbox-label">@T["Username"]</label>
                                 <div class="col-sm-5 col-12 group-list">
                                     <input class="form-control disable-content" disabled="disabled" id="user-username" name="user-username" type="text" value="@userDetail.Username" autocomplete="off">
                                 </div>
                             </div>
                         }
                         <div class="row form-group no-padding line-spacing">
-                            <label class="label-panel text-right app-textbox-label">[[[First Name]]]</label>
+                            <label class="label-panel text-right app-textbox-label">@T["First Name"]</label>
                             <div class="col-sm-5 col-12 group-list">
                                 <input class="form-control disable-content" disabled="disabled" id="user-firstname" name="user-firstname" type="text" value="@userDetail.FirstName" autocomplete="off">
                             </div>
                         </div>
                         <div class="row form-group no-padding line-spacing">
                             <label class="label-panel text-right app-textbox-label">
-                                [[[Last name]]]
+                                @T["Last name"]
                             </label>
                             <div class="col-sm-5 col-12 group-list">
                                 <input class="form-control disable-content" disabled="disabled" id="user-lastname" name="user-lastname" type="text" value="@userDetail.LastName" autocomplete="off">
                             </div>
                         </div>
                         <div class="row form-group no-padding line-spacing">
-                            <label class="label-panel text-right app-textbox-label">[[[Email]]] </label>
+                            <label class="label-panel text-right app-textbox-label">@T["Email"] </label>
                             <div class="col-sm-5 col-12 group-list">
                                 <input class="form-control disable-content" disabled="disabled" id="user-email" name="user-email" type="text" value="@(userDetail.CanShowEmail ? userDetail.Email : string.Empty)" autocomplete="off">
                             </div>
                         </div>
                         <div class="row form-group no-padding line-spacing">
-                            <label class="label-panel text-right app-textbox-label mb-3">[[[Phone]]]</label>
+                            <label class="label-panel text-right app-textbox-label mb-3">@T["Phone"]</label>
                             <div class="col-sm-5 col-12 group-list mb-3">
                                 <input class="form-control disable-content" disabled="disabled" id="user-phonenumber" name="user-phonenumber" type="text" value="@userDetail.ContactNumber" autocomplete="off">
                             </div>
@@ -176,8 +176,8 @@
                 </div>
                 <div id="edit-button" class="col-sm-4 col-12 no-padding">
                     <span class="bg-info" id="id-account-link">
-                        [[[Update these details through your]]]
-                        <a href="@idpProfileUrl" id="edit-link"> @GlobalAppSettings.BrandingDisplayName [[[Account]]]</a>
+                        @T["Update these details through your"]
+                        <a href="@idpProfileUrl" id="edit-link"> @GlobalAppSettings.BrandingDisplayName @T["Account"]</a>
                     </span>
                 </div>
                 <div class="col-sm-4 col-md-4 col-lg-3 no-padding" id="message">
@@ -188,11 +188,11 @@
             {
                 if (ServerAppConfig.IsSelfHosted)
                 {
-                    <div id="azure-user-info" class="col-12 no-padding">*[[[Editing user profile except the picture is not currently supported for]]] Azure Active Directory, Windows Active Directory, Office 365, database, OAuth [[[and]]] OpenID Connect [[[accounts.]]]</div>
+                    <div id="azure-user-info" class="col-12 no-padding">*@T["Editing user profile except the picture is not currently supported for"] Azure Active Directory, Windows Active Directory, Office 365, database, OAuth @T["and"] OpenID Connect @T["accounts."]</div>
                 }
                 else
                 {
-                    <div id="azure-user-info" class="col-12 no-padding">*[[[Editing user profile except the picture is not currently supported for]]] Azure Active Directory, Office 365 [[[and]]] database [[[accounts.]]]</div>
+                    <div id="azure-user-info" class="col-12 no-padding">*@T["Editing user profile except the picture is not currently supported for"] Azure Active Directory, Office 365 @T["and"] database @T["accounts."]</div>
                 }
             }
             <div class="profile-section profile-section-second-div col-lg-12 col-md-12 col-sm-12 col-12 no-padding admin-page-body">
@@ -200,7 +200,7 @@
                     <form class="form-horizontal edit-profile-form" autocomplete="off">
                         <div class="form-group no-padding line-spacing" id="group-div">
                             <label class="label-panel text-right app-textbox-label">
-                                [[[Groups]]]
+                                @T["Groups"]
                             </label>
                             <div class="col-sm-5 col-12 group-list">
                                 @{

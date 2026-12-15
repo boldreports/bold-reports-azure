@@ -1,4 +1,4 @@
-﻿@inject ServerPrincipal _identityResponse
+@inject ServerPrincipal _identityResponse
 @{
     var gridName = ViewBag.gridName;
     var permissionData = ViewBag.Permissions;
@@ -77,25 +77,25 @@
 </div>
 
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="itemnameheader">
-    <div class="item-name">[[[Name]]]</div>
+    <div class="item-name">@T["Name"]</div>
 </script>
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="descriptionheader">
-    <div class="item-header">[[[Description]]]</div>
+    <div class="item-header">@T["Description"]</div>
 </script>
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="categoryheader">
-    <div class="item-header">[[[Category]]]</div>
+    <div class="item-header">@T["Category"]</div>
 </script>
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="ownerheader">
-    <div class="item-header">[[[Owner]]]</div>
+    <div class="item-header">@T["Owner"]</div>
 </script>
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="last-modified-header">
-    <div class="item-header">[[[Last Modified]]]</div>
+    <div class="item-header">@T["Last Modified"]</div>
 </script>
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="data-rows-header">
-    <div class="item-header">[[[Data Rows]]]</div>
+    <div class="item-header">@T["Data Rows"]</div>
 </script>
 @*<script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="data-status-header">
-        <div class="item-header">[[[Data Refresh Status]]]</div>
+        <div class="item-header">@T["Data Refresh Status"]</div>
     </script>*@
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="description">
     <div class="item-description grid-content" title="{{:~renderDoubleQuotes(Description)}}" data-bs-toggle="tooltip" data-bs-placement="top">
@@ -160,7 +160,7 @@
     <div class="dropdown">
         {{if ItemType != "@((int)ItemType.Datasource)" || (@(Convert.ToBoolean(showDatasourceContextMenu).ToString().ToLower()) == true)}}
         {{if ItemType != "@((int)ItemType.Dataset)" || (@(Convert.ToBoolean(showDatasetContextMenu).ToString().ToLower()) == true)}}
-        <span class="dropdown-toggle option-icon" title="[[[Actions]]]" data-bs-toggle="dropdown">
+        <span class="dropdown-toggle option-icon" title="@T["Actions"]" data-bs-toggle="dropdown">
             <i class="su su-options"></i>
         </span>
         {{/if}}
@@ -172,7 +172,7 @@
         <li>
             <a href="#" title="" ispublic="{{:IsPublic}}" data-itemtype="{{:ItemType}}" data-item-id="{{:Id}}" data-item-type="@(gridName)" data-name="{{:Name}}" class="get-link option-click prevent-default-action" data-url="{{:~fileUrlEncode(Id)}}">
                 <i class="su su-link"></i>
-                <span>[[[Get Link]]]</span>
+                <span>@T["Get Link"]</span>
             </a>
         </li>
         {{/if}}
@@ -182,17 +182,17 @@
         <li>
             @*<a href="@UrlHelper.GenerateUrl(" ItemDownload", "Download" , "FileRender" , null, RouteTable.Routes, HttpContext.Current.Request.RequestContext, false)/{{:ItemTypeString}}/{{:Name}}" title="">
             <i class="su su-download"></i>
-            <span>[[[Download Report]]]</span>
+            <span>@T["Download Report"]</span>
             </a>
             {{else ItemType=="@((int)ItemType.Report)" }}
             <a href="@UrlHelper.GenerateUrl(" DashboardDownload", "Download" , "FileRender" , null, RouteTable.Routes, HttpContext.Current.Request.RequestContext, false)/{{:CategoryName}}/{{:Name}}" title="">
             <i class="su su-download"></i>
-            <span>[[[Download Dashboard]]]</span>
+            <span>@T["Download Dashboard"]</span>
             </a>
             {{else}}*@
             @*<a href="@UrlHelper.GenerateUrl(" ItemDownload", "Download" , "FileRender" , null, RouteTable.Routes, HttpContext.Current.Request.RequestContext, false)/{{:ItemTypeString}}/{{:Name}}" title="">
             <i class="su su-download"></i>
-            <span>[[[Download]]]</span>
+            <span>@T["Download"]</span>
             </a>*@
         </li>
         {{/if}}
@@ -202,18 +202,18 @@
         {{if (@(permissionData[ItemType.Report].ToString().ToLower()) == true && ItemType == "@((int)ItemType.Dataset)")}}
         {{if @(Convert.ToBoolean(showDatasetCreateReport).ToString().ToLower()) == true }}
         <li>
-            <a href="@Url.Action("ReportDesigner","Designer")?datasetId={{:Id}}" target="_blank" class="create-dashboard-using-datasource" title="[[[Create report using this Dataset]]]" data-itemname="{{:Name}}" data-item-id="{{:Id}}">
+            <a href="@Url.Action("ReportDesigner","Designer")?datasetId={{:Id}}" target="_blank" class="create-dashboard-using-datasource" title="@T["Create report using this Dataset"]" data-itemname="{{:Name}}" data-item-id="{{:Id}}">
                 <i class="su su-nav-report"></i>
-                <span>[[[Create Report]]]</span>
+                <span>@T["Create Report"]</span>
             </a>
         </li>
         <li role="separator" class="divider"></li>
         {{/if}}
         {{if @(Convert.ToBoolean(showDatasetCreateReportPart).ToString().ToLower()) == true }}
         <li>
-            <a href="@Url.Action("ReportPart","Designer")?datasetId={{:Id}}" target="_blank" class="create-report-part-using-dataset" title="[[[Create report part using this Dataset]]]" data-itemname="{{:Name}}" data-item-id="{{:Id}}">
+            <a href="@Url.Action("ReportPart","Designer")?datasetId={{:Id}}" target="_blank" class="create-report-part-using-dataset" title="@T["Create report part using this Dataset"]" data-itemname="{{:Name}}" data-item-id="{{:Id}}">
                 <i class="su su-report-part"></i>
-                <span>[[[Create Report Part]]]</span>
+                <span>@T["Create Report Part"]</span>
             </a>
         </li>
         <li role="separator" class="divider"></li>
@@ -228,7 +228,7 @@
         <li>
             <a href="@downloadDatasetUrl/{{:ItemType}}/{{:Id}}/{{:Name}}" id="download-dataset">
                 <i class="su su-download"></i>
-                <span>[[[Download Dataset]]]</span>
+                <span>@T["Download Dataset"]</span>
             </a>
         </li>
         {{/if}}
@@ -236,6 +236,7 @@
         {{/if}}
         {{/if}}
 
+        {{if !IsLocked}}
         {{if CanWrite}}
         {{if ~checkMobile()}}
         {{if ItemType == "@((int)ItemType.Dataset)"}}
@@ -243,10 +244,11 @@
         <li>
             <a href="@Url.Action("DatasetDesigner","Reports")/{{:Name}}" title="" target="_blank">
                 <i class="su su-edit"></i>
-                <span>[[[Edit Dataset]]]</span>
+                <span>@T["Edit Dataset"]</span>
             </a>
         </li>
         <li role="separator" class="divider"></li>
+        {{/if}}
         {{/if}}
         {{/if}}
         {{/if}}
@@ -259,7 +261,7 @@
         <li>
             <a href="#" title="" class="refresh-history prevent-default-action" data-itemname="{{:Name}}" data-item-id="{{:Id}}" data-itemtype="{{:ItemType}}">
                 <i class="su su-refresh-history"></i>
-                <span>[[[Refresh History]]]</span>
+                <span>@T["Refresh History"]</span>
             </a>
         </li>
         <li role="separator" class="divider"></li>
@@ -275,7 +277,7 @@
         <li>
             <a href="#" title="" class="change-datasource prevent-default-action" data-itemname="{{:Name}}" data-item-id="{{:Id}}" data-action="ChangeDataSource">
                 <i class="su su-copy"></i>
-                <span>[[[Change Data source]]]</span>
+                <span>@T["Change Data source"]</span>
             </a>
         </li>
         <li role="separator" class="divider"></li>
@@ -295,7 +297,7 @@
         <li>
             <a href="#" class="item-permissions prevent-default-action" title="" data-itemname="{{:Name}}" data-item-id="{{:Id}}">
                 <i class="su su-manage-permission"></i>
-                <span>[[[Sharing Permissions]]]</span>
+                <span>@T["Sharing Permissions"]</span>
             </a>
         </li>
          {{if ItemType == "@((int)ItemType.Dataset)" || ItemType == "@((int)ItemType.Datasource)"}}
@@ -312,7 +314,7 @@
         <li>
             <a href="#" class="version-button prevent-default-action" title="" data-itemname="{{:Name}}" data-item-id="{{:Id}}">
                 <i class="su su-versions"></i>
-                <span>[[[Version History]]]</span>
+                <span>@T["Version History"]</span>
             </a>
         </li>
         {{/if}}
@@ -328,7 +330,7 @@
         <li>
             <a href="#" class="open-info option-click" data-item-name="{{:Name}}" data-description="{{:~renderDoubleQuotes(Description)}}" data-item-id="{{:Id}}" data-createdByDisplayName="{{:CreatedByDisplayName}}" data-createdDate="{{:CreatedDate}}" data-modifiedByFullName="{{:ModifiedByFullName}}" data-modifiedDate="{{:ModifiedDate}}" data-categoryName="{{:CategoryName}}" data-isDraft="{{:IsDraft}}" data-itemType="{{:ItemType}}" id="item-info-option">
                 <i class="su su-info"></i>
-                <span>[[[Info]]]</span>
+                <span>@T["Info"]</span>
             </a>
         </li>
         {{/if}}
@@ -336,41 +338,43 @@
         {{/if}}
         {{/if}}
 
+        {{if !IsLocked}}
         {{if CanWrite}}
         {{if ~checkMobile()}}
         {{if ItemType == "@((int)ItemType.Dataset)"}}
         {{if (@(Convert.ToBoolean(showDatasetEditAsXml).ToString().ToLower()) == true)}}
         <li role="separator" class="divider"></li>
         <li>
-            <a href="@Url.Action("EditDataSetAsXML","Reports")/{{:Name}}" title="" target="_blank">
+            <a href="@Url.Action("EditDataSetAsXML", "Reports")/{{:Name}}?itemId={{:Id}}" title="" target="_blank">
                 <i class="su su-embed"></i>
-                <span>[[[Edit as XML]]]</span>
+                <span>@T["Edit as XML"]</span>
             </a>
         </li>
         {{/if}}
         {{/if}}
         {{/if}}
         {{/if}}
+         {{/if}}
         
         {{if ~checkMobile()}}
         {{if CanWrite || CanDelete || ItemType=="@((int)ItemType.Report)"}}
         {{/if}}
         {{/if}}
-        {{if CanWrite}}
+        {{if CanWrite && !IsLocked}}
         {{if ~checkMobile()}}
         {{if ItemType=="@((int)ItemType.Report)"}}
         <li role="separator" class="divider"></li>
         <li>
             <a href="#" title="" class="item-edit prevent-default-action" data-item-id="{{:Id}}">
                 <i class="su su-edit"></i>
-                <span>[[[Update Report]]]</span>
+                <span>@T["Update Report"]</span>
             </a>
         </li>
         @*{{else}}
         <li>
             <a href="#" title="" class="item-edit" data-item-id="{{:Id}}">
                 <i class="su su-edit"></i>
-                <span>[[[Update]]]</span>
+                <span>@T["Update"]</span>
             </a>
         </li>*@
         {{/if}}
@@ -382,44 +386,40 @@
         <li>
             <a href="#" title="" class="update-datasource" data-item-id="{{:Id}}">
                 <i class="su su-datasource"></i>
-                <span>[[[Update Data Source(s)]]]</span>
+                <span>@T["Update Data Source(s)"]</span>
             </a>
         </li>
         {{/if}}
         {{/if}}
         {{/if}}*@
 
-        {{if !IsLocked}}
         {{if ~checkMobile()}}
         {{if CanWrite}}
         {{if ItemType=="@((int)ItemType.Datasource)"}}
         {{if (@(Convert.ToBoolean(showDatasourceEditAsXml).ToString().ToLower()) == true)}}
         <li>
-            <a href="@Url.Action("EditDataSourceAsXML","DataSources")/{{:Name}}" title="" target="_blank">
+            <a href="@Url.Action("EditDataSourceAsXML", "DataSources")/{{:Name}}?itemId={{:Id}}" title="" target="_blank">
                 <i class="su su-embed"></i>
-                <span>[[[Edit as XML]]]</span>
+                <span>@T["Edit as XML"]</span>
             </a>
         </li>
-        {{/if}}
         {{/if}}
         {{/if}}
         {{/if}}
         {{/if}}
 
-        {{if !IsLocked}}
-        {{if (~checkMobile() && CanWrite && ItemType!="@((int)ItemType.Datasource)")}}
+        {{if (~checkMobile() && CanWrite && !IsLocked && ItemType!="@((int)ItemType.Datasource)")}}
         {{if (@(Convert.ToBoolean(showDatasetUpdate).ToString().ToLower()) == true)}}
         <li role="separator" class="divider"></li>
         <li>
             <a href="#" title="" class="item-edit prevent-default-action" data-item-id="{{:Id}}">
                 <i class="su su-edit"></i>
-                <span>[[[Update]]]</span>
+                <span>@T["Update"]</span>
             </a>
         </li>
         {{/if}}
         {{/if}}
-        {{/if}}
-        {{if !IsLocked}}
+
         {{if ~checkMobile()}}
         {{if CanWrite}}
         {{if ItemType=="@((int)ItemType.Datasource)"}}
@@ -427,14 +427,14 @@
         <li>
             <a href="#" title="" class="item-edit-datasource prevent-default-action" data-item-id="{{:Id}}">
                 <i class="su su-edit"></i>
-                <span>[[[Update]]]</span>
+                <span>@T["Update"]</span>
             </a>
         </li>
         {{/if}}
         {{/if}}
         {{/if}}
         {{/if}}
-        {{/if}}
+
         {{if ~checkMobile()}}
         {{if CanDelete}}
         {{if ItemType == "@((int)ItemType.Dataset)"}}
@@ -442,24 +442,24 @@
                  <li role="separator" class="divider"></li>
         {{/if}}
         {{/if}}
-        {{if (@(Convert.ToBoolean(showDatasourceDelete).ToString().ToLower()) == true || @(Convert.ToBoolean(showDatasetDelete).ToString().ToLower()) == true)}}
-        <li>
             {{if ItemType=="@((int)ItemType.Datasource)"}}
             {{if (@(Convert.ToBoolean(showDatasourceDelete).ToString().ToLower()) == true)}}
+            <li>
             <a href="#" title="" class="item-delete prevent-default-action" data-itemtype="{{:ItemType}}" data-item-id="{{:Id}}" data-name="{{:Name}}" data-datasource-type="{{:DatasourceType}}">
                 <i class="su su-delete"></i>
-                <span>[[[Delete]]]</span>
+                <span>@T["Delete"]</span>
             </a>
+            </li>
             {{/if}}
             {{else}}
             {{if (@(Convert.ToBoolean(showDatasetDelete).ToString().ToLower()) == true)}}
+            <li>
             <a href="#" title="" class="item-delete prevent-default-action" data-itemtype="{{:ItemType}}" data-item-id="{{:Id}}" data-name="{{:Name}}">
                 <i class="su su-delete"></i>
-                <span>[[[Delete]]]</span>
+                <span>@T["Delete"]</span>
             </a>
-            {{/if}}
-            {{/if}}
         </li>
+        {{/if}}
         {{/if}}
         {{/if}}
         {{/if}}
@@ -482,52 +482,52 @@
         <div>
             {{if ScheduleStatus=="@((int)ScheduleStatus.Success)"}}
             <div>
-                <span data-bs-toggle="tooltip" data-bs-placement="top" title="[[[Successful at]]] {{:LastAttemptAt}}">
-                    [[[Successful at]]] {{:LastAttemptAt}}
+                <span data-bs-toggle="tooltip" data-bs-placement="top" title="@T["Successful at"]">
+                    @T["Successful at"] {{:LastAttemptAt}}
                 </span>
             </div>
             {{else ScheduleStatus=="@((int)ScheduleStatus.Fail)"}}
             <div>
-                <span data-bs-toggle="tooltip" data-bs-placement="top" title="[[[Failure at]]] {{:LastAttemptAt}}">
-                    [[[Failure at]]] {{:LastAttemptAt}}
+                <span data-bs-toggle="tooltip" data-bs-placement="top" title="@T["Failure at"]">
+                    @T["Failure at"] {{:LastAttemptAt}}
                 </span>
                 {{if LastSuccessfulAttemptAt != null}}
                 <div>
-                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="[[[Last successful at]]] {{:LastSuccessfulAttemptAt}}">
-                        [[[Last successful at]]] {{:LastSuccessfulAttemptAt}}
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@T["Last successful at"]">
+                        @T["Last successful at"] {{:LastSuccessfulAttemptAt}}
                     </span>
                 </div>
                 {{else}}
                 <div>
-                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="[[[No successful refreshes]]]">
-                        [[[No successful refreshes]]]
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="@T["No successful refreshes"]">
+                        @T["No successful refreshes"]
                     </span>
                 </div>
                 {{/if}}
             </div>
             {{else}}
             <div>
-                <span data-bs-toggle="tooltip" data-bs-placement="top" title="[[[Not refreshed yet]]]">
-                    [[[Not refreshed yet]]]
+                <span data-bs-toggle="tooltip" data-bs-placement="top" title="@T["Not refreshed yet"]">
+                    @T["Not refreshed yet"]
                 </span>
             </div>
             {{/if}}
         </div>
         {{else}}
         <div>
-            <span class="label label-success live-connection">[[[Live Connection]]]</span>
+            <span class="label label-success live-connection">@T["Live Connection"]</span>
         </div>
         {{/if}}
     </script>*@
-<div id="ItemAction" title="[[[Item Actions]]]" class="no-padding"></div>
+<div id="ItemAction" title="@T["Item Actions"]" class="no-padding"></div>
 <div><iframe id="hiddeniframe" src="" style="display:none"></iframe></div>
 <input type="hidden" id="applauncherinputhidden" style="width:0;margin:0;border:0;height:0; display:inherit" />
 
 <!-- Toolbar Button Templates for Grid -->
 <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="copy-template">
-    <button class="e-toolbar-button" id="copyToolbarButton" title="[[[Copy Reports]]]" onclick="handleBulkCopyButtonClick(); return false;" style="display:none;">
+    <button class="e-toolbar-button" id="copyToolbarButton" title="@T["Copy Reports"]" onclick="handleBulkCopyButtonClick(); return false;" style="display:none;">
         <span class="e-button-icon su su-copy"></span>
-        <span class="e-button-text">[[[Copy]]]</span>
+        <span class="e-button-text">@T["Copy"]</span>
     </button>
 </script>
 
@@ -588,7 +588,7 @@
             enableRowHover: true,
             columns: [
                 {
-                    headerText: "[[[Name]]]",
+                    headerText: "@T["Name"]",
                     template: true,
                     headerTemplateID: "#itemnameheader",
                     templateID: "#itemname",
@@ -599,7 +599,7 @@
                     allowFiltering: true
                 },
                 {
-                    headerText: "[[[Description]]]",
+                    headerText: "@T["Description"]",
                     width: (gridName == "datasources" || gridName == "datasets")  ? 70 : 120,
                     template: true,
                     headerTemplateID: "#descriptionheader",
@@ -610,7 +610,7 @@
                     visible: ("@isMobile.ToString().ToLower()" == "false" && (window.innerWidth > 1040))
                 },
                 {
-                    headerText: "[[[Category]]]",
+                    headerText: "@T["Category"]",
                     width: 70,
                     field: "CategoryName",
                     headerTemplateID: "#categoryheader",
@@ -621,7 +621,7 @@
                     type: "string"
                 },
                 {
-                    headerText: "[[[Owner]]]",
+                    headerText: "@T["Owner"]",
                     width: (window.innerWidth > 1200) ? 70 : 50,
                     headerTemplateID: "#ownerheader",
                     field: "CreatedByDisplayName",
@@ -632,7 +632,7 @@
                     type: "string"
                 },
                 {
-                    headerText: "[[[Last Modified]]]",
+                    headerText: "@T["Last Modified"]",
                     width: (gridName == "datasources" || gridName == "datasets") ? 50 : 70,
                     field: "ModifiedDate",
                     visible: ("@isMobile.ToString().ToLower()" == "false" && (window.innerWidth > 1200)),
@@ -642,7 +642,7 @@
                     allowFiltering: false
                 },
                 @*{
-                    headerText: "[[[Data Refresh Status]]]",
+                    headerText: "@T["Data Refresh Status"]",
                     width: 70,
                     field: "ModifiedDate",
                     visible: ("@isMobile.ToString().ToLower()" == "false" && (window.innerWidth > 1200) && (gridName == "datasources")),
