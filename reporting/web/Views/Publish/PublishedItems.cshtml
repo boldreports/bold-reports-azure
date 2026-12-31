@@ -1,0 +1,195 @@
+@using Syncfusion.Server.Base.Helpers
+
+@{
+    var globalAppSettings = _globalAppSettings;
+    ViewBag.Title = T["Published Resources"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.HelpSiteUrl = GlobalAppSettings.GetHelpSiteUrl(HelpSiteUrlNames.ManagePublishedReports);
+    var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
+    var isHideGuidInUrl = ServerAppConfig.IsHideGuidInUrl;
+}
+
+@section MainSection{
+    <environment include="Development,CloudDevelopment">
+        <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/published-items.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/published-items.css")" crossorigin="anonymous" />
+        <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/published-items.js" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/scripts/published-items.js")" crossorigin="anonymous"></script>
+    </environment>
+    <environment exclude="Development,CloudDevelopment">
+        <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/published-items.min.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/published-items.min.css")" crossorigin="anonymous" />
+        <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/published-items.min.js" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/scripts/published-items.min.js")" crossorigin="anonymous"></script>
+    </environment>
+    <script nonce="@Context.Items["ScriptNonce"]">
+        var publishedItemDetails = @Json.Serialize(ViewBag.PublishedItemDetails);
+        var synchronizeSitesUrl = "@Url.Action("SynchronizePublishedItem", "Publish")";
+        var synchronizeScopeAvailabilityUrl = "@Url.Action("GetSynchronizeScopeAvailability", "Publish")";
+        var removePublishedItemUrl = "@Url.Action("RemovePublishedItem", "Publish")";
+    </script>
+
+    @await Html.PartialAsync("../Shared/_TopHeaderSection", new ViewDataDictionary(ViewData) { { "PageHeader", T["PUBLISHED RESOURCES"].Value } })
+    <div id="base-container" class="col-12 admin-page-container ">
+        <div id="user-list-container" class="list col-12 admin-page-body">
+            <div id="search-area" class="float-end">
+                <input type="text" class="float-start no-margin" id="search-published-items" placeholder="@T["Search resources"]" />
+                <span class="su su-inner-close close-icon float-end no-margin" id="clear-search" title="@T["Clear search"]"></span>
+                <span class="su su-search search-user float-end no-margin" title="@T["Search"]"></span>
+            </div>
+            <div class="col-12 no-padding ">
+                <div class="control-section">
+                    <div class="content-wrapper">
+                        <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="options">
+                            <div class="dropdown">
+                                <span class="dropdown-toggle option-icon" title="@T["Actions"]" data-bs-toggle="dropdown">
+                                    <span class="su su-options"> </span>
+                                </span>
+                                <ul class="dropdown-menu" role="menu">
+                                    {{if PublishJobHistory[0].Status == "Failed" || PublishJobHistory[0].Status == "Success"}}
+                                    @if (ServerAppConfig.IsSelfHosted)
+                                    {
+                                    <li class="menu-group">
+                                        <a href="#" title="@T["Synchronize"]" id="synchronize-report">
+                                            <i class="su su-synchronize"></i>
+                                            <span class="menu-text">@T["Synchronize"]</span>
+                                        </a>
+                                    </li>
+                                    }
+                                    {{/if}}
+                                    <li class="menu-group">
+                                        <a href="#" title="@T["Info"]" id="published-report-info">
+                                            <i class="su su-info"></i>
+                                            <span class="menu-text">@T["Info"]</span>
+                                        </a>
+                                    </li>
+                                    <li class="menu-group">
+                                        <a href="#" title="@T["Publish History"]" id="publish-history">
+                                            <i class="su su-versions"></i>
+                                            <span class="menu-text">@T["Publish History"]</span>
+                                        </a>
+                                    </li>
+                                    <li role="separator" class="divider"></li>
+                                    <li class="menu-group">
+                                        <a href="#" title="@T["Remove"]" id="published-report-remove-confirmation">
+                                            <i class="su su-delete"></i>
+                                            <span class="menu-text">@T["Remove"]</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </script>
+                        <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="dashboard-template">
+                            <div class="item-dashboard grid-content" title="{{:Name}}" data-bs-toggle="tooltip" data-bs-placement="top">
+                                {{if @(Convert.ToBoolean(isHideGuidInUrl).ToString().ToLower()) == true }}
+                                <span><a class="grid-content" href="@Url.Action("Reports", "Reports")/{{:SourceCategoryName}}/{{:Name}}" target="_blank">{{:Name}}</a></span>
+                                {{else}}
+                                <span><a class="grid-content" href="@Url.Action("Reports", "Reports")/{{:ItemId}}/{{:SourceCategoryName}}/{{:Name}}" target="_blank">{{:Name}}</a></span>
+                                {{/if}}
+                            </div>
+                        </script>
+                        <script nonce="@Context.Items["ScriptNonce"]" type="text/x-jsrender" id="status-template">
+                            {{if PublishJobHistory[0].Status == "Started"}}
+                            <div class="item-dashboard grid-content" title="@T["Started"]" data-bs-toggle="tooltip" data-bs-placement="top">
+                                <span>@T["Started"]</span>
+                            </div>
+                            {{else PublishJobHistory[0].Status == "InProgress"}}
+                            <div class="item-dashboard grid-content" title="@T["In Progress"]" data-bs-toggle="tooltip" data-bs-placement="top">
+                                <span>@T["In Progress"]</span>
+                            </div>
+                            {{else PublishJobHistory[0].Status == "Success"}}
+                            <div class="item-dashboard grid-content" title="@T["Success"]" data-bs-toggle="tooltip" data-bs-placement="top">
+                                <span>@T["Success"]</span>
+                            </div>
+                            {{else}}
+                            <div class="item-dashboard grid-content" title="@T["Failed"]" data-bs-toggle="tooltip" data-bs-placement="top">
+                                <span>@T["Failed"]</span>
+                            </div>
+                            {{/if}}
+                        </script>
+                        <script nonce="@Context.Items["ScriptNonce"]" id="grouping-synchronize-template" type="text/x-jsrender">
+                            {{:key}}
+                            @if (ServerAppConfig.IsSelfHosted)
+                            {
+                            <button class="btn display-none synchronize-button" id="synchronize-report-button"><i class="su su-synchronize synchronize-icon-container"></i>@T["Synchronize"]</button>
+                            }
+                        </script>
+                        <div id="PublishItemGrid"></div>
+                        @await Html.PartialAsync("_PublishHistory")
+                        @await Html.PartialAsync("_PublishInfo")
+                        <div id="publish-remove-container" class="display-none">
+                            <div class="col-lg-12 modal-header">
+                                <div class="col-lg-11 col-11 col-sm-11 col-md-11 no-padding">
+                                    <span class="header-icon col-1 no-padding"><i class="su su-delete"></i></span>
+                                    <span class="modal-title popup-title schedule-popup-title ellipsis col-lg-11 col-11 col-sm-11 col-md-11 no-padding" data-bs-toggle="tooltip" data-bs-placement="bottom" data-container="body"><b>@T["Remove Published Report"]</b></span>
+                                </div>
+                                <div class="col-lg-1 col-1 col-sm-1 col-md-1 no-padding">
+                                    <a href="#" title="@T["Close"]" class="popup-close float-end" id="remove-confirmation-close-link"><span class="su su-close"></span></a>
+                                </div>
+                            </div>
+                            <div class="col-lg-12 modal-body">
+                                <p>
+                                    Are you sure you want to remove the published report?<br /><br />
+                                    <b>Note:</b> Removing the published report does not remove the report in the published site.
+                                </p>
+                            </div>
+                            <div class="col-lg-12 modal-footer">
+                                <input type="button" id="remove-confirmation-close-button" class="app-button app-secondary-button float-end app-btn-secondary popup-close" value="@T["No"]" tabindex="-1" />
+                                <input type="button" id="remove-published-report" class="app-button app-critical-action-button float-end popup-close app-btn-danger" value="@T["Yes"]" tabindex="-1" />
+                            </div>
+                        </div>
+                        <div id="synchronize-confirmation-container" class="display-none">
+                            @if (ServerAppConfig.IsSelfHosted)
+                            {
+                            <div class="col-lg-12 modal-header">
+                                <div class="col-lg-11 col-11 col-sm-11 col-md-11 no-padding">
+                                    <span class="header-icon col-1 no-padding"><i class="su su-synchronize"></i></span>
+                                    <span class="modal-title popup-title schedule-popup-title ellipsis col-lg-11 col-11 col-sm-11 col-md-11 no-padding" data-bs-toggle="tooltip" data-bs-placement="bottom" data-container="body"><b>@T["Synchronize Published Report"]</b></span>
+                                </div>
+                                <div class="col-lg-1 col-1 col-sm-1 col-md-1 no-padding">
+                                    <a href="#" title="@T["Close"]" class="popup-close float-end" id="synchronize-confirmation-close-link"><span class="su su-close"></span></a>
+                                </div>
+                            </div>
+                            <div class="col-lg-12 modal-body">
+                                <p id="synchronize-confirmation-message">
+                                    @T["Are you sure you want to synchronize the report changes with other sites? Please select the synchronization scope below."]
+                                </p>
+                                <div class="synchronize-scope-group">
+                                    <div class="synchronize-scope-option">
+                                        <input type="checkbox" name="synchronize-scope-option" id="synchronize-scope-all" class="css-checkbox synchronize-scope-checkbox" value="all" checked />
+                                        <label for="synchronize-scope-all" class="checkbox-btn-label synchronize-scope-label">
+                                            <span class="synchronize-scope-title">@T["All (Report, Datasets, and Data Sources)"]</span>
+                                            <span class="synchronize-scope-description">@T["Overwrites the report and all dependent datasets and data sources."]</span>
+                                        </label>
+                                    </div>
+                                    <div class="synchronize-scope-option">
+                                        <input type="checkbox" name="synchronize-scope-option" id="synchronize-scope-report-only" class="css-checkbox synchronize-scope-checkbox" value="report-only" />
+                                        <label for="synchronize-scope-report-only" class="checkbox-btn-label synchronize-scope-label">
+                                            <span class="synchronize-scope-title">@T["Report Only"]</span>
+                                            <span class="synchronize-scope-description">@T["OverWrites only the report layout. Datasources and datasets remain unchanged."]</span>
+                                        </label>
+                                    </div>
+                                    <div class="synchronize-scope-option">
+                                        <input type="checkbox" name="synchronize-scope-option" id="synchronize-scope-dataset-only" class="css-checkbox synchronize-scope-checkbox" value="dataset-only" />
+                                        <label for="synchronize-scope-dataset-only" class="checkbox-btn-label synchronize-scope-label">
+                                            <span class="synchronize-scope-title">@T["Dataset Only"]</span>
+                                            <span class="synchronize-scope-description">@T["Overwrites shared datasets across environments."]</span>
+                                        </label>
+                                    </div>
+                                    <div class="synchronize-scope-option">
+                                        <input type="checkbox" name="synchronize-scope-option" id="synchronize-scope-datasource-only" class="css-checkbox synchronize-scope-checkbox" value="datasource-only" />
+                                        <label for="synchronize-scope-datasource-only" class="checkbox-btn-label synchronize-scope-label">
+                                            <span class="synchronize-scope-title">@T["Data Source Only"]</span>
+                                            <span class="synchronize-scope-description">@T["Overwrites data sources, including connection strings and credentials."]</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div id="synchronize-scope-validation" class="synchronize-scope-validation display-none">@T["Please select at least one option to synchronize."]</div>
+                            </div>
+                            <div class="col-lg-12 modal-footer">
+                                <input type="button" id="synchronize-confirmation-close-button" class="app-button app-secondary-button float-end app-btn-secondary popup-close" value=@T["No"] tabindex="-1" />
+                                <input type="button" id="synchronize-confirmation-submit" class="app-button app-primary-button app-btn-primary e-primary float-end popup-close" value=@T["Sync"] tabindex="-1" />
+                            </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

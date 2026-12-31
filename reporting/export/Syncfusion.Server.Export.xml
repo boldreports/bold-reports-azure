@@ -1,0 +1,444 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Syncfusion.Server.Export</name>
+    </assembly>
+    <members>
+        <member name="M:Syncfusion.Server.Export.Controllers.ExportController.Export(Syncfusion.Server.Export.Models.ApiExportRequest)">
+            <summary>
+            Handles an export request from a dependent service and returns the rendered report wrapped in an <see cref="T:Syncfusion.Server.Export.Models.ApiExportResponse"/>.
+            </summary>
+            <param name="exportRequest">
+            The combined request body containing the schedule content, the caller's data response context, and the username.
+            </param>
+            <returns>An <see cref="T:Syncfusion.Server.Export.Models.ApiExportResponse"/> containing the exported report memory stream and status information.</returns>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Controllers.ExportController.ValidateServiceToken(System.String)">
+            <summary>
+            Validates signature and lifetime of the token (same signing key as the JwtBearer setup in Startup).
+            Returns null when the token is missing or invalid.
+            </summary>
+        </member>
+        <member name="F:Syncfusion.Server.Export.Enums.MessageBrokerType.Kafka">
+            <summary>
+            Apache Kafka message broker.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Extensions.ApplicationBuilderExtensions.DefaultLicenseInitializationForExport">
+            <summary>
+            License validation from Build team.
+            Note: This is the only line of license-initialization code needed in the Export service. The Export service has no UI, so it does not need to set the ReportDesigner / ReportViewer helper licenses — those would require types that are not part of the export-only package set.
+            </summary>
+        </member>
+        <member name="T:Syncfusion.Server.Export.Helpers.ExportHelpers">
+            <summary>
+            Provides helper utilities for export operations.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.CancelExport">
+            <summary>
+            Cancels the currently running report writer export (if any), e.g. when the export must stop early due to a timeout.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.ApplyExportPassword(BoldReports.Writer.ReportWriter,System.String,Syncfusion.Server.Base.DataClasses.ExportType)">
+            <summary>
+            Applies the token-encrypted export password to the writer options of the format being exported.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.CaptureExecutionInfo(BoldReports.Writer.ExportCompletedEventArgs,Syncfusion.Server.Base.DataClasses.DataResponse,System.String)">
+            <summary>
+            Captures the export timing log and the serialized execution information from the writer's completion event.
+            The writer disposes the execution info right after the event, so it is serialized here.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.LoadCustomStyleSheets(BoldReports.Writer.ReportWriter,Syncfusion.Server.Base.DataClasses.ScheduleContent)">
+            <summary>
+            Loads custom style sheets from the reporting server or fallback file path.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.ConfigureDataOptions(BoldReports.Writer.ReportWriter)">
+            <summary>
+            Configures the data options on the report writer when time-out is provided.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.SetInitialCulture(BoldReports.Writer.ReportWriter)">
+            <summary>
+            Sets the initial culture/locale on the report writer based on system settings.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.LoadCustomFontsAsync(BoldReports.Writer.ReportWriter,Syncfusion.Server.Base.DataClasses.ScheduleContent)">
+            <summary>
+            Loads the configured custom fonts (or font directory base path) into the report writer.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.GetResourcesPath">
+            <summary>
+            Resolves the resources path used by the report writer.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.GetAppDataFolderPathAsync">
+            <summary>
+            Resolves the application data folder path used as the root for export helpers.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.ConfigureBrowserExport(BoldReports.Writer.ReportWriter,System.String)">
+            <summary>
+            Configures the export resources based on the available browser/phantomjs binaries.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.ConfigureAppDomain">
+            <summary>
+            Resolves the application domain URL used for loading scripts in non-default browser modes.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.ConfigureExportDependentScripts(BoldReports.Writer.ReportWriter,System.String)">
+            <summary>
+            Loads the export scripts based on slot (dev/production), environment, and application domain.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.ConfigureCommonReportSettings(BoldReports.Writer.ReportWriter,System.Collections.Generic.Dictionary{System.String,System.String})">
+            <summary>
+            Applies common report writer settings (locale, virtual evaluation, page splitting, extended attributes, security).
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.SetReportServerCredentialAsync(BoldReports.Writer.ReportWriter,System.String)">
+            <summary>
+            Sets the report server credential based on configured user-based filter type.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.UpdateCategoryPathAsync(System.Object)">
+            <summary>
+            Resolves the category path (with parent sub-categories) for the given item details.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.SetReportCulture(BoldReports.Writer.ReportWriter,System.String)">
+            <summary>
+            Sets the report culture based on system and localization language.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.GetExportFormat(BoldReports.Writer.ReportWriter,Syncfusion.Server.Base.DataClasses.ReportExportType,Syncfusion.Server.Base.DataClasses.DataResponse)">
+            <summary>
+            Determines the writer format and adjusts the data response file name based on the export type.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportHelpers.SaveExportStreamAsync(System.IO.MemoryStream,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Exports a report from viewer cache data asynchronously.
+            This method processes viewer-based exports using cached report data and settings from DataArray.
+            </summary>
+            <param name="reportStream">The MemoryStream containing the exported report</param>
+            <param name="exportQueueId">The export queue ID for the export</param>
+            <param name="reportId">The report ID for the export</param>
+            <param name="tenantId">The tenant ID for the export</param>
+            <param name="cancellationToken">Cancellation token for async operations</param>
+            <returns>A MemoryStream containing the exported report</returns>
+        </member>
+        <member name="T:Syncfusion.Server.Export.Helpers.ExportQueueMessage">
+            <summary>
+            Message envelope for queued export requests.
+            Published to Kafka topic.
+            Contains all data needed by consumer to execute export and track it.
+            </summary>
+        </member>
+        <member name="T:Syncfusion.Server.Export.Helpers.ExportSettings">
+            <summary>
+            Handles deserialization and application of export settings to a ReportWriter instance.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportSettings.ConfigureExportSettings(BoldReports.Writer.ReportWriter,System.Collections.Generic.Dictionary{System.String,System.Object},BoldReports.Writer.WriterFormat)">
+            <summary>
+            Applies viewer export settings from the ViewerExportData dictionary to the ReportWriter instance.
+            This method deserializes the JSON export setup and applies all format-specific options.
+            </summary>
+            <param name="reportWriter">The ReportWriter instance to configure</param>
+            <param name="viewerExportData">The viewer export data dictionary containing "exportSetup" JSON</param>
+            <param name="exportFormat">The target export format (PDF, Excel, Word, etc.)</param>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Helpers.ExportSettings.ConfigureCommonOptions(BoldReports.Writer.ReportWriter,BoldReports.Web.ReportViewer.Internal.ExportSetupOptions)">
+            <summary>
+            Applies common options that apply to all export formats.
+            </summary>
+        </member>
+        <member name="T:Syncfusion.Server.Export.Helpers.ServerTokenValidator">
+            <summary>
+            Validates the encrypted <c>X-Server-Token</c> header used for service-to-service calls.
+            </summary>
+        </member>
+        <member name="T:Syncfusion.Server.Export.Models.ApiExportRequest">
+            <summary>
+            Represents the combined request body sent to the export service endpoint,
+            containing both the schedule content and an existing data response context.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.ScheduleContent">
+            <summary>
+            Gets or sets the schedule content describing the report to export.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.DataResponse">
+            <summary>
+            Gets or sets the data response passed from the caller to carry state
+            (e.g. IsNoData) back through the export pipeline.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.IsApiCall">
+            <summary>
+            Gets or sets a value indicating whether the export was triggered from an API call.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.LocalizationLanguage">
+            <summary>
+            Gets or sets the localization language to use during export.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.CustomAttributeResponse">
+            <summary>
+            Gets or sets the custom attribute key-value pairs for the requesting user.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.ExportParameters">
+            <summary>
+            Gets or sets the list of report parameters for the scheduled export.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.UserName">
+            <summary>
+            Gets or sets the username of the user initiating the export.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.UserId">
+            <summary>
+            Gets or sets the user id of the user initiating the export.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.ReportId">
+            <summary>
+            Gets or sets the report id of the user initiating the export.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.ExportFormat">
+            <summary>
+            Gets or sets the report export type of the user initiating the export.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.ViewerExportData">
+            <summary>
+            Gets or sets the viewer export data of the user initiating the export.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.CancellationToken">
+            <summary>
+            Gets or sets the cancellation token for the user initiating the export.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.ExportType">
+            <summary>
+            Gets or sets the export type to render. When null, the format is taken from <c>ScheduleContent.ReportExportTypeId</c>.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportRequest.EncryptedExportPassword">
+            <summary>
+            Gets or sets the token-encrypted password to protect the exported document with (API exports with password-protected file settings).
+            </summary>
+        </member>
+        <member name="T:Syncfusion.Server.Export.Models.ApiExportResponse">
+            <summary>
+            Represents the response returned by the export API, including the exported file as a byte array
+            along with status and message information.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportResponse.ApiStatus">
+            <summary>
+            Gets or sets a value indicating whether the API call itself was processed successfully.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportResponse.Status">
+            <summary>
+            Gets or sets a value indicating the status of the underlying export request.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportResponse.StatusMessage">
+            <summary>
+            Gets or sets the status message describing the outcome of the export operation.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportResponse.FileContent">
+            <summary>
+            Gets or sets the exported report content as a byte array.
+            Newtonsoft.Json serializes this as a base64-encoded string over the wire.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportResponse.FileExtension">
+            <summary>
+            Gets or sets the file extension of the exported report (e.g., ".pdf", ".xlsx").
+            Determined based on the export format selected for the report export operation.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportResponse.MimeType">
+            <summary>
+            Gets or sets the MIME type of the exported report (e.g., "application/pdf", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet").
+            Used by clients to properly handle file downloads and content type headers.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportResponse.ResolvedExportFileName">
+            <summary>
+            Gets or sets the file name finalised by the report writer for this export
+            (see <c>DataResponse.ResolvedExportFileName</c>). Empty when the report does not define one.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportResponse.IsNoData">
+            <summary>
+            Gets or sets a value indicating whether the exported report has no data.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportResponse.ExportExecutionLog">
+            <summary>
+            Gets or sets the export timing log captured from the report writer.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportResponse.ExportExecutionInfo">
+            <summary>
+            Gets or sets the serialized execution information captured from the report writer.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Models.ApiExportResponse.ReportErrorMessage">
+            <summary>
+            Gets or sets the last error the report writer raised while rendering.
+            </summary>
+        </member>
+        <member name="T:Syncfusion.Server.Export.Services.Messaging.GenericMessageProducer`1">
+            <summary>
+            A generic producer that uses MassTransit to publish messages of type <typeparamref name="T"/>.
+            </summary>
+            <typeparam name="T">The message type to be produced. Must be a class.</typeparam>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Services.Messaging.GenericMessageProducer`1.#ctor(MassTransit.IPublishEndpoint)">
+            <summary>
+            A generic producer that uses MassTransit to publish messages of type <typeparamref name="T"/>.
+            </summary>
+            <typeparam name="T">The message type to be produced. Must be a class.</typeparam>
+        </member>
+        <member name="T:Syncfusion.Server.Export.Services.Messaging.IMessageProducer`1">
+            <summary>
+            Generic message producer interface. Sink for a single message type on a
+            specific topic.
+            </summary>
+            <typeparam name="T">Message contract type. Must be a class.</typeparam>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Services.Messaging.IMessageProducer`1.ProduceAsync(`0,System.Threading.CancellationToken)">
+            <summary>Produces a message onto the bound topic.</summary>
+        </member>
+        <member name="T:Syncfusion.Server.Export.Services.Messaging.IMessagingService">
+            <summary>
+            Broker-aware publish facade. Mirrors the BDS reference design —
+            delegates the actual transport choice to an
+            <see cref="T:Syncfusion.Server.Export.Services.Messaging.IProducerClientFactory"/>.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Services.Messaging.IMessagingService.PublishAsync``1(System.String,``0,System.Threading.CancellationToken)">
+            <summary>
+            Publishes <paramref name="message"/> on the broker destination named
+            <paramref name="topic"/>.
+            </summary>
+            <typeparam name="T">Message contract type. Must be a class.</typeparam>
+            <param name="topic">Topic id to publish onto.</param>
+            <param name="message">Strongly-typed payload.</param>
+            <param name="cancellationToken">Token to cancel the asynchronous publish.</param>
+        </member>
+        <member name="T:Syncfusion.Server.Export.Services.Messaging.IProducerClientFactory">
+            <summary>
+            Factory responsible for creating / retrieving message producer clients.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Services.Messaging.IProducerClientFactory.GetOrCreateProducerClient``1(System.String)">
+            <summary>
+            Gets or creates a producer client for the supplied type and topic.
+            </summary>
+            <typeparam name="T">Message contract type. Must be a class.</typeparam>
+            <param name="topicId">Topic identifier used to configure the producer.</param>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Services.Messaging.Kafka.BootstrapServers">
+            <summary>
+            Gets the list of Kafka brokers to connect to.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Services.Messaging.Kafka.SaslUsername">
+            <summary>
+            Gets the SASL username for authentication.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Services.Messaging.Kafka.SaslPassword">
+            <summary>
+            Gets the SASL password for authentication.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Services.Messaging.KafkaMessageProducer`1.ProduceAsync(`0,System.Threading.CancellationToken)">
+            <summary>
+            Produces (sends) a message to the Kafka topic asynchronously.
+            </summary>
+            <param name="message">The message to produce.</param>
+            <param name="cancellationToken">A cancellation token to cancel the operation, if needed.</param>
+            <returns>A task that represents the asynchronous produce operation.</returns>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Services.Messaging.MessageBrokerConfig.Broker">
+            <summary>
+            Gets the name of the message broker provider.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Services.Messaging.MessageBrokerConfig.RetryCount">
+            <summary>
+            Gets the number of times to retry a failed operation.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Services.Messaging.MessageBrokerConfig.RetryInterval">
+            <summary>
+            Gets the interval between retry attempts.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Services.Messaging.MessageBrokerConfig.Kafka">
+            <summary>
+            Gets the Kafka configuration settings.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Services.Messaging.MessageBrokerConfig.PubSubTopic">
+            <summary>
+            Gets or sets the Pub/Sub configuration settings used by the message broker.
+            </summary>
+        </member>
+        <member name="T:Syncfusion.Server.Export.Services.Messaging.MessageBrokerConfigAccessor">
+            <summary>
+            Static accessor holding the most recent <see cref="T:Syncfusion.Server.Export.Services.Messaging.MessageBrokerConfig"/>
+            instance so the Consumer / Producer code (which may not have a DI scope
+            inside MassTransit's hosted service) can resolve broker config and
+            topic names.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Services.Messaging.MessageBrokerConfigAccessor.Current">
+            <summary>
+            Gets or sets the most recently bound <see cref="T:Syncfusion.Server.Export.Services.Messaging.MessageBrokerConfig"/>.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Services.Messaging.PubSubTopic.ExportNotificationsId">
+            <summary>
+            The topic name used for publishing the report export notification messages.
+            </summary>
+        </member>
+        <member name="P:Syncfusion.Server.Export.Services.Messaging.PubSubTopic.ExportQueueId">
+            <summary>
+            The topic name used for subscribing the report viewer export messages.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Services.Producer.ExportProducer.Dispose">
+            <summary>
+            Releases resources held by this instance.
+            </summary>
+        </member>
+        <member name="M:Syncfusion.Server.Export.Services.Producer.ExportProducer.Dispose(System.Boolean)">
+            <summary>
+            Releases resources held by this instance.
+            </summary>
+            <param name="disposing">True when called from <see cref="M:Syncfusion.Server.Export.Services.Producer.ExportProducer.Dispose"/>;
+            false when called from the finalizer.</param>
+        </member>
+    </members>
+</doc>

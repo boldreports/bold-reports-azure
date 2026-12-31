@@ -1,0 +1,152 @@
+﻿@using Syncfusion.Server.Base.Helpers
+
+@{
+    Layout = null;
+    var globalAppSettings = _globalAppSettings;
+    var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
+}
+
+<!DOCTYPE html>
+<head>
+    <script nonce="@Context.Items["ScriptNonce"]">
+        var getActiveSitesUrl = "@Url.Action("GetAllActiveTenantsForPublish", "Publish")";
+        var getUsersPermissionUrl = "@Url.Action("GetUsersWithCreatePermission", "Publish")";
+        var getDatasourceUrl = "@Url.Action("GetDataSources", "Publish")";
+        var getDatasetUrl = "@Url.Action("GetDataSets", "Publish")";
+        var publishReportUrl = "@Url.Action("PublishReportItem", "Publish")";
+        var validatePublishItemUrl = "@Url.Action("ValidatePublishItem", "Publish")";
+        var getExternalSitesUrl = "@Url.Action("GetExternalSites", "Publish")";
+    </script>
+    <environment include="Development,CloudDevelopment">
+        <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/publish-report.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/publish-report.css")" crossorigin="anonymous" />
+        <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/publish-report.js" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/scripts/publish-report.js")" crossorigin="anonymous"></script>
+    </environment>
+    <environment exclude="Development,CloudDevelopment">
+        <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/publish-report.min.js" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/scripts/publish-report.min.js")" crossorigin="anonymous"></script>
+        <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/publish-report.min.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/publish-report.min.css")" crossorigin="anonymous" />
+    </environment>
+
+</head>
+<body>
+    <div id="publish-site-content" class="col-12 no-padding" style="display:none">
+        <div id="publish-base-container" style="display:none">
+            <div class="col-6 publish-container">
+                <div class="external-dropdown-site">
+                    <label id="internal-publish-label">@T["Publish to these sites"]:</label>
+                    <label class="external-dropdown" id="external-publish-label" style="display:none">@T["Publish to external sites"]:</label>
+                    <div id="active-sites-dropdown" class="i-search-fields d-flex align-items-center">
+                        <select id="multiselect-dropdown" class="selectpicker" data-size="5" multiple data-actions-box="true" data-none-results-text="@T["No results match"]" title="@T["Select Sites"]" data-hide-disabled="true" data-live-search="true"></select>
+                        <span class="input-group-btn" id="add-external-sites" style="display:none">
+                            <button id="get-external-sites-detail" class="btn btn-default" type="button" data-bs-placement="right" title="@T["Add external sites"]" data-bs-toggle="tooltip">
+                                <span class="su-add"></span>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+                <span id="active-sites-validation" class="validation-message text"></span>
+                <label>@T["Category name"]</label>
+                <input id="publish-category-name" autocomplete.="off" class="form-control" placeholder="@T["Category name"]" maxlength="255" autofocus>
+                <span id="publish-category-validation" class="validation-message text publish-validation-message publish-category-validation"></span>
+                <div id="publish-plugin-validation" class="validation-message text"></div>
+                <label>@T["Report name"]</label>
+                <input id="publish-report-name" class="form-control" maxlength="253" disabled>
+                <span id="publish-resource-permission-validation" class="validation-message text publish-validation-message publish-permission-validation"></span>
+                <div id="use-source-name-checkbox">
+                    <input type="checkbox" id="use-source-name" class="material-checkbox" />
+                    <input name="use-source-name" type="hidden" value="false">
+                    <label for="use-source-name" data-bs-toggle="tooltip" data-bs-placement="bottom" data-container="#use-source-name-checkbox" title="@T["On enabling this, if a report, data source, or dataset with the same name exists in the destination site, publishing will fail."]">@T["Use source report, data source and dataset name."]</label>
+                </div>
+                <div id="use-mapping-option-checkbox">
+                    <input type="checkbox" id="use-mapping-option" class="material-checkbox" disabled />
+                    <input name="use-mapping-option" type="hidden" value="false">
+                    <label for="use-mapping-option" data-bs-toggle="tooltip" data-bs-placement="bottom" data-container="#use-mapping-option-checkbox" title="@T["Map the data source and dataset to the destination site when items with the same name already exist. This option is available only when Source Name is selected."]">@T["Map to existing data source and dataset in the destination site."]</label>
+                </div>
+                <label>@T["Report description"]</label>
+                <textarea id="publish-report-descrition" autocomplete="off" class="form-control" placeholder="@T["Write description of report."]" maxlength="1024" rows="3"> </textarea>
+                <div id="publish-report-checkbox">
+                    @Html.CheckBox("publish-report-edit", new { @class = "material-checkbox" })
+                    @Html.Label("publish-report-edit", T["Lock report editing in published site."].Value, new { @class = "toggle-space" })
+                </div>
+                <div id="publish-datasource-checkbox">
+                    @Html.CheckBox("publish-datasource-edit", new { @class = "material-checkbox" })
+                    @Html.Label("publish-datasource-edit", T["Lock data source editing in published site."].Value, new { @class = "toggle-space" })
+                </div>
+                <div id="publish-dataset-checkbox">
+                    @Html.CheckBox("publish-dataset-edit", new { @class = "material-checkbox" })
+                    @Html.Label("publish-dataset-edit", T["Lock dataset editing in published site."].Value, new { @class = "toggle-space" })
+                </div>
+            </div>
+            <div class="col-6 publish-info">
+                <h5>@T["Sites:"]</h5>
+                <p>@T["Choose the sites you want to publish the report to."]</p>
+                <h5>@T["Category name:"]</h5>
+                <p>@T["An existing category will be used if one is present in the destination site. Otherwise, a new category will be created in the destination site according to the name entered in this field."]</p>
+                <h5>@T["Owner:"]</h5>
+                <p>@T["The report will be created in the destination site with an owner who has permission to create reports, data sources, datasets and categories."]</p>
+                <div class="advanced-info">
+                    <p>@T["If you want to publish the report for a specific user, click on "]<b>@T["Advanced"]</b>@T[" and choose the user you want."]
+                </div>
+            </div>
+        </div>
+        <div id="publish-advanced-container" class="col-12 no-padding" style="display: none">
+            <div class="selected-sites col-6" id="selected-sites-list">
+            </div>
+            <div class="col-6 advanced-page-container" id="advanced-page-container">
+                <label>@T["Select the report owner for the destination site."]</label>
+                <div class="users-list">
+                    <select id="user-selected" class="primary-select form-control" data-size="5" data-live-search="true"></select>
+                </div>
+                <label>@T["Category name"]</label>
+                <input id="advanced-category-name" autocomplete="off" class="form-control" placeholder="@T["Category name"]" maxlength="255" autofocus>
+                <span id="advanced-category-validation" class="validation-message text publish-validation-message publish-category-validation"></span>
+                <div id="advanced-plugin-validation" class="validation-message text"></div>
+                <label>@T["Report name"]</label>
+                <input id="advanced-report-name" class="form-control" maxlength="253" disabled>
+                <span id="advanced-resource-permission-validation" class="validation-message text publish-validation-message publish-permission-validation"></span>
+                <div id="advanced-source-name-checkbox">
+                    <input type="checkbox" id="advanced-source-name" class="material-checkbox" />
+                    <input name="advanced-source-name" type="hidden" value="false">
+                    <label for="advanced-source-name" data-bs-toggle="tooltip" data-bs-placement="bottom" data-container="#advanced-source-name-checkbox" title="@T["On enabling this, if a report, data source, or dataset with the same name exists in the destination site, publishing will fail."]">@T["Use source report, data source and dataset name."]</label>
+                </div>
+                    <div id="advanced-mapping-option-checkbox">
+                        <input type="checkbox" id="advanced-mapping-option" class="material-checkbox" ng-model="p.UseMappingOption" ng-disabled="!p.UseSourceItemName" />
+                        <input name="advanced-mapping-option" type="hidden" value="false" ng-model="p.UseMappingOption">
+                        <label for="advanced-mapping-option" data-bs-toggle="tooltip" data-bs-placement="bottom" data-container="#advanced-mapping-option-checkbox" title="@T["Map the data source and dataset to the destination site when items with the same name already exist. This option is available only when Source Name is selected."]">@T["Map to existing data source and dataset in the destination site."]</label>
+                    </div>
+                <label>@T["Report description"]</label>
+                <textarea id="advanced-report-descrition" autocomplete="off" class="form-control" placeholder="@T["Write description of report."]" maxlength="1024"></textarea>
+                <div>
+                    <div id="advanced-report-checkbox">
+                        <input type="checkbox" id="advanced-report-edit" class="material-checkbox" />
+                        <input name="advanced-report-edit" type="hidden" value="false">
+                        <label for="advanced-report-edit">@T["Lock report editing in published site"] </label>
+                    </div>
+                    <label>@T["Select data sources that you want to lock from editing in the destination site."]</label>
+                    <div id="selected-datasources" class="selectpicker dropup">
+                        <select id="datasource-list-dropdown" class="form-control" title="@T["Select data sources"]" multiple="" data-size="5" data-actions-box="true" data-live-search="true" style="display: none"></select>
+                    </div>
+                    <label>@T["Select datasets that you want to lock from editing in the destination site."]</label>
+                    <div id="selected-datasets" class="selectpicker dropup">
+                        <select id="dataset-list-dropdown" class="form-control" title="@T["Select datasets"]" multiple="" data-size="5" data-actions-box="true" data-live-search="true" style="display: none"></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="publish-select-site-container" class="col-12" style="display:none">
+          
+            <div class="site-content-container first-label">
+                <input type="radio" name="publish-site" class="css-radio" checked="checked" id="internal-site" onclick="selectPublishType('@PublishType.Internal')" />
+                <label for="internal-site" class="app-radio-label normal-font">@T["Internal Site"]</label>
+                <br />
+                <p class="site-content">@T["Allows you to publish the report to the sites created in the same server."]</p>
+            </div>
+            <div class="site-content-container">
+                <input type="radio" name="publish-site" class="css-radio" id="external-site" onclick="selectPublishType('@PublishType.External')" />
+                <label for="external-site" class="app-radio-label normal-font">@T["External Site"]</label>
+                <br />
+                <p class="site-content">@T["Allows you to publish the report to the sites created in other servers."]</p>
+            </div>
+        </div>
+    </div>
+</body>
+

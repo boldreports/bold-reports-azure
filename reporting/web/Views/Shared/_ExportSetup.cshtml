@@ -1,0 +1,268 @@
+@using Syncfusion.Server.Base.DataClasses
+@using System.Reflection
+@using Microsoft.AspNetCore.Html
+
+@*
+    Shared partial used by both the Export Report dialog (_ExportItem.cshtml) and the
+    Schedule Recipients dialog (_ScheduleRecipients.cshtml). Renders the Export Setup
+    section (header, enable checkbox, accordion) and a card for each section on the
+    ApiExportSetup contract.
+
+    Behaviour, markup, validation and the data-* attribute contract MUST stay in sync
+    with exportsetup.js (the shared JavaScript module). The two together form the
+    single source of truth for Export Setup rendering and behavior.
+
+    Sections/fields are discovered from the existing ApiExportSetup contract by reflection
+    so new contract properties are rendered automatically.
+*@
+@functions {
+    private static readonly string[] PasswordProperties = { "PasswordToProtect", "PasswordToEdit" };
+    private static readonly Dictionary<string, string[]> OptionOverrides = new Dictionary<string, string[]>
+    {
+        { "CommonSettings.ImageQuality", new[] { "Low", "Medium", "High" } }
+    };
+    private static readonly Dictionary<string, string> OptionDefaults = new Dictionary<string, string>
+    {
+        { "ExcelSettings.SaveType", "XLSX" },
+        { "WordSettings.SaveType", "Docx" }
+    };
+    // ExportSetup property -> export format checkbox value (null = always visible)
+    private static readonly Dictionary<string, string> SectionFormats = new Dictionary<string, string>
+    {
+        { "CommonSettings", null }, { "SecuritySettings", null },
+        { "PdfSettings", "PDF" }, { "ExcelSettings", "Excel" }, { "WordSettings", "Word" },
+        { "HtmlSettings", "HTML" }, { "PowerPointSettings", "PPT" }, { "CsvSettings", "CSV" }, { "XmlSettings", "XML" }
+    };
+
+    // Tab order used by the tabbed layout (Export Report dialog)
+    private static readonly string[] TabOrder = { "CommonSettings", "SecuritySettings", "PdfSettings", "ExcelSettings", "WordSettings", "HtmlSettings", "PowerPointSettings", "CsvSettings", "XmlSettings" };
+
+    private string Localize(string key) => T[key].Value;
+
+    private string TabLabel(string key) => key switch
+    {
+        "CommonSettings" => Localize("General"),
+        "SecuritySettings" => Localize("Security"),
+        "PdfSettings" => "PDF",
+        "ExcelSettings" => "Excel",
+        "WordSettings" => "Word",
+        "HtmlSettings" => "HTML",
+        "PowerPointSettings" => "PowerPoint",
+        "CsvSettings" => "CSV",
+        "XmlSettings" => "XML",
+        _ => Localize(Humanize(key))
+    };
+
+    private static string Humanize(string name) => System.Text.RegularExpressions.Regex.Replace(name, "(?<=[a-z0-9])(?=[A-Z])", " ");
+
+    private string SectionTitle(string key) => key switch
+    {
+        "CommonSettings" => Localize("Common Settings"),
+        "SecuritySettings" => Localize("Security Settings"),
+        "PdfSettings" => Localize("PDF Settings"),
+        "ExcelSettings" => Localize("Excel Settings"),
+        "WordSettings" => Localize("Word Settings"),
+        "HtmlSettings" => Localize("HTML Settings"),
+        "PowerPointSettings" => Localize("PPT Settings"),
+        "CsvSettings" => Localize("CSV Settings"),
+        "XmlSettings" => Localize("XML Settings"),
+        _ => Localize(Humanize(key))
+    };
+
+    private string FieldLabel(string section, string prop) => Localize((section + "." + prop) switch
+    {
+        "SecuritySettings.EnableProtection" => "Enable Password Protection",
+        "SecuritySettings.PasswordToProtect" => "Owner Password",
+        "SecuritySettings.PasswordToEdit" => "Edit Password",
+        _ => Humanize(prop)
+    });
+
+    private HtmlString RenderField(string section, PropertyInfo p)
+    {
+        var path = section + "." + p.Name;
+        var type = Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType;
+        var label = FieldLabel(section, p.Name);
+        var encodedLabel = System.Net.WebUtility.HtmlEncode(label);
+        var sb = new System.Text.StringBuilder();
+        var elementId = "es-" + section + "-" + p.Name;
+        if (type == typeof(bool))
+        {
+            var fullWidth = section == "PdfSettings" && p.Name == "EnableComplexScript";
+            sb.Append($"<div class=\"{(fullWidth ? "col-12" : "col-md-6")} es-field es-checkbox-field\"><label class=\"es-bool\"><input type=\"checkbox\" id=\"{elementId}\" class=\"css-radio es-bool-input\" data-es-section=\"{section}\" data-es-prop=\"{p.Name}\" data-es-type=\"bool\" /><span class=\"es-bool-label\">{encodedLabel}</span></label></div>");
+        }
+        else
+        {
+            string[] options = OptionOverrides.TryGetValue(path, out var o) ? o : (type.IsEnum ? Enum.GetNames(type) : null);
+            var isCsvChoice = section == "CsvSettings" && (p.Name == "FieldDelimiter" || p.Name == "Qualifier");
+            var fieldLabel = section == "CsvSettings" && p.Name == "Qualifier" ? Localize("Text Qualifier") : label;
+            sb.Append($"<div class=\"{(isCsvChoice ? "col-12" : "col-md-6")} es-field\"><label class=\"parameter-label\" for=\"{elementId}\">{System.Net.WebUtility.HtmlEncode(fieldLabel)}</label>");
+            if (isCsvChoice)
+            {
+                var isQualifier = p.Name == "Qualifier";
+                sb.Append($"<div class=\"es-csv-choice\"><select id=\"{elementId}\" class=\"es-dropdown es-csv-dropdown selectpicker form-control\" data-es-section=\"{section}\" data-es-prop=\"{p.Name}\" data-es-type=\"string\" data-size=\"5\">");
+                if (isQualifier)
+                {
+                    sb.Append($"<option value=\"&quot;\" data-preview=\"&quot;\" selected>{System.Net.WebUtility.HtmlEncode(Localize("Double Quotes"))}</option>");
+                    sb.Append($"<option value=\"&#39;\" data-preview=\"&#39;\">{System.Net.WebUtility.HtmlEncode(Localize("Single Quotes"))}</option>");
+                    sb.Append($"<option value=\"\" data-preview=\"\">{System.Net.WebUtility.HtmlEncode(Localize("None"))}</option>");
+                }
+                else
+                {
+                    sb.Append($"<option value=\",\" data-preview=\",\" selected>{System.Net.WebUtility.HtmlEncode(Localize("Comma"))}</option>");
+                    sb.Append($"<option value=\"&#9;\" data-preview=\"&#9;\">{System.Net.WebUtility.HtmlEncode(Localize("Tab"))}</option>");
+                    sb.Append($"<option value=\";\" data-preview=\";\">{System.Net.WebUtility.HtmlEncode(Localize("Semicolon"))}</option>");
+                    sb.Append($"<option value=\"|\" data-preview=\"|\">{System.Net.WebUtility.HtmlEncode(Localize("Pipe"))}</option>");
+                }
+                sb.Append("</select>");
+                var previewLabel = Localize(isQualifier ? "Text qualifier character" : "Field delimiter character");
+                sb.Append($"<input type=\"text\" class=\"form-control es-csv-preview\" value=\"{(isQualifier ? "&quot;" : ",")}\" readonly aria-label=\"{System.Net.WebUtility.HtmlEncode(previewLabel)}\" />");
+                sb.Append("</div>");
+            }
+            else
+            {
+                if (options != null)
+                {
+                    sb.Append($"<select id=\"{elementId}\" class=\"es-dropdown selectpicker form-control\" data-es-section=\"{section}\" data-es-prop=\"{p.Name}\" data-es-type=\"enum\" data-size=\"5\">");
+                    foreach (var option in options)
+                    {
+                        var optionLabel = Localize(Humanize(option));
+                        if (optionLabel.Length > 0)
+                        {
+                            optionLabel = char.ToUpperInvariant(optionLabel[0]) + optionLabel.Substring(1);
+                        }
+                        optionLabel = System.Net.WebUtility.HtmlEncode(optionLabel);
+                        var selected = OptionDefaults.TryGetValue(path, out var defaultOption) && option == defaultOption
+                            ? " selected"
+                            : string.Empty;
+                        var enumValueAttribute = type.IsEnum
+                            ? $" data-enum-value=\"{Convert.ToInt64(Enum.Parse(type, option))}\""
+                            : string.Empty;
+                        sb.Append($"<option value=\"{option}\"{selected}{enumValueAttribute}>{optionLabel}</option>");
+                    }
+                    sb.Append("</select>");
+                }
+                else if (PasswordProperties.Contains(p.Name))
+                {
+                    var togglePasswordLabel = System.Net.WebUtility.HtmlEncode(Localize("Toggle password visibility"));
+                    sb.Append($"<div class=\"es-password\"><input type=\"password\" autocomplete=\"new-password\" id=\"{elementId}\" class=\"form-control\" data-es-section=\"{section}\" data-es-prop=\"{p.Name}\" data-es-type=\"string\" /><button type=\"button\" class=\"es-toggle-password su su-eye\" aria-label=\"{togglePasswordLabel}\" title=\"{togglePasswordLabel}\" aria-pressed=\"false\"></button></div>");
+                }
+                else if (type == typeof(string))
+                {
+                    sb.Append($"<input type=\"text\" id=\"{elementId}\" class=\"form-control\" data-es-section=\"{section}\" data-es-prop=\"{p.Name}\" data-es-type=\"string\" />");
+                }
+                else
+                {
+                    var isWordSpacing = section == "WordSettings" && (p.Name == "TopSpacing" || p.Name == "BottomSpacing");
+                    var value = isWordSpacing ? " value=\"1.00\"" : "";
+                    if (isWordSpacing)
+                    {
+                        sb.Append($"<div class=\"es-number-stepper\"><input type=\"number\" step=\"0.25\" min=\"1\"{value} id=\"{elementId}\" class=\"form-control\" data-es-section=\"{section}\" data-es-prop=\"{p.Name}\" data-es-type=\"number\" />");
+                        sb.Append($"<button type=\"button\" class=\"es-number-stepper-button es-number-stepper-down\" data-es-step=\"-0.25\" aria-label=\"{System.Net.WebUtility.HtmlEncode(Localize("Decrease"))} {encodedLabel}\" title=\"{System.Net.WebUtility.HtmlEncode(Localize("Decrease"))} {encodedLabel}\"><span class=\"es-number-stepper-arrow es-number-stepper-arrow-down\" aria-hidden=\"true\"></span></button>");
+                        sb.Append($"<button type=\"button\" class=\"es-number-stepper-button es-number-stepper-up\" data-es-step=\"0.25\" aria-label=\"{System.Net.WebUtility.HtmlEncode(Localize("Increase"))} {encodedLabel}\" title=\"{System.Net.WebUtility.HtmlEncode(Localize("Increase"))} {encodedLabel}\"><span class=\"es-number-stepper-arrow es-number-stepper-arrow-up\" aria-hidden=\"true\"></span></button></div>");
+                    }
+                    else
+                    {
+                        sb.Append($"<input type=\"number\" step=\"any\"{value} id=\"{elementId}\" class=\"form-control\" data-es-section=\"{section}\" data-es-prop=\"{p.Name}\" data-es-type=\"number\" />");
+                    }
+                }
+            }
+            sb.Append("</div>");
+        }
+        return new HtmlString(sb.ToString());
+    }
+
+    private static IEnumerable<PropertyInfo> SectionProperties(PropertyInfo section) =>
+        section.PropertyType.GetProperties(BindingFlags.Public | BindingFlags.Instance);
+}
+
+@{
+    // TabbedLayout = true renders the settings as tabs (Export Report dialog). The enable switch
+    // (#export-setup-enable) is then rendered by the host view. Default keeps the accordion used by
+    // the Schedule Recipients dialog.
+    var tabbed = ViewData["TabbedLayout"] as bool? ?? false;
+    var exportSections = typeof(ApiExportSetup).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+        .Where(section => SectionFormats.ContainsKey(section.Name) && SectionProperties(section).Any())
+        .ToList();
+    if (tabbed)
+    {
+        exportSections = exportSections.OrderBy(section => Array.IndexOf(TabOrder, section.Name)).ToList();
+    }
+}
+<div class="@(tabbed ? "export-setup-container es-tabbed" : "col-sm-12 col-12 export-setup-container")" id="export-setup-container">
+    @if (!tabbed)
+    {
+        <div class="es-header">
+            <div class="es-toggle">
+                <input type="checkbox" id="export-setup-enable" class="css-radio" />
+                <label for="export-setup-enable" class="clslab pointer normal-font notransition">@T["Export Settings"]</label>
+            </div>
+        </div>
+    }
+    <div id="export-setup-sections" style="display:none">
+        @if (tabbed)
+        {
+            <div class="es-tabs" role="tablist">
+                @foreach (var tabSection in exportSections)
+                {
+                    var tabFormat = SectionFormats[tabSection.Name];
+                    var tabActive = tabSection.Name == "CommonSettings";
+                    <button type="button" role="tab" id="es-tab-@tabSection.Name" class="es-tab @(tabActive ? "active" : "")" data-es-tab="@tabSection.Name" data-es-format="@tabFormat" aria-controls="es-section-@tabSection.Name" aria-selected="@(tabActive ? "true" : "false")" tabindex="@(tabActive ? "0" : "-1")" style="@(tabFormat != null ? "display:none" : "")">@TabLabel(tabSection.Name)</button>
+                }
+            </div>
+        }
+        @foreach (var exportSection in exportSections)
+        {
+            var props = SectionProperties(exportSection).ToList();
+            var firstPropertyName = exportSection.Name == "PdfSettings" ? "EnableComplexScript" : null;
+            if (firstPropertyName != null)
+            {
+                var firstProperty = props.FirstOrDefault(property => property.Name == firstPropertyName);
+                if (firstProperty != null)
+                {
+                    props.Remove(firstProperty);
+                    props.Insert(0, firstProperty);
+                }
+            }
+            var format = SectionFormats[exportSection.Name];
+            var expanded = exportSection.Name == "CommonSettings";
+            var cardHidden = tabbed ? !expanded : format != null;
+            <div class="es-card @(tabbed ? "es-panel" : "")" id="es-section-@exportSection.Name" data-es-section="@exportSection.Name" data-es-format="@format" role="@(tabbed ? "tabpanel" : null)" aria-labelledby="@(tabbed ? "es-tab-" + exportSection.Name : null)" style="@(cardHidden ? "display:none" : "")">
+                @if (!tabbed)
+                {
+                    <button type="button" class="es-card-header @(expanded ? "" : "collapsed")" data-bs-toggle="collapse" data-bs-target="#es-body-@exportSection.Name" aria-controls="es-body-@exportSection.Name" aria-expanded="@(expanded ? "true" : "false")">
+                        <span class="es-card-title">@SectionTitle(exportSection.Name)</span>
+                        <span class="su su-angle-right es-chevron"></span>
+                    </button>
+                }
+                <div id="es-body-@exportSection.Name" class="@(tabbed ? "es-panel-body" : "collapse " + (expanded ? "show" : ""))">
+                    <div class="row es-card-body">
+                        @if (exportSection.Name == "SecuritySettings")
+                        {
+                            <div class="col-12 es-field es-security-toggle">
+                                <label class="es-bool"><input type="checkbox" id="es-SecuritySettings-EnableProtection" class="css-radio es-bool-input" data-es-section="SecuritySettings" data-es-prop="EnableProtection" data-es-type="bool" /><span class="es-bool-label">@T["Enable Password Protection"]</span></label>
+                            </div>
+                            <div class="col-12 es-field es-security-detail es-row-wrap">
+                                <div class="es-row-half">
+                                    <label class="parameter-label" for="es-SecuritySettings-PasswordToProtect">@T["Password To Protect"]</label>
+                                    <div class="es-password"><input type="password" autocomplete="new-password" id="es-SecuritySettings-PasswordToProtect" class="form-control" data-es-section="SecuritySettings" data-es-prop="PasswordToProtect" data-es-type="string" aria-describedby="es-security-password-error" /><button type="button" class="es-toggle-password su su-eye" aria-label="@T["Toggle password visibility"]" title="@T["Toggle password visibility"]" aria-pressed="false"></button></div>
+                                </div>
+                                <div class="es-row-half">
+                                    <label class="parameter-label" for="es-SecuritySettings-PasswordToEdit">@T["Password To Edit"]</label>
+                                    <div class="es-password"><input type="password" autocomplete="new-password" id="es-SecuritySettings-PasswordToEdit" class="form-control" data-es-section="SecuritySettings" data-es-prop="PasswordToEdit" data-es-type="string" aria-describedby="es-security-password-error" /><button type="button" class="es-toggle-password su su-eye" aria-label="@T["Toggle password visibility"]" title="@T["Toggle password visibility"]" aria-pressed="false"></button></div>
+                                </div>
+                            </div>
+                            <div id="es-security-password-error" class="col-12" role="alert" style="display:none;color:#a94442">@T["Enter a password to protect or edit the report"]</div>
+                        }
+                        else
+                        {
+                            @foreach (var prop in props)
+                            {
+                                @RenderField(exportSection.Name, prop)
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

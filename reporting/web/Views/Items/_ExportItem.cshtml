@@ -1,0 +1,538 @@
+@using Syncfusion.Server.Base.Helpers
+@using Syncfusion.Server.Base.DataClasses
+
+@{
+    Layout = null;
+    bool isParameterHidden;
+    var hasdependent = "";
+    var hasdependentValue = "";
+    var hasdependentboolValue = "";
+    var globalAppSettings = _globalAppSettings;
+    var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
+    var reportId = ViewBag.ItemId;
+    var reportName = ViewBag.FullItemName;
+    var reportParameter = ViewBag.ReportParameter;
+    var dashboardUrl = Url.Action("Reports", "Reports");
+    var downloadUrl = dashboardUrl.TrimEnd('/').Remove(dashboardUrl.LastIndexOf('/'));
+}
+@using BoldReports.Web
+@model List<ReportParameterInfo>
+<!DOCTYPE html>
+<html>
+<head>
+    @await Html.PartialAsync("../Shared/_ApplicationThemeStyleSheet.cshtml")
+    @await Html.PartialAsync("../Shared/_BaseThemeStyleSheet.cshtml")
+    @await Html.PartialAsync("../Shared/_BaseFontStyleSheet.cshtml")
+
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <style nonce="@Context.Items["ScriptNonce"]">
+        html, body.export-dialog { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+        body.export-dialog { position: static; background: #fff; }
+        .export-dialog-surface { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; background: #fff; overflow: hidden; }
+        .export-dialog-header { display: flex; flex: 0 0 auto; justify-content: space-between; align-items: center; gap: 12px; box-sizing: border-box; margin: 0; padding: 16px 24px; border: 0; border-bottom: 1px solid #e5e7eb; border-radius: 0; background: #fff; }
+        .export-dialog-title-row { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; }
+        .export-dialog-icon { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: #eff6ff; flex: 0 0 auto; }
+        .export-dialog-icon img { width: 18px; height: 18px; display: block; }
+        .export-dialog-title-copy { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+        .export-dialog-title { margin: 0; font-size: 16px; font-weight: 600; line-height: 20px; color: #111827; }
+        .export-dialog-subtitle { margin: 0; font-size: 13px; font-weight: 400; line-height: 16px; color: #4b5563; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .export-dialog-close { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: 0 0 auto; border-radius: 4px; color: #374151; font-size: 14px; text-decoration: none; }
+        .export-dialog-close:hover { background: #f3f4f6; color: #111827; text-decoration: none; }
+        body.export-dialog #export-dialog.export-dialog-content { display: flex; flex-direction: column; flex: 1 1 auto; box-sizing: border-box; min-height: 0; max-height: none; padding: 0; overflow: hidden; }
+        .export-dialog-scroll-area { display: flex; flex-direction: column; flex: 1 1 auto; gap: 24px; box-sizing: border-box; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 16px 24px; }
+        .export-dialog-scroll-area > #parameters-panel { display: flex; flex-direction: column; flex: 0 0 auto; gap: 24px; width: 100%; max-width: none; margin: 0; }
+        .export-dialog-section { flex: 0 0 auto; border: 0; border-radius: 0; padding: 0; background: transparent; }
+        .export-dialog-section-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; color: #111827; }
+        .export-dialog-section-subtitle { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+        .export-filter-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .export-filter-header .export-dialog-section-subtitle { margin-bottom: 12px; }
+        .export-link-button { padding: 0; border: 0; background: transparent; color: var(--primary-branding-color, #0565ff); font-size: 13px; font-weight: 500; line-height: 18px; cursor: pointer; white-space: nowrap; }
+        .export-link-button:hover { text-decoration: underline; }
+        .export-link-button:disabled { color: #9ca3af; cursor: default; text-decoration: none; }
+        .export-format-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .export-format-header .export-dialog-section-subtitle { margin-bottom: 12px; }
+        .export-format-select-all { padding: 0; border: 0; background: transparent; color: var(--primary-branding-color, #0565ff); font-size: 13px; font-weight: 500; line-height: 18px; cursor: pointer; white-space: nowrap; }
+        .export-format-select-all:hover { text-decoration: underline; }
+        .export-format-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .export-format-option { position: relative; min-width: 0; }
+        .export-format-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+        .export-format-tile { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 56px; margin: 0; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #111827; cursor: pointer; transition: background-color .15s, border-color .15s; }
+        .export-format-tile:hover { border-color: #cbd5e1; }
+        .export-format-icon { width: 28px; height: 32px; flex: 0 0 auto; }
+        .export-format-name { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; line-height: 20px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .export-format-check { position: relative; flex: 0 0 auto; width: 20px; height: 20px; box-sizing: border-box; border: 1.5px solid #cbd5e1; border-radius: 50%; background: #fff; }
+        .export-format-check::after { content: ""; position: absolute; top: 4px; left: 6px; width: 4px; height: 8px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg); opacity: 0; }
+        .export-format-input:checked + .export-format-tile { border-color: var(--primary-branding-color, #0565ff); background: #eff6ff; }
+        .export-format-input:checked + .export-format-tile .export-format-check { border-color: var(--primary-branding-color, #0565ff); background: var(--primary-branding-color, #0565ff); }
+        .export-format-input:checked + .export-format-tile .export-format-check::after { opacity: 1; }
+        .export-format-input:focus-visible + .export-format-tile { outline: 2px solid var(--primary-branding-color, #0565ff); outline-offset: 2px; }
+        .export-format-error { margin-top: 12px; color: #a94442; font-size: 13px; }
+        @@media (max-width: 900px) { .export-format-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .export-filter-parameters { border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+        .export-filter-body--scroll { overflow-x: hidden; overflow-y: auto; }
+        .export-filter-parameter { display: grid; grid-template-columns: 160px minmax(0, 1fr) 150px; align-items: center; column-gap: 24px; row-gap: 4px; box-sizing: border-box; min-height: 64px; margin: 0; padding: 12px 16px; border-bottom: 1px solid #eef0f3; }
+        .export-filter-parameter:last-child { border-bottom: 0; }
+        .export-filter-label { grid-column: 1; grid-row: 1; min-width: 0; padding: 0; }
+        .export-filter-label .parameter-label { display: block; margin: 0; font-size: 14px; font-weight: 500; line-height: 20px; color: #111827; overflow-wrap: anywhere; }
+        .export-filter-input { grid-column: 2; grid-row: 1; min-width: 0; width: auto; padding: 0; }
+        .export-filter-input { display: flex; align-items: center; }
+        body.export-dialog .export-filter-input .e-datewidget { display: block !important; box-sizing: border-box; width: 100% !important; max-width: none; margin: 0 !important; padding: 0 !important; border: 0; background: transparent; }
+        body.export-dialog .export-filter-input .e-datewidget .e-in-wrap { position: relative; display: block; box-sizing: border-box; width: 100%; height: 40px; margin: 0; padding: 0; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; overflow: hidden; }
+        body.export-dialog .export-filter-input .e-datewidget .e-input { box-sizing: border-box; width: 100% !important; height: 38px !important; margin: 0; padding: 6px 48px 6px 12px; border: 0; background: transparent; box-shadow: none; font-size: 14px; line-height: 20px; vertical-align: top; }
+        body.export-dialog .export-filter-input .e-datewidget .e-select { position: absolute; top: 0; right: 0; box-sizing: border-box; width: 40px; height: 100%; margin: 0; padding: 0; border: 0; border-left: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer; }
+        body.export-dialog .export-filter-input .e-datewidget .e-select:hover { background: #eff6ff; }
+        body.export-dialog .export-filter-input .e-datewidget .e-select::after { content: ""; position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; background: url("@Url.Content("~/icons/calendar.svg")") no-repeat center / 16px 16px; pointer-events: none; }
+        body.export-dialog .export-filter-input .e-datewidget .e-select .e-icon { position: absolute; top: 0; left: 0; display: block; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; opacity: 0; font-size: 14px; }
+        body.export-dialog .export-filter-input .e-datewidget .e-select .e-icon::before { display: none; }
+        body.export-dialog .export-filter-input .e-datewidget .e-select.e-disable { cursor: default; opacity: .5; }
+        .export-filter-input > .form-control, .export-filter-input > .bootstrap-select { width: 100%; }
+        .export-filter-input.parameter-boolean { display: flex; align-items: center; gap: 24px; min-height: 40px; }
+        .export-filter-radio { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; }
+        .export-filter-radio label { margin: 0; }
+        .export-filter-default { grid-column: 3; grid-row: 1; display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; white-space: nowrap; }
+        .export-filter-default input[type="hidden"] { display: none; }
+        .export-filter-default > label { margin: 0; font-size: 14px; line-height: 20px; }
+        .export-filter-default { gap: 10px; }
+        .export-filter-default input.use-default { position: static !important; left: auto !important; opacity: 1 !important; flex: 0 0 16px; width: 16px; height: 16px; margin: 0 !important; padding: 0; cursor: pointer; accent-color: var(--primary-branding-color, #0565ff); }
+        .export-filter-default input.use-default:disabled { cursor: default; }
+        .export-filter-default input.use-default + input + label { position: static; display: inline-block; height: auto; margin: 0; padding: 0 !important; font-size: 14px; font-weight: 400; line-height: 20px; color: #111827; cursor: pointer; }
+        .export-filter-default input.use-default + input + label::before, .export-filter-default input.use-default + input + label::after { content: none !important; display: none !important; }
+
+
+
+        .export-filter-default .parameter-tool-tip { margin-left: 4px; line-height: 20px; }
+        .export-filter-default .parameter-tool-tip .dropdown-toggle::after { display: none; }
+        /* Calendar popup header (appended to body): keep prev / title / next on one row */
+        body.export-dialog .e-datepicker.e-popup .e-header, .e-datepicker.e-popup .e-header { position: relative; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; height: 36px; padding: 0 8px; line-height: 36px; }
+        .e-datepicker.e-popup .e-header .e-prev, .e-datepicker.e-popup .e-header .e-next { position: static; float: none; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 28px; width: 28px; height: 28px; margin: 0; top: auto; left: auto; right: auto; }
+        .e-datepicker.e-popup .e-header .e-icon { position: relative; display: inline-block; margin: 0; }
+        .e-datepicker.e-popup .e-header .e-icon:before { position: static; top: auto; left: auto; }
+        .e-datepicker.e-popup .e-header .e-text { flex: 1 1 auto; width: auto; text-align: center; line-height: 28px; }
+        .export-filter-validation { grid-column: 1 / -1; grid-row: 2; min-width: 0; padding: 0; }
+        .export-filter-validation:empty, .export-filter-validation > div:empty { display: none; }
+        @@media (max-width: 767px) {
+            .export-filter-parameter { grid-template-columns: minmax(0, 1fr); }
+            .export-filter-label, .export-filter-input, .export-filter-default, .export-filter-validation { grid-column: 1; grid-row: auto; }
+        }
+        .export-settings-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .export-settings-header .export-dialog-section-subtitle { margin-bottom: 12px; }
+        .es-switch { position: relative; display: inline-flex; align-items: center; gap: 10px; margin: 0; cursor: pointer; flex: 0 0 auto; }
+        .es-switch input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+        .es-switch-track { position: relative; width: 36px; height: 20px; box-sizing: border-box; border-radius: 10px; background: #cbd5e1; transition: background-color .15s; }
+        .es-switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
+        .es-switch input:checked + .es-switch-track { background: var(--primary-branding-color, #0565ff); }
+        .es-switch input:checked + .es-switch-track::after { transform: translateX(16px); }
+        .es-switch input:focus-visible + .es-switch-track { outline: 2px solid var(--primary-branding-color, #0565ff); outline-offset: 2px; }
+        .es-switch-label { font-size: 13px; line-height: 20px; color: #111827; }
+        .es-tabbed { box-sizing: border-box; margin: 0; border: 0; background: transparent; }
+        .es-tabbed #export-setup-sections { border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+        .es-tabbed .es-tabs { display: flex; flex-wrap: nowrap; gap: 0; padding: 0 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; border-bottom: 1px solid #e5e7eb; border-radius: 8px 8px 0 0; background: #f9fafb; }
+        .es-tabbed .es-tab { flex: 0 0 auto; margin: 0 0 -1px; padding: 12px 10px 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #111827; font-size: 13px; line-height: 20px; white-space: nowrap; cursor: pointer; }
+        .es-tabbed .es-tab:hover { color: var(--primary-branding-color, #0565ff); }
+        .es-tabbed .es-tab.active { border-bottom-color: var(--primary-branding-color, #0565ff); color: var(--primary-branding-color, #0565ff); font-weight: 600; }
+        .es-tabbed .es-tab:focus-visible { outline: 2px solid var(--primary-branding-color, #0565ff); outline-offset: -2px; }
+        .es-tabbed .es-card { margin: 0; border: 0; border-radius: 0; }
+        .es-tabbed .es-panel-body { min-height: 120px; }
+        .es-tabbed .es-card-body { row-gap: 12px; padding: 16px; }
+        .es-tabbed .es-field { min-width: 0; }
+        .es-tabbed .es-checkbox-field { display: flex; align-items: center; min-height: 40px; }
+        .es-tabbed .es-bool { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; margin: 0; line-height: 20px; cursor: pointer; }
+        .export-dialog .es-tabbed .es-bool-input { appearance: none; flex: 0 0 16px; width: 16px; height: 16px; margin: 0; border: 1px solid #94a3b8; border-radius: 3px; background: #fff; cursor: pointer; }
+        .es-tabbed .es-bool-input::after { display: block; width: 4px; height: 8px; margin: 1px 0 0 5px; border: solid #fff; border-width: 0 2px 2px 0; content: ""; opacity: 0; transform: rotate(45deg); }
+        .es-tabbed .es-bool-input:checked { border-color: var(--primary-branding-color, #0565ff); background: var(--primary-branding-color, #0565ff); }
+        .es-tabbed .es-bool-input:checked::after { opacity: 1; }
+        .es-tabbed .es-bool-input:focus-visible { outline: 2px solid var(--primary-branding-color, #0565ff); outline-offset: 2px; }
+        .es-tabbed .es-bool-input:disabled { cursor: not-allowed; opacity: .55; }
+        .es-tabbed .es-security-toggle { padding-bottom: 4px; }
+        .es-tabbed .es-security-detail.es-row-wrap { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; }
+        .es-tabbed .es-security-detail.es-row-wrap.es-security-detail-enabled { display: grid; }
+        .es-tabbed .es-row-half { min-width: 0; }
+        .es-tabbed .es-password { position: relative; }
+        .es-tabbed .es-password input.form-control { padding-right: 40px !important; }
+        .export-dialog .es-tabbed .es-password .es-toggle-password { position: absolute; top: 50%; right: 8px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-top: -14px; padding: 0; border: 0; background: transparent; color: #64748b; font-size: 14px; line-height: 1; cursor: pointer; }
+        .es-tabbed .es-toggle-password:hover { color: #111827; }
+        .es-tabbed .es-toggle-password:focus-visible { border-radius: 4px; outline: 2px solid var(--primary-branding-color, #0565ff); outline-offset: 1px; }
+        .es-tabbed .es-csv-choice { display: grid; grid-template-columns: minmax(0, 1fr) 88px; align-items: center; gap: 8px; }
+        .es-tabbed .es-csv-choice > .bootstrap-select { width: 100% !important; min-width: 0; }
+        .es-tabbed .es-csv-choice .es-csv-preview { box-sizing: border-box; width: 100%; min-width: 0; height: 40px; text-align: center; }
+        .es-tabbed .es-number-stepper { position: relative; }
+        .es-tabbed .es-number-stepper input.form-control { padding-right: 52px !important; }
+        .es-tabbed .es-number-stepper input[type="number"] { appearance: textfield; }
+        .es-tabbed .es-number-stepper input[type="number"]::-webkit-inner-spin-button,
+        .es-tabbed .es-number-stepper input[type="number"]::-webkit-outer-spin-button { margin: 0; appearance: none; }
+        .es-tabbed .es-number-stepper-button { position: absolute; right: 1px; display: flex; align-items: center; justify-content: center; width: 24px; height: 18px; padding: 0; border: 0; background: #f8fafc; color: #475569; cursor: pointer; }
+        .es-tabbed .es-number-stepper-up { top: 1px; border-bottom: 1px solid #e5e7eb; border-radius: 0 3px 0 0; }
+        .es-tabbed .es-number-stepper-down { bottom: 1px; border-radius: 0 0 3px 0; }
+        .es-tabbed .es-number-stepper-button:hover:not(:disabled) { background: #eff6ff; color: var(--primary-branding-color, #0565ff); }
+        .es-tabbed .es-number-stepper-button:focus-visible { z-index: 1; outline: 2px solid var(--primary-branding-color, #0565ff); outline-offset: -2px; }
+        .es-tabbed .es-number-stepper-button:disabled { cursor: not-allowed; opacity: .45; }
+        .es-tabbed .es-number-stepper-arrow { width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
+        .es-tabbed .es-number-stepper-arrow-up { transform: rotate(225deg); }
+        .es-tabbed .es-number-stepper-arrow-down { transform: rotate(45deg); }
+        @@media (max-width: 640px) {
+            .es-tabbed .es-security-detail.es-row-wrap { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+            .es-tabbed .es-tab { padding-right: 8px; padding-left: 8px; }
+        }
+        .export-dialog-footer { display: flex; flex: 0 0 auto; justify-content: flex-end; align-items: center; gap: 12px; box-sizing: border-box; margin: 0; padding: 12px 24px; border: 0; border-top: 1px solid #e5e7eb; border-radius: 0; background: #fff; }
+        .export-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-width: 88px; height: 36px; margin: 0; padding: 0 16px; border: 1px solid transparent; border-radius: 4px; font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; transition: background-color .15s, border-color .15s; }
+        .export-btn:focus-visible { outline: 2px solid var(--primary-branding-color, #0565ff); outline-offset: 2px; }
+        .export-btn-secondary { border-color: #cbd5e1; background: #fff; color: #111827; }
+        .export-btn-secondary:hover { background: #f3f4f6; }
+        .export-btn-primary { border-color: var(--primary-branding-color, #0565ff); background: var(--primary-branding-color, #0565ff); color: #fff; }
+        .export-btn-primary:hover { filter: brightness(.92); }
+        .export-btn-icon { flex: 0 0 auto; }
+    </style>
+</head>
+<environment include="Development,CloudDevelopment">
+    <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/scheduleparameter.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/scheduleparameter.css")" crossorigin="anonymous" />
+    <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/scheduleiframe.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/scheduleiframe.css")" crossorigin="anonymous" />
+    <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/schedulerdialog.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/schedulerdialog.css")" crossorigin="anonymous" />
+    <link rel="stylesheet" asp-append-version="true" href="@ServerAppConfig.CustomFontUrl(globalAppSettings?.SystemSettings?.FontPreference, reportServerResourceUrl)" />
+    <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/schedulerdialog.js" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/scripts/schedulerdialog.js")" crossorigin="anonymous"></script>
+    <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="~/js/localizationcontent.js?c=@System.Globalization.CultureInfo.CurrentCulture"></script>
+</environment>
+<environment exclude="Development,CloudDevelopment">
+    <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/scheduleparameter.min.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/scheduleparameter.min.css")" crossorigin="anonymous" />
+    <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/scheduleiframe.min.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/scheduleiframe.min.css")" crossorigin="anonymous" />
+    <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/schedulerdialog.min.css" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/css/schedulerdialog.min.css")" crossorigin="anonymous" />
+    <link rel="stylesheet" asp-append-version="true" href="@ServerAppConfig.CustomFontUrl(globalAppSettings?.SystemSettings?.FontPreference, reportServerResourceUrl)" />
+    <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/schedulerdialog.min.js" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/scripts/schedulerdialog.min.js")" crossorigin="anonymous"></script>
+    <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="~/js/localizationcontent.js?c=@System.Globalization.CultureInfo.CurrentCulture"></script>
+</environment>
+<body class="export-dialog">
+    <input type="hidden" value="@ViewBag.Username" id="userName" />
+    <input type="hidden" value="@globalAppSettings.SystemSettings.DateFormat" id="dateFormat" />
+    <input type="hidden" value="@globalAppSettings.SystemSettings.TimeFormat.ToString()" id="timeFormat" />
+
+    <div class="export-dialog-surface">
+        <div class="export-dialog-header">
+            <div class="export-dialog-title-row">
+                <span class="export-dialog-icon" aria-hidden="true">
+                    <img src="~/icons/download.svg" alt="" aria-hidden="true" />
+                </span>
+                <div class="export-dialog-title-copy">
+                    <div class="export-dialog-title">@T["Export Report"]</div>
+                    <div class="export-dialog-subtitle" title="@ViewBag.FullItemName">@ViewBag.FullItemName</div>
+                </div>
+            </div>
+            <a href="#" title="@T["Close"]" class="PopupClose export-dialog-close prevent-default-action"><span id="ExportClose" class="su su-close"></span></a>
+        </div>
+        <div class="export-dialog-content" id="export-dialog">
+            <div class="export-dialog-scroll-area">
+                <div class="col-sm-12 col-12 no-padding parameter-popup-body" id="parameters-panel">
+                    <div class="export-dialog-section">
+                        <div class="export-format-header">
+                            <div class="export-format-heading">
+                                <div class="export-dialog-section-title">1. @T["Export format"]</div>
+                                <div class="export-dialog-section-subtitle">@T["Choose one or more formats."]</div>
+                            </div>
+                            <button type="button" id="export-format-select-all" class="export-format-select-all" data-select-text="@T["Select all"]" data-deselect-text="@T["Deselect all"]">@T["Select all"]</button>
+                        </div>
+                        <div class="export-format-grid" id="export-format-container">
+                            <div class="export-format-option" id="pdfFormat">
+                                <input type="checkbox" id="pdf-export" class="export-format-input" value="PDF" name="exportFormats" checked="checked" />
+                                <label for="pdf-export" class="export-format-tile">
+                                    <img class="export-format-icon" src="~/icons/export-pdf.svg" alt="" aria-hidden="true" />
+                                    <span class="export-format-name">PDF</span>
+                                    <span class="export-format-check" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <div class="export-format-option" id="excelFormat">
+                                <input type="checkbox" id="excel-export" class="export-format-input" value="Excel" name="exportFormats" />
+                                <label for="excel-export" class="export-format-tile">
+                                    <img class="export-format-icon" src="~/icons/export-xls.svg" alt="" aria-hidden="true" />
+                                    <span class="export-format-name">Excel</span>
+                                    <span class="export-format-check" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <div class="export-format-option" id="wordFormat">
+                                <input type="checkbox" id="word-export" class="export-format-input" value="Word" name="exportFormats" />
+                                <label for="word-export" class="export-format-tile">
+                                    <img class="export-format-icon" src="~/icons/export-doc.svg" alt="" aria-hidden="true" />
+                                    <span class="export-format-name">Word</span>
+                                    <span class="export-format-check" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <div class="export-format-option" id="htmlFormat">
+                                <input type="checkbox" id="html-export" class="export-format-input" value="HTML" name="exportFormats" />
+                                <label for="html-export" class="export-format-tile">
+                                    <img class="export-format-icon" src="~/icons/export-htm.svg" alt="" aria-hidden="true" />
+                                    <span class="export-format-name">HTML</span>
+                                    <span class="export-format-check" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <div class="export-format-option" id="pptFormat">
+                                <input type="checkbox" id="ppt-export" class="export-format-input" value="PPT" name="exportFormats" />
+                                <label for="ppt-export" class="export-format-tile">
+                                    <img class="export-format-icon" src="~/icons/export-ppt.svg" alt="" aria-hidden="true" />
+                                    <span class="export-format-name">PowerPoint</span>
+                                    <span class="export-format-check" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <div class="export-format-option" id="csvFormat">
+                                <input type="checkbox" id="csv-export" class="export-format-input" value="CSV" name="exportFormats" />
+                                <label for="csv-export" class="export-format-tile">
+                                    <img class="export-format-icon" src="~/icons/export-csv.svg" alt="" aria-hidden="true" />
+                                    <span class="export-format-name">CSV</span>
+                                    <span class="export-format-check" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <div class="export-format-option" id="xmlFormat">
+                                <input type="checkbox" id="xml-export" class="export-format-input" value="XML" name="exportFormats" />
+                                <label for="xml-export" class="export-format-tile">
+                                    <img class="export-format-icon" src="~/icons/export-xml.svg" alt="" aria-hidden="true" />
+                                    <span class="export-format-name">XML</span>
+                                    <span class="export-format-check" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <div class="export-format-option" id="textFormat">
+                                <input type="checkbox" id="text-export" class="export-format-input" value="Text" name="exportFormats" />
+                                <label for="text-export" class="export-format-tile">
+                                    <img class="export-format-icon" src="~/icons/export-txt.svg" alt="" aria-hidden="true" />
+                                    <span class="export-format-name">Text</span>
+                                    <span class="export-format-check" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                    </div>
+                        <div id="export-type-error" class="export-format-error" style="display:none">@T["Please select export type"]</div>
+                    </div>
+
+                    @if (Model.Count > 0)
+                    {
+                        <div class="export-dialog-section">
+                            <div class="export-filter-header">
+                                <div class="export-filter-heading">
+                                    <div class="export-dialog-section-title">2. @T["Filter parameters"]</div>
+                                    <div class="export-dialog-section-subtitle">@T["The export uses these values. Tick \"Use default\" to keep the report's default."]</div>
+                                </div>
+                                <button type="button" id="export-use-all-defaults" class="export-link-button" data-all-text="@T["Use all defaults"]" data-clear-text="@T["Clear all defaults"]">@T["Use all defaults"]</button>
+                            </div>
+                            <div class="export-filter-parameters">
+                                <div class="export-filter-body" id="export-filter-body" data-filter-count="@Model.Count">
+                                    @foreach (var parameter in Model)
+                                    {
+                                        isParameterHidden = parameter.Hidden == null ? false : parameter.Hidden.Value;
+                                        var relationInfo = parameter.RelationInfo;
+                                        var isDependentParameter = relationInfo != null && ((relationInfo.DependentDatasets?.Count ?? 0) > 0 || (relationInfo.ReferencedDatasets?.Count ?? 0) > 0 || (relationInfo.DependentParameters?.Count ?? 0) > 0 || (relationInfo.ReferencedParameters?.Count ?? 0) > 0);
+                                        hasdependent = isDependentParameter ? "hasdependent" : "";
+                                        hasdependentValue = isDependentParameter ? "hasdependentValue" : "";
+                                        hasdependentboolValue = isDependentParameter ? "hasdependentboolValue" : "";
+                                        <div class="export-filter-parameter">
+                                            @if (parameter.Prompt == null)
+                                            {
+                                                <div class="export-filter-label"><label class="parameter-label">@parameter.Name</label></div>
+                                            }
+                                            else
+                                            {
+                                                <div class="export-filter-label"><label class="parameter-label">@parameter.Prompt</label></div>
+                                            }
+                                            @if (parameter.ReportParameterData != null && parameter.ReportParameterData.Count > 0 || parameter.ElementType == ElementType.ComboBox || parameter.ElementType == ElementType.MultiValue)
+                                            {
+                                                <div class="parameter-input export-filter-input">
+                                                    <select id="@parameter.Name" class="@hasdependent selectpicker form-control adjust parameter-name" size="5" title="@T["Select value"]" @(parameter.MultiValue ? "multiple" : "") dataType="@parameter.DataType" @(isParameterHidden ? "disabled" : "") data-actions-box="true">
+                                                        @if (parameter.ReportParameterData != null && parameter.ReportParameterData.Count > 0)
+                                                        {
+                                                            @if (parameter.MultiValue)
+                                                            {
+                                                                var distinctValues = parameter.ReportParameterData.GroupBy(x => x.ValueField).Select(g => g.First()).ToList();
+                                                                foreach (var parameterData in distinctValues)
+                                                                {
+                                                                    <option value="@parameterData.ValueField">@parameterData.DisplayField</option>
+                                                                }
+                                                            }
+                                                            else
+                                                            {
+                                                                var distinctValues = parameter.ReportParameterData.GroupBy(x => x.ValueField).Select(g => g.First()).ToList();
+                                                                foreach (var parameterData in distinctValues)
+                                                                {
+                                                                    <option value="@parameterData.ValueField">@parameterData.DisplayField</option>
+                                                                }
+                                                            }
+                                                        }
+                                                    </select>
+                                                </div>
+                                            }
+                                            else if (parameter.DataType == ParamType.Boolean || parameter.ElementType == ElementType.RadioButton)
+                                            {
+                                                <div class="boolean parameter-input parameter-boolean export-filter-input">
+                                                    <div class="export-filter-radio">
+                                                        <input id="true-@parameter.Name" class="@hasdependentboolValue" type="radio" name="@parameter.Name" value="true" @(isParameterHidden ? "disabled" : "")>
+                                                        <label for="true" class="pointer normal-font notransition">@T["True"]</label>
+                                                    </div>
+                                                    <div class="export-filter-radio">
+                                                        <input id="false-@parameter.Name" class="@hasdependentboolValue" type="radio" name="@parameter.Name" value="false" @(isParameterHidden ? "disabled" : "")>
+                                                        <label for="false" class="pointer normal-font notransition">@T["False"]</label>
+                                                    </div>
+                                                </div>
+                                            }
+                                            else if (parameter.DataType == ParamType.DateTime && parameter.ElementType == ElementType.DateTime)
+                                            {
+                                                <div class="parameter-input parameter-datetime export-filter-input">
+                                                    <input type="text" class="@hasdependentValue form-control" name="@parameter.Name" id="@parameter.Name">
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                if (parameter.Values != null)
+                                                {
+                                                    <div class="parameter-input parameter-text export-filter-input">
+                                                        <input type="text" class="@hasdependentValue form-control" id="@parameter.Name" name="@parameter.Name" dataType="@parameter.DataType" value="@(parameter.Values != null ? (parameter.MultiValue ? String.Join(",", parameter.Values) : parameter.Values.FirstOrDefault()) : "")" @(isParameterHidden ? "disabled" : "")>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="parameter-input parameter-text export-filter-input">
+                                                        <input type="text" class="@hasdependentValue form-control" id="@parameter.Name" name="@parameter.Name" dataType="@parameter.DataType" value="@String.Join(",", new List<string>())" @(isParameterHidden ? "disabled" : "")>
+                                                    </div>
+                                                }
+                                            }
+                                            <div class="export-filter-default">
+                                                @if (parameter.Values == null || !parameter.Values.Any())
+                                                {
+                                                    @Html.CheckBox(@parameter.Name + "-use-default", isParameterHidden, new { @class = "material-checkbox use-default", @dataAttrId = @parameter.Name, @dataAttrType = @parameter.ElementType, @id = @parameter.Name + "-use-default", disabled = "true" })
+                                                    @Html.Label(@parameter.Name + "-use-default", T["Use default"].Value, new { @class = "normal-font" })
+                                                    <div class="parameter-tool-tip">
+                                                        <span class="dropdown-toggle" data-bs-toggle="dropdown"><span class="su su-info" title=""></span></span>
+                                                        <div class="dropdown-menu" id="parameter" role="menu">@T["There is no default value configured for this parameter."]</div>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    @Html.CheckBox(@parameter.Name + "-use-default", isParameterHidden, new { @class = "material-checkbox use-default", @dataAttrId = @parameter.Name, @dataAttrType = @parameter.ElementType, @id = @parameter.Name + "-use-default" })
+                                                    @Html.Label(@parameter.Name + "-use-default", T["Use default"].Value, new { @class = "normal-font" })
+                                                }
+                                            </div>
+                                            <div class="validate-error export-filter-validation" id="@parameter.Name-error-container">
+                                                <div id="@parameter.Name-parameter-validator"></div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <div id="error-message" style="display:none;margin-left:200px;color:#a94442">
+                        <span>@T["Please select parameter"]</span>
+                    </div>
+
+                    <div class="export-dialog-section export-settings-section">
+                        <div class="export-settings-header">
+                            <div class="export-settings-heading">
+                                <div class="export-dialog-section-title">@(Model.Count > 0 ? 3 : 2). @T["Export settings"] <span class="normal-font">(@T["optional"])</span></div>
+                                <div class="export-dialog-section-subtitle">@T["Fine-tune quality, security and each format. Defaults apply when off."]</div>
+                            </div>
+                            <label class="es-switch" for="export-setup-enable">
+                                <input type="checkbox" id="export-setup-enable" role="switch" />
+                                <span class="es-switch-track" aria-hidden="true"></span>
+                                <span class="es-switch-label">@T["Customize"]</span>
+                            </label>
+                        </div>
+                        @{ ViewData["TabbedLayout"] = true; }
+                        @await Html.PartialAsync("_ExportSetup")
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="export-dialog-footer">
+            <button id="ExportCancelButton" type="button" title="@T["Cancel"]" class="export-btn export-btn-secondary">@T["Cancel"]</button>
+            <button id="ExportButton" type="button" title="@T["Export"]" class="export-btn export-btn-primary" data-export-text="@T["Export"]">
+                <svg class="export-btn-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2v8.5" /><path d="M4.5 7.5 8 11l3.5-3.5" /><path d="M2.5 13.5h11" /></svg>
+                <span class="export-btn-text">@T["Export"]</span>
+            </button>
+        </div>
+    </div>
+    <script nonce="@Context.Items["ScriptNonce"]">
+        function initExportDialogEJ2Controls() {
+            if (!window.ej) {
+                return;
+            }
+
+            if (window.ej.buttons) {
+                if (window.ej.buttons.CheckBox) {
+                    document.querySelectorAll(".use-default").forEach(function (element) {
+                        if (element.classList.contains("e-checkbox")) {
+                            return;
+                        }
+                    });
+                }
+            }
+
+        }
+
+        // Show 1-4 filter parameters in full; from the 5th one onwards the list scrolls
+        // inside a viewport sized to exactly four rows.
+        function updateExportFilterScroll() {
+            var body = document.getElementById("export-filter-body");
+            if (!body) {
+                return;
+            }
+            var rows = body.querySelectorAll(".export-filter-parameter");
+            if (rows.length <= 4) {
+                body.classList.remove("export-filter-body--scroll");
+                body.style.maxHeight = "";
+                return;
+            }
+            var height = 0;
+            for (var index = 0; index < 4; index++) {
+                height += rows[index].offsetHeight;
+            }
+            body.style.maxHeight = height + "px";
+            body.classList.add("export-filter-body--scroll");
+        }
+
+        $(document).ready(function () {
+            parent.$("#export-popup-container_wrapper").ejWaitingPopup("hide");
+
+            initExportDialogEJ2Controls();
+
+            updateExportFilterScroll();
+            $(window).on("resize", updateExportFilterScroll);
+
+            if (window.ES && window.ES.init) {
+                window.ES.init({ rootSelector: "#export-dialog" });
+            }
+
+            $(document).on("click", ".prevent-default-action", function (e) {
+                e.preventDefault();
+            });
+        });
+        var getdependentparameter = "@Url.Action("getdependentparameter", "scheduler")";
+        var createdItemId = "@Context.Request.Query["itemId"].ToString()";
+        var exportReportUrl = "@downloadUrl" + "/items/exportfile";
+        var fileExport = "@downloadUrl" + "/items/exportreport";
+        var ReportId = "@reportId";
+        var ReportName = decodeHtmlAsString("@reportName");
+        window.parameterObj = @Json.Serialize(Model);
+        window.reportparameterObj = @Json.Serialize(ViewBag.ReportParameter);
+        window.reportParamType = {
+            Boolean: @((int)ParamType.Boolean),
+            DateTime:  @((int)ParamType.DateTime),
+            Float:  @((int)ParamType.Float),
+            Integer: @((int)ParamType.Integer),
+            String:  @((int)ParamType.String),
+        };
+        window.reportElementType = {
+            MultiValue:  @((int)ElementType.MultiValue),
+            RadioButton: @((int)ElementType.RadioButton),
+            DateTime: @((int)ElementType.DateTime),
+            ComboBox: @((int)ElementType.ComboBox),
+            Textbox: @((int)ElementType.Textbox),
+            Checkbox: @((int)ElementType.Checkbox),
+        };
+        window.reportParameterType = {
+            String: @((int)BoldReports.RDL.DOM.DataTypes.String),
+            Boolean:  @((int)BoldReports.RDL.DOM.DataTypes.Boolean),
+            DateTime:  @((int)BoldReports.RDL.DOM.DataTypes.DateTime),
+            Integer: @((int)BoldReports.RDL.DOM.DataTypes.Integer),
+            Float:  @((int)BoldReports.RDL.DOM.DataTypes.Float),
+            Decimal: @((int)BoldReports.RDL.DOM.DataTypes.Decimal),
+        };
+    </script>
+<environment include="Development,CloudDevelopment">
+    <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/scheduleparameter.js" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/scripts/scheduleparameter.js")" crossorigin="anonymous"></script>
+</environment>
+<environment exclude="Development,CloudDevelopment">
+    <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/scheduleparameter.min.js" integrity="@IntegrityTagHelper.GetIntegrity("wwwroot/cdn/scripts/scheduleparameter.min.js")" crossorigin="anonymous"></script>
+</environment>
+</body>
+</html>

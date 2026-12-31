@@ -1,0 +1,72 @@
+@{
+    var globalAppSettings = _globalAppSettings;
+    ViewBag.Title = T["Kerberos Authentication"].Value + " - " + globalAppSettings.SystemSettings.OrganizationName;
+    ViewBag.MessageBox = false;
+    var reportServerResourceUrl = globalAppSettings.SystemSettings.CDNLink.TrimEnd('/');
+}
+@section styles{
+    <environment include="Development,CloudDevelopment">
+        <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/kerberos-authentication.css" />
+    </environment>
+    <environment exclude="Development,CloudDevelopment">
+        <link rel="stylesheet" asp-append-version="true" href="@reportServerResourceUrl/cdn/css/kerberos-authentication.min.css" />
+    </environment>
+}
+
+@section scripts{
+    <environment include="Development,CloudDevelopment">
+        <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/kerberos-authentication.js"></script>
+    </environment>
+    <environment exclude="Development,CloudDevelopment">
+        <script nonce="@Context.Items["ScriptNonce"]" asp-append-version="true" src="@reportServerResourceUrl/cdn/scripts/kerberos-authentication.min.js"></script>
+    </environment>
+    <script nonce="@Context.Items["ScriptNonce"]">
+        var updateKerberosSettingsUrl = "@Url.Action("Updatekerberossettings", "Administration")";
+        var downloadBatchUrl = "@Url.Action("downloadBatFile", "Administration")";
+    </script>
+
+    <script nonce="@Context.Items["ScriptNonce"]">
+        $(document).ready(function () {
+            addPlacehoder("#kerberos-setting");
+        });
+    </script>
+}
+@section MainSection{
+    @await Html.PartialAsync("_AdminMenu")
+    <div id="kerberos-container" role="tabpanel" class="admin-page-container float-end">
+        <div id="kerberos-header" class="col-md-12 admin-page-header">
+            <a href="@Url.Action("user-directory-settings","administration")" title="@T["User Directory Settings"]" class="back-button float-end">
+                <i class="su su-arrow-back back-navigaion img-size"> </i>
+            </a>
+            <hgroup>
+                <h2 class="page-title">@T["KERBEROS AUTHENTICATION SETTINGS"]</h2>
+                <h5 class="page-description">@T["Download and run the .bat file (Administration Mode) in the Windows Server, where Active Directory Domain Services role is installed"]</h5>
+            </hgroup>
+        </div>
+        <form id="kerberos-setting" class="active-directory-form col-md-12 float-end admin-page-body" method="post" enctype="multipart/form-data">
+            <div class="col-md-12 form-group">
+                <div class="col-md-6 no-padding no-margin">
+                    <label class="app-textbox-label col-md-4">@T["Machine name"]</label>
+                    <div class="col-md-8 no-margin form-input-field">
+                        <input type="text" class="form-control col-md-6 no-margin" name="machineName" value="@ViewBag.SystemSettings.MachineName" placeholder="@T["Machine name"]" id="machine-name" />
+                        <span id="url-validation" class="validation-message"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                <div class="col-md-6 no-padding no-margin">
+                    <label class="app-textbox-label col-md-4 no-margin">@T["Host Domain name"] </label>
+                    <div class="col-md-8 no-margin form-input-field">
+                        <input type="text" class="form-control col-md-6" name="hostDomain" value="@ViewBag.SystemSettings.HostDomain" placeholder="@T["Host Domain name"]" id="host-domain" />
+                        <span id="example">(@T["For example"] : example.com)</span><br>
+                        <span class="validation-message"></span>
+                    </div>
+                </div>
+            </div>
+        </form>
+        <div class="admin-page-actions col-lg-12 col-md-12">
+            <a href="@Url.Action("user-directory-settings","administration")" class="secondary-button app-btn-secondary float-end" title="">@T["Cancel"]</a>
+            <input type="button" title="@T["GeneratebatFile"]" id="download-bat-file-button" name="UpdateSystemSettings" class="primary-button app-btn-primary float-end" value="@T["Generate and Download .bat File"]" />
+        </div>
+    </div>
+}
